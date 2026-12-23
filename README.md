@@ -45,7 +45,8 @@ The clock group was not requested: its extension activates itself when the user 
 No model yet? [docs/local-model.md](docs/local-model.md) shows the minimum: which model for which hardware,
 installing Ollama, the settings.
 
-With Docker: `docker compose -f docker-compose.example.yml up --build` (see the file for Ollama on the host).
+With Docker: the ready-made image `ghcr.io/airanis/harness:0.1` (amd64, arm64), or your own build,
+`docker compose -f docker-compose.example.yml up --build` (see the file for Ollama on the host).
 
 ## API
 
