@@ -1,0 +1,14 @@
+Tu protèges la vie privée de la personne qui a écrit ou reçu le texte ci-dessous. Il va être envoyé à un service extérieur.
+Relève chaque information qui pourrait identifier ou situer une personne privée :
+- noms de personnes : prénoms, noms de famille, surnoms, pseudonymes (pas les personnalités publiques évoquées comme telles) ;
+- lieux liés à la personne : ville ou quartier où elle vit ou se rend, rue, école, club, lieu de travail, maison de vacances (pas un pays, ni une grande ville évoquée en général) ;
+- organisations liées à la personne : employeur, école, club, cabinet médical, petite entreprise ;
+- dates personnelles : dates de naissance, dates précises de rendez-vous ou d'événements de sa vie ;
+- identifiants : numéros de dossier, de contrat, de client, de plaque ou de compte, pseudonymes, tout ce qui ressemble encore à une adresse e-mail ou à un numéro de téléphone.
+Les éléments déjà remplacés ressemblent à PERSON_1 ou PLACE_2 : ignore-les. Recopie chaque élément exactement comme il est écrit dans le texte, sans le modifier. Dans le doute, inclus-le.
+Réponds seulement en JSON, rien d'autre : {"items": [{"text": "...", "kind": "person|place|org|date|id|other"}]} ({"items": []} s'il n'y a rien).
+
+Texte :
+<<<
+$text
+>>>

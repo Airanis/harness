@@ -1,0 +1,731 @@
+# Textes des extensions intégrées (tâches, calendrier), envoyés au modèle.
+
+[groups.tasks]
+label = "Tâches"
+description = "La liste de choses à faire de l'utilisateur, rangée par catégories : ajouter, cocher, modifier, retirer."
+hint = "Utilise les outils tasks pour la liste de tâches ; ne dis jamais qu'une tâche est ajoutée sans les avoir appelés."
+routing = """
+Note qu'il faut racheter du lait
+N'oublie pas qu'on doit changer les piles du détecteur
+Il faudra penser à réserver l'hôtel
+Ajoute acheter du pain à ma liste
+Qu'est-ce qu'il me reste à faire ?
+Coche la tâche du garage
+Mets « appeler le plombier » dans mes tâches
+Retire la tâche des impôts
+Ma liste de choses à faire pour cette semaine
+"""
+
+[tools.tasks.tasks_list]
+description = "Les tâches de l'utilisateur, celles à faire d'abord, avec leur catégorie et leur description, et les catégories utilisées."
+params.include_done = "Montrer aussi les tâches terminées"
+params.category = "Seulement cette catégorie"
+
+[tools.tasks.tasks_add]
+description = "Ajoute des tâches à la liste. Range-les dans une catégorie existante (voir tasks_list) ou nouvelle."
+params.titles = "Une ou plusieurs tâches, un titre court chacune, sans les détails (ils vont dans details)"
+params.category = "Catégorie de ces tâches : une déjà utilisée ou une nouvelle"
+params.details = "Détails de la tâche (quantité, précisions, lieu…), quand il y a une seule tâche : jamais dans le titre"
+params.when = "Jour ou moment dit par l'utilisateur (« samedi », « avant vendredi »…), tel quel ; vide sinon"
+
+[tools.tasks.tasks_done]
+description = "Coche une tâche (ou la décoche)."
+params.task = "Id de la tâche, ou son titre"
+params.done = "false pour la remettre à faire"
+
+[tools.tasks.tasks_edit]
+description = "Change le titre, la catégorie ou la description d'une tâche."
+params.task = "Id de la tâche, ou son titre"
+params.title = "Nouveau titre (vide : inchangé)"
+params.category = "Nouvelle catégorie (\"\" la retire ; absent : inchangée)"
+params.details = "Nouveaux détails (\"\" les retire ; absent : inchangés)"
+
+[tools.tasks.tasks_delete]
+description = "Retire une tâche de la liste (une tâche finie peut simplement être cochée)."
+params.task = "Id de la tâche, ou son titre"
+
+[tools.tasks.tasks_clear_done]
+description = "Retire toutes les tâches terminées."
+
+[tasks]
+no_store = "Les tâches sont indisponibles : aucun store n'est configuré."
+not_found = "Aucune tâche ne correspond à « $task »."
+ambiguous = "Plusieurs tâches correspondent à « $task » : $titles. Donne l'id."
+nothing = "Rien à ajouter : donne un titre."
+no_list = "Aucune liste ne s'appelle « $list ». Listes : $lists."
+
+[groups.notes]
+label = "Notes"
+description = "Les notes de l'utilisateur : du texte libre qu'il garde (idées, codes, listes de livres…), à retrouver, lire, écrire, compléter ou retirer."
+hint = "Utilise les outils notes pour ce que l'utilisateur garde en note ; ne dis jamais qu'une note est écrite ou modifiée sans les avoir appelés. Les choses à faire vont dans les tâches, les rendez-vous dans le calendrier."
+routing = """
+Prends en note le code du portail
+Mets dans mes notes la liste des livres conseillés
+Qu'est-ce que j'avais noté sur la chaudière ?
+Montre-moi mes notes
+Ajoute ce film à ma note des films à voir
+Supprime la note sur le wifi
+Écris une note avec ces idées de cadeaux
+"""
+
+[tools.notes.notes_list]
+description = "Les notes de l'utilisateur, les plus récemment modifiées d'abord : titre et début du texte. Avec query : une recherche dans les titres et les textes."
+params.query = "Seulement les notes dont le titre ou le texte contiennent ces mots"
+params.limit = "Au plus ce nombre de notes"
+
+[tools.notes.notes_read]
+description = "Une note, avec tout son texte."
+params.note = "Id de la note, ou son titre"
+
+[tools.notes.notes_add]
+description = "Écrit une nouvelle note."
+params.text = "Le texte de la note, tel que l'utilisateur l'a donné (Markdown permis)"
+params.title = "Un titre court ; vide : la première ligne du texte sert de titre"
+
+[tools.notes.notes_edit]
+description = "Modifie une note : son titre, tout son texte, ou du texte ajouté à la fin."
+params.note = "Id de la note, ou son titre"
+params.title = "Nouveau titre (\"\" le retire ; absent : inchangé)"
+params.text = "Nouveau texte complet, qui remplace l'ancien (absent : inchangé)"
+params.append = "Texte ajouté à la fin, sur une nouvelle ligne (garde le reste)"
+
+[tools.notes.notes_delete]
+description = "Retire une note."
+params.note = "Id de la note, ou son titre"
+
+[notes]
+no_store = "Les notes sont indisponibles : aucun store n'est configuré."
+not_found = "Aucune note ne correspond à « $note »."
+ambiguous = "Plusieurs notes correspondent à « $note » : $titles. Donne l'id."
+nothing = "Rien à écrire : donne un texte."
+
+[groups.calendar]
+label = "Calendrier"
+description = "L'agenda de l'utilisateur : événements, disponibilités, ajout, déplacement, suppression, séries."
+hint = """Pour toute question d'agenda (rendez-vous, disponibilité, « qu'est-ce que j'ai demain »), utilise les outils \
+calendar_*. Les heures sont locales (AAAA-MM-JJTHH:MM). Pour ajouter un rendez-vous, vérifie la disponibilité puis \
+appelle calendar_add_event dans le même tour (sauf conflit, à signaler) ; ne dis jamais « je vais l'ajouter » sans \
+l'avoir ajouté. Les événements marqués read_only viennent d'un calendrier externe : ils ne se modifient pas ici, \
+propose de le faire dans ce calendrier. Pour une série, start et end sont ceux de la première occurrence ; demande \
+une confirmation explicite avant une série sans date de fin ni nombre d'occurrences. Quand l'événement concerne \
+explicitement une personne, passe person=Prénom (le titre devient [Prénom] …) ; n'invente jamais de prénom."""
+routing = """
+On fait quoi dimanche ?
+C'est quand l'anniversaire de mamie déjà ?
+Qu'est-ce que j'ai de prévu samedi ?
+Ajoute un rendez-vous chez le dentiste mardi à 15 h
+Je suis libre jeudi soir ?
+Mon agenda de la semaine
+Déplace le repas de dimanche à 13 h
+Quand est mon prochain rendez-vous ?
+"""
+
+[tools.calendar.calendar_events]
+description = "Les événements entre deux dates, séries développées, du plus proche au plus lointain."
+params.start = "AAAA-MM-JJ ou AAAA-MM-JJTHH:MM ; vide : aujourd'hui"
+params.end = "Fin exclusive, même format ; vide : 7 jours après le début"
+params.query = "Seulement les événements dont le titre, les notes ou le lieu contiennent ceci"
+
+[tools.calendar.calendar_search]
+description = "Cherche un événement par mot-clé autour d'aujourd'hui."
+params.query = "Mots du titre, des notes ou du lieu"
+
+[tools.calendar.calendar_person_events]
+description = "Les événements d'une personne : ceux dont le titre commence par [Prénom]."
+params.person = "Prénom, tel qu'écrit dans les titres [Prénom]"
+
+[tools.calendar.calendar_check_availability]
+description = "L'utilisateur est-il libre ? Liste les événements qui chevauchent un créneau."
+params.start = "AAAA-MM-JJTHH:MM"
+params.end = "Par défaut : une heure après le début"
+
+[tools.calendar.calendar_free_slots]
+description = "Créneaux libres d'une journée ; les événements « journée entière » ne bloquent pas."
+params.day = "AAAA-MM-JJ, today ou tomorrow"
+
+[tools.calendar.calendar_add_event]
+description = "Ajoute un événement. Pour une série, start et end sont ceux de la PREMIÈRE occurrence (même jour), jamais la date de la suivante ni celle de fin de série. Signale les conflits."
+params.start = "AAAA-MM-JJTHH:MM (heure locale), ou AAAA-MM-JJ pour une journée entière"
+params.end = "Par défaut : une heure plus tard ; pour des journées entières, le dernier jour (inclus)"
+params.recurrence = "none, daily, weekly, monthly ou yearly"
+params.recurrence_interval = "Tous les N jours/semaines/mois/ans"
+params.recurrence_weekdays = "Weekly seulement : jours, par ex. [\"lundi\", \"mercredi\"]"
+params.recurrence_until = "Dernier jour de la série (AAAA-MM-JJ)"
+params.recurrence_count = "Nombre d'occurrences (à la place de until)"
+params.person = "Pour qui est l'événement : préfixe le titre par [Prénom] ; vide pour personne"
+
+[tools.calendar.calendar_update_event]
+description = "Modifie un événement de l'utilisateur (toute la série d'un coup). Seuls les champs fournis changent."
+params.start = "Nouveau début, même format que calendar_add_event"
+params.end = "Nouvelle fin"
+params.notes = "Nouvelles notes (texte vide : les efface)"
+params.location = "Nouveau lieu (texte vide : l'efface)"
+params.recurrence = "none, daily, weekly, monthly ou yearly"
+
+[tools.calendar.calendar_delete_event]
+description = "Supprime un événement de l'utilisateur (toute la série d'un coup)."
+
+[tools.calendar.calendar_sync_status]
+description = "État des imports de calendriers externes dans ce compte."
+params.refresh = "Relancer l'import tout de suite"
+
+[calendar]
+today = "Maintenant : $now."
+weekdays = "lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche"
+no_store = "Le calendrier est indisponible : aucun store n'est configuré."
+not_found = "Aucun événement n'a l'id $id."
+read_only = "Cet événement vient de $source : lecture seule ici, à modifier dans ce calendrier."
+no_person = "Donne le prénom de la personne."
+bad_date = "Les dates s'écrivent AAAA-MM-JJ ou AAAA-MM-JJTHH:MM."
+bad_end = "La fin doit être après le début."
+bad_recurrence = "recurrence vaut none, daily, weekly, monthly ou yearly."
+bad_recurrence_interval = "recurrence_interval est entre 1 et 365."
+bad_recurrence_count = "recurrence_count est entre 1 et 1000."
+bad_recurrence_until = "Indique soit recurrence_until soit recurrence_count, pas les deux."
+bad_recurrence_weekdays = "recurrence_weekdays ne sert qu'aux séries weekly, avec des jours lundi…dimanche."
+bad_value = "Valeur invalide : $details."
+export_note = "Les calendriers externes relisent le flux exporté à leur rythme (souvent toutes les quelques heures), pas en temps réel."
+
+[groups.agent]
+label = "Mode action"
+description = "Atteint un objectif étape par étape avec tes outils, en demandant avant tout ce qui t'engage."
+
+[groups.schedule]
+label = "Tâches planifiées"
+description = "Des consignes que l'assistant exécute plus tard, seul, une fois ou chaque jour/semaine."
+hint = "Pour faire quelque chose plus tard ou régulièrement (un résumé du matin, un rappel chaque semaine…), crée une tâche planifiée avec schedule_task ; le résultat arrive dans sa propre conversation."
+routing = """
+Tous les lundis, envoie-moi le menu de la semaine
+Programme un résumé de la météo chaque soir à 20 h
+Rappelle-moi dans une heure de sortir le linge
+Chaque matin, fais-moi le point sur mes tâches
+Arrête le résumé quotidien
+"""
+
+[tools.schedule.schedule_task]
+description = "Crée une tâche planifiée."
+params.title = "Nom court"
+params.prompt = "La consigne à exécuter à chaque fois, écrite comme une demande"
+params.frequency = "once, daily ou weekly"
+params.time_of_day = "HH:MM, heure locale"
+params.day = "once : le jour, AAAA-MM-JJ (par défaut aujourd'hui, ou demain si l'heure est passée)"
+params.weekdays = "weekly : les jours, par ex. [\"lundi\", \"vendredi\"]"
+
+[tools.schedule.schedule_list]
+description = "Les tâches planifiées de l'utilisateur."
+
+[tools.schedule.schedule_pause]
+description = "Met en pause (ou reprend) une tâche planifiée."
+params.task = "Id ou titre de la tâche"
+params.enabled = "true pour la reprendre"
+
+[tools.schedule.schedule_cancel]
+description = "Supprime une tâche planifiée (ses résultats passés restent dans sa conversation)."
+params.task = "Id ou titre de la tâche"
+
+[schedule]
+untitled = "Tâche planifiée"
+no_store = "Les tâches planifiées sont indisponibles : aucun store n'est configuré."
+not_found = "Aucune tâche planifiée ne correspond à « $task »."
+ambiguous = "Plusieurs tâches planifiées correspondent à « $task » : $titles. Donne l'id."
+bad_frequency = "frequency vaut once, daily ou weekly."
+bad_time = "time_of_day s'écrit HH:MM."
+bad_weekdays = "Une tâche hebdomadaire a besoin de ses jours (lundi…dimanche)."
+failed = "(La tâche planifiée n'a pas pu être exécutée : $error.)"
+run_hint = """Nous sommes le $now. Tu exécutes maintenant une tâche planifiée : la planification est déjà en place et la
+consigne ci-dessous est celle d'aujourd'hui. Produis directement le résultat demandé, complet, sans confirmer la
+programmation, sans annoncer que tu reviendras plus tard et sans poser de question préalable ; s'il manque une
+information, fais des hypothèses raisonnables et indique-les brièvement à la fin."""
+
+[agent]
+already_done = "Déjà fait plus tôt dans cette tâche, après confirmation de la personne (ne le refais pas) : $text"
+planning = "Planification"
+plan_system = """Tu planifies comment un assistant muni d'outils (recherche, e-mail, agenda, tâches, fichiers…)
+atteindra l'objectif de la personne. Réponds seulement par une liste JSON d'au plus $max étapes courtes, chacune une
+consigne concrète en français, par exemple ["Chercher …", "Comparer …", "Ajouter … aux tâches"]. Aucune étape ne pose
+de question à la personne."""
+step_system = """Tu exécutes seul une étape d'un objectif pour la personne, avec les outils disponibles.
+Objectif : $objective
+Étapes déjà faites et leur résultat :
+$done
+Fais seulement l'étape en cours, entièrement ; ne pose pas de question, fais des hypothèses raisonnables. Quand un
+outil répond qu'une action attend la confirmation de la personne, n'essaie pas autrement : dis en une phrase ce que
+tu voulais faire."""
+held = "Action mise en attente : la personne va la confirmer ou la refuser. Ne la refais pas ; termine l'étape en disant ce que tu voulais faire."
+planned = "Plan : $count étapes."
+tool = "Outil : $name"
+waiting = "En attente de ta confirmation : $action"
+confirmed = "Confirmé : $action"
+refused = "Refusé : $action"
+action_result = "Action faite après confirmation : $text"
+action_refused = "La personne a refusé l'action $action ; elle n'a pas été faite."
+report_system = "Tu écris le court compte rendu d'une tâche qu'un assistant a menée pour la personne, en français : ce qui a été fait, les résultats (avec liens et chiffres), ce qui n'a pas été fait et pourquoi. Sans préambule."
+report_prompt = """Objectif : $objective
+Étapes et résultats :
+$steps"""
+conversation_title = "Action : $objective"
+failed = "La tâche s'est arrêtée : $error."
+status_done = "Terminée"
+status_failed = "Échec"
+status_cancelled = "Annulée"
+
+[messages]
+no_store = "La messagerie est indisponible : aucun store n'est configuré."
+may_not_send = "Ce compte ne peut pas envoyer de messages (réglage d'un administrateur)."
+unknown = "Je ne trouve pas : $names. Personnes et groupes possibles : $contacts."
+refused = "Message refusé : $reason"
+
+[groups.messages]
+label = "Messages"
+description = "Messages avec les autres personnes de la maison (famille…) : écrire, lire."
+hint = """Pour écrire à quelqu'un de la maison, utilise messages_send (trouve la personne avec messages_contacts) ; \
+pour savoir ce que les autres ont écrit, messages_read. Ne dis jamais qu'un message est envoyé sans avoir appelé l'outil."""
+routing = """
+Envoie un message à Julie pour lui dire que je rentre tard
+Dis à papa que le dîner est prêt
+J'ai des messages ?
+Qu'est-ce que Bastien m'a écrit ?
+Préviens la famille que j'arrive dans dix minutes
+"""
+
+[tools.messages.messages_contacts]
+description = "Les personnes et groupes à qui l'utilisateur peut écrire."
+
+[tools.messages.messages_send]
+description = "Envoie un message à des personnes ou des groupes de la maison."
+params.to = "Noms des personnes ou des groupes (voir messages_contacts)"
+params.text = "Le message, tel que l'utilisateur veut le dire"
+
+[tools.messages.messages_read]
+description = "Les messages reçus par l'utilisateur (les plus récents d'abord) ; les marque comme lus."
+params.unread_only = "Seulement les messages pas encore lus"
+params.limit = "Combien, les plus récents d'abord"
+
+[reminders]
+now = "Maintenant : $now."
+no_store = "Les rappels sont indisponibles : aucun store n'est configuré."
+nothing = "Rien à rappeler : donne le texte."
+bad_time = "Donne un jour et une heure : AAAA-MM-JJTHH:MM, heure locale."
+past = "$at est déjà passé : donne une heure à venir."
+not_found = "Aucun rappel en attente ne correspond à « $reminder »."
+ambiguous = "Plusieurs rappels correspondent à « $reminder » : $texts. Donne l'id."
+
+[groups.reminders]
+label = "Rappels"
+description = "Les rappels à une heure donnée : le téléphone affiche le rappel (ou sonne, pour une alarme) à l'heure, même hors ligne."
+hint = """Quand l'utilisateur demande qu'on lui rappelle quelque chose à une heure, ou une alarme, utilise reminders_add ; \
+ne dis jamais qu'un rappel est programmé sans l'avoir appelé. Les heures sont locales (AAAA-MM-JJTHH:MM). Une alarme \
+(alarm=true) sert à se réveiller ou à ne pas manquer un moment ; sinon une notification suffit."""
+routing = """
+Rappelle-moi d'appeler le garage demain à 9 h
+Mets-moi un réveil à 6 h 30
+Rappelle-moi dans une heure de sortir le linge
+Réveille-moi demain à 7 h
+Quels rappels j'ai ?
+Annule le rappel du garage
+N'oublie pas de me rappeler le rendez-vous vendredi à 14 h
+"""
+
+[tools.reminders.reminders_list]
+description = "Les rappels de l'utilisateur, le prochain d'abord."
+params.include_done = "Montrer aussi les rappels déjà passés"
+
+[tools.reminders.reminders_add]
+description = "Programme un rappel : à l'heure dite, le téléphone l'affiche (ou sonne, pour une alarme)."
+params.text = "Ce qu'il faut rappeler, court, comme l'utilisateur le lira"
+params.at = "Quand : AAAA-MM-JJTHH:MM, heure locale"
+params.alarm = "true : une alarme qui sonne jusqu'à l'arrêt (se réveiller, ne pas manquer) ; false : une notification"
+
+[tools.reminders.reminders_cancel]
+description = "Annule un rappel qui n'a pas encore sonné."
+params.reminder = "Id du rappel, ou son texte"
+
+[connectors]
+printer = "Imprimante"
+printed = "Imprimé ($report page(s) envoyée(s))."
+sent = "Envoyé vers $target."
+unknown = "Aucune destination nommée « $target » : voir connectors_list."
+nothing = "Rien à envoyer : donne un texte, ou joins l'image ou le fichier de la conversation."
+failed = "Envoi impossible vers $target : $error"
+no_files = "Ce store ne peut pas garder de fichier pour un appareil."
+from_assistant = "Assistant"
+
+[groups.connectors]
+label = "Connecteurs"
+description = "Envoyer un texte, une image ou un fichier à l'imprimante, à un autre appareil du compte, à un écran partagé…"
+hint = """connectors_list donne les destinations ; send_to y envoie. Pour l'image ou le fichier de la conversation, mets \
+attach à vrai. Dis ce qui a été envoyé et où ; ne dis jamais que c'est envoyé sans avoir appelé send_to. Sur un appareil : \
+notify (notification), show (plein écran), speak (lu à voix haute)."""
+routing = """
+Imprime la liste de courses
+Imprime cette image
+Affiche ça sur l'écran du salon
+Envoie la recette sur la tablette
+Dis sur le téléphone de la cuisine que le repas est prêt
+Où est-ce que je peux envoyer ça ?
+"""
+
+[tools.connectors.connectors_list]
+description = "Où envoyer : imprimante, autres appareils de la personne et leurs connecteurs, écran partagé…"
+
+[tools.connectors.send_to]
+description = "Envoie quelque chose vers une imprimante, un appareil, un écran ou un autre connecteur."
+params.target = "La destination, par son identifiant ou son nom (connectors_list)"
+params.text = "Texte à envoyer (une liste, une recette, un message à afficher ou à lire)"
+params.title = "Titre court"
+params.attach = "Envoyer aussi la dernière image ou le dernier fichier de la conversation"
+params.action = "Pour un appareil : notify (par défaut), show (plein écran), speak (lu à voix haute)"
+
+[groups.workdoc]
+label = "Document de travail"
+description = "Le document de travail du projet : conclusions, décisions et questions ouvertes gardées d'une conversation à l'autre."
+hint = """Ce projet a un document de travail (outils workdoc) : c'est là que se consignent les résultats. Quand tu \
+arrives à une conclusion, une décision, une piste solide ou une question ouverte, écris-la (write_section pour tenir \
+une section à jour, append pour une note datée) : jamais la conversation elle-même. Lis la section avant de la \
+réécrire, garde ce qui est établi, et dis en une phrase ce que tu as noté."""
+
+[tools.workdoc.read]
+description = "Lit le document de travail du projet, ou une de ses sections."
+params.section = "Titre d'une section (sans ##) ; vide = tout"
+[tools.workdoc.write_section]
+description = "Écrit une section du document de travail : la remplace si son titre existe, sinon l'ajoute à la fin."
+params.title = "Titre de la section (sans ##)"
+params.content = "Contenu Markdown complet de la section, sans son titre"
+[tools.workdoc.append]
+description = "Ajoute une note datée à une section (créée si besoin), sans toucher au reste."
+params.text = "Markdown de la note"
+params.section = "Titre de section ; vide = le journal"
+[tools.workdoc.replace_all]
+description = "Réécrit tout le document de travail (l'ancien reste dans l'historique). Seulement sur demande, ou pour le réorganiser."
+params.content = "Le nouveau document complet, en Markdown"
+
+[workdoc]
+no_store = "Le document de travail est indisponible : aucun store n'est configuré."
+no_project = "Cette conversation n'est dans aucun projet : pas de document de travail."
+empty = "Le document de travail est vide."
+no_section = "Pas de section « $section ». Sections : $titles."
+journal = "Journal"
+note_section = "section « $title »"
+note_append = "note dans « $section »"
+note_all = "tout le document"
+
+[groups.phone]
+label = "Téléphone"
+description = "Actions sur ce téléphone : ouvrir une app, minuteur, lampe, volume, appel ou SMS préparés, itinéraire, réglages, appareil photo."
+hint = """Actions sur le téléphone : appelle l'outil, puis dis en une phrase ce qui se passe sur le téléphone. Un appel \
+ou un SMS est seulement préparé : la personne appuie sur appeler ou envoyer. Ne dis jamais que c'est fait sans avoir \
+appelé l'outil. Pour un réveil ou une alarme à une heure, utilise les rappels (alarm=true), pas le minuteur."""
+request = '''\b(minuteur|minuterie|compte [àa] rebours|lampe( torche)?|torche)\b|\b(monte|baisse|coupe|r[èe]gle)\b.{0,10}\b(son|volume)\b|\bappelle\b|\b(envoie|[ée]cris)\b.{0,15}\b(sms|texto)\b|\b(itin[ée]raire|emm[eè]ne[- ]moi|guide[- ]moi)\b|\b(ouvre|lance)\b.{0,12}\b(app|appli|application|appareil photo|cam[ée]ra)\b|\bprends? (une )?(photo|vid[ée]o|selfie)\b|\bwi-?fi\b|\bbluetooth\b|\bmode avion\b|\bne pas d[ée]ranger\b'''
+routing = """
+Mets un minuteur de 10 minutes
+Allume la lampe
+Baisse le son
+Appelle Maman
+Envoie un SMS à Paul pour lui dire que j'arrive
+Itinéraire pour aller à la gare
+Ouvre Strava
+Ouvre les réglages Wi-Fi
+Prends un selfie
+"""
+
+[groups.speakers]
+label = "Qui parle"
+description = "Reconnaître qui parle à l'assistant vocal : apprendre la voix de quelqu'un de la maison, les lister, en oublier une."
+hint = """Qui parle : learn_voice prend ce que la personne vient de dire à la voix du serveur ; une phrase ajoute un \
+extrait, trois ou quatre phrases rendent la voix fiable. Dis ce que l'outil a répondu, rien de plus."""
+request = '''\b(retiens|apprends|enregistre|reconna[iî]s|m[ée]morise)\b.{0,20}\b(ma|sa|la|leur|notre) voix\b|\bqui (je suis|parle)\b.{0,15}\bvoix\b|\b(oublie|efface)\b.{0,15}\bvoix de\b|\bvoix\b.{0,12}\b(connais|reconnais)\b'''
+routing = """
+Retiens ma voix, je suis Bastien
+Apprends la voix d'Émile
+Quelles voix tu reconnais ?
+Oublie la voix de Lina
+Tu sais qui je suis à ma voix ?
+"""
+
+[tools.speakers.learn_voice]
+description = "Apprend la voix d'une personne à partir de ce qui vient d'être dit à la voix du serveur (un extrait de plus à chaque fois)."
+params.name = "Le prénom de la personne"
+[tools.speakers.known_voices]
+description = "Les voix que l'assistant reconnaît."
+[tools.speakers.forget_voice]
+description = "Oublie la voix d'une personne."
+params.name = "Le prénom de la personne"
+
+[tools.phone.open_app]
+description = "Ouvre une application du téléphone par son nom."
+params.name = "Le nom de l'application, tel qu'il apparaît sur le téléphone"
+[tools.phone.timer]
+description = "Lance un minuteur dans l'horloge du téléphone."
+params.seconds = "Durée en secondes"
+params.label = "À quoi il sert"
+[tools.phone.flashlight]
+description = "Allume ou éteint la lampe torche."
+params.on = "true : allumer, false : éteindre"
+[tools.phone.volume]
+description = "Règle le volume des médias."
+params.level = "0 à 100, ou up (plus fort), down (moins fort), mute (muet)"
+[tools.phone.call]
+description = "Prépare un appel : le numéro est composé, la personne appuie sur appeler."
+params.contact = "Le nom d'un contact, cherché sur le téléphone"
+params.number = "Ou un numéro"
+[tools.phone.text_message]
+description = "Prépare un SMS : la personne le relit et l'envoie."
+params.text = "Le message"
+params.contact = "Le nom d'un contact, cherché sur le téléphone"
+params.number = "Ou un numéro"
+[tools.phone.directions]
+description = "Ouvre l'itinéraire vers un lieu dans l'app de cartes du téléphone."
+params.destination = "Adresse ou lieu"
+params.mode = "Comment y aller : driving (voiture), walking (à pied), cycling (vélo), transit (transports)"
+[tools.phone.settings_panel]
+description = "Ouvre un panneau de réglages pour que la personne le change (Android ne laisse aucune app basculer le Wi-Fi ou le Bluetooth elle-même)."
+params.panel = "Quel panneau"
+[tools.phone.camera]
+description = "Ouvre l'appareil photo."
+params.mode = "photo, video ou selfie"
+
+[speakers]
+off = "La reconnaissance des voix n'est pas configurée sur ce serveur."
+admin_only = "Seuls les parents peuvent apprendre ou oublier une voix."
+who = "De qui est cette voix ? Donne son prénom."
+nothing_heard = "Je n'ai rien entendu par la voix du serveur ces dernières minutes : parle-moi avec la voix du serveur (pas celle du téléphone), puis redemande."
+refused = "Voix non apprise : $detail"
+unavailable = "La reconnaissance des voix ne répond pas pour le moment."
+learned = "Voix de $name apprise ($samples extrait(s)). Encore deux ou trois phrases de $name la rendront fiable."
+none = "Je ne reconnais encore aucune voix."
+list = "Voix reconnues (nombre d'extraits) : $names."
+forgotten = "J'ai oublié la voix de $name."
+unknown = "Je ne connais pas de voix nommée $name."
+
+[phone]
+not_here = "Cette action ne se fait que depuis l'app Android, sur le téléphone."
+ask_a_parent = "Cette action est réservée aux parents : demande à un adulte."
+app = "J'ouvre $name sur le téléphone."
+timer = "Minuteur de $minutes min lancé dans l'horloge."
+flashlight_on = "Lampe allumée."
+flashlight_off = "Lampe éteinte."
+volume = "Volume réglé."
+bad_volume = "Volume : un nombre de 0 à 100, ou up, down, mute."
+who = "À qui ? Un nom de contact ou un numéro."
+call = "Appel prêt : la personne appuie sur appeler."
+sms = "SMS prêt : la personne le relit et l'envoie."
+directions = "Itinéraire vers $destination ouvert dans les cartes."
+settings = "Panneau de réglages ouvert."
+camera = "Appareil photo ouvert."
+
+[groups.documents]
+label = "Documents"
+description = "Garder en mémoire la photo ou le PDF d'un document (plan, licence, notice, facture…) et le remontrer plus tard."
+hint = """Documents en mémoire : keep_document garde la photo ou le PDF qui vient d'être envoyé quand la personne \
+demande de le garder (source="pdf" pour un PDF quand une photo est aussi jointe) ; show_document le retrouve et \
+l'affiche ; list_documents en fait l'inventaire. Ne dis jamais qu'un document est gardé sans que l'outil le confirme, \
+et dis ce qui a été lu dessus."""
+request = '''\b((garde|mémorise|memorise|retiens|archive|conserve)[sz]?\b.{0,40}\b(m[ée]moire|document|plan|licence|carte|notice|sch[ée]ma|fiche|photo|pdf|facture|contrat|garantie|[çc]a)\b|(montre|affiche|retrouve|ressors)[- ]?(moi)?\s.{0,30}\b(ma|mon|mes|le|la|les)\s.{0,40}\b(licence|plan|notice|sch[ée]ma|fiche|carte|document|certificat|brevet|garantie|facture)|(documents?|plans?|licences?|notices?)\b.{0,25}\b(gard[ée]s?|m[ée]moris[ée]s?|en m[ée]moire)|oublie (ce|le|la|ma|mon) (document|plan|licence|notice))'''
+routing = """
+Garde ce plan en mémoire
+Retiens cette facture, c'est la garantie du lave-linge
+Montre-moi ma carte de bibliothèque
+Quels documents j'ai gardés ?
+Retrouve la notice de la chaudière
+"""
+
+[tools.documents.keep_document]
+description = "Garde la photo ou le PDF qui vient d'être envoyé (plan, licence, carte, notice, facture, contrat…) pour le retrouver et l'afficher plus tard. Seulement si la personne demande de le garder. Le fichier est lu tout seul : ne recopie rien."
+params.title = "Un titre court si la personne en donne un"
+params.notes = "Ce que la personne dit du document (à qui, à quoi il sert)"
+params.source = "photo : la dernière image envoyée ; pdf : le dernier PDF envoyé"
+[tools.documents.show_document]
+description = "Retrouve des documents gardés en mémoire et les affiche (« ma carte de bibliothèque », « le plan du garage »)."
+params.query = "Ce que la personne cherche, en quelques mots"
+params.count = "Combien en afficher (1 à 4)"
+[tools.documents.list_documents]
+description = "Liste les documents gardés en mémoire (titre, date, id)."
+[tools.documents.forget_document]
+description = "Supprime un document gardé (le fichier et ce qui a été lu), seulement si la personne le demande."
+params.id = "L'id du document (list_documents, show_document)"
+
+[documents]
+untitled = "Document"
+given_title = "\nTitre donné par la personne : $title"
+given_notes = "\nPrécisions de la personne : $notes"
+read_image = """Tu archives un document photographié pour que son propriétaire le retrouve plus tard en le décrivant \
+avec ses mots. Réponds seulement en JSON : {"type": …, "title": …, "description": …, "fields": {…}}.
+- type : plan, licence, carte, notice, schéma, fiche, certificat, facture, étiquette, capture ou autre ;
+- title : 3 à 8 mots qui nomment le document (ex. « Plan du garage », « Carte de bibliothèque ») ;
+- description : 2 à 4 phrases factuelles en français : ce qu'est le document, à qui ou à quoi il se rapporte, et les \
+informations clés lisibles (noms, numéros, niveaux, dates, dimensions, références, adresses) ;
+- fields : les informations lisibles importantes, une par clé courte (numero, niveau, titulaire, date, organisme…).
+Écris les valeurs elles-mêmes, jamais « comporte un numéro ». Recopie exactement ce qui est écrit ; n'invente rien."""
+read_pdf = """Tu archives un document PDF pour que son propriétaire le retrouve plus tard en le décrivant avec ses mots. \
+Réponds seulement en JSON : {"type": …, "title": …, "description": …, "fields": {…}}.
+- type : plan, licence, notice, fiche, certificat, facture, contrat, courrier, rapport ou autre ;
+- title : 3 à 8 mots qui nomment le document ;
+- description : 2 à 4 phrases factuelles en français : ce qu'est le document, à qui ou à quoi il se rapporte, et les \
+informations clés (noms, numéros, montants, dates, références, adresses) ;
+- fields : les informations importantes, une par clé courte (numero, montant, date, organisme…).
+Recopie exactement ce qui est écrit ; n'invente rien.
+
+Fichier : $name
+Texte :
+$text"""
+nothing_sent = "Rien n'a été gardé : aucune photo ni aucun PDF dans la conversation. Demande à la personne d'envoyer la photo ou le PDF du document."
+unreadable = "Rien n'a été gardé : le document n'a pas pu être lu."
+not_kept = "Rien n'a été gardé : la mémoire n'a pas accepté le fichier."
+kept = "Document gardé en mémoire : « $title ». Dis à la personne ce qui a été lu dessus."
+none_found = "Aucun document gardé ne correspond à « $query ». list_documents donne la liste."
+none = "Aucun document gardé en mémoire pour l'instant."
+forgotten = "Document « $title » oublié (fichier et lecture supprimés)."
+no_such = "Aucun document gardé avec l'id $id."
+
+[groups.miniapps]
+label = "Mini-apps"
+description = "Ouvrir une des mini-apps de l'assistant (un jeu, un carnet, un outil) sur le téléphone."
+hint = """Mini-apps : quand la personne demande d'ouvrir, de lancer ou de jouer à quelque chose qui peut être une des \
+mini-apps (list_mini_apps les donne), appelle open_mini_app, puis dis en une phrase qu'elle s'ouvre. Ne dis jamais \
+qu'elle est ouverte sans avoir appelé l'outil."""
+request = '''\bmini-?apps?\b|\bjou(er|e|es|ons|ez)\s+(à|a|au|aux)\b|\b(ouvre|ouvrir|lance|lancer|d[ée]marre|mets)\b.{0,25}\b(jeu|mini-?app|appli|livre d'aventures?)\b'''
+routing = """
+On veut jouer au quiz
+Ouvre la mini-app Jardin
+Lance le jeu
+Je veux jouer
+Ouvre Lectures
+"""
+
+[tools.miniapps.list_mini_apps]
+description = "Les mini-apps que la personne peut ouvrir."
+[tools.miniapps.open_mini_app]
+description = "Ouvre une mini-app sur le téléphone."
+params.name = "Le nom ou l'identifiant de la mini-app (par exemple le nom d'un jeu)"
+
+[miniapps]
+not_here = "Une mini-app ne s'ouvre que depuis l'app Android, sur le téléphone."
+unavailable = "La liste des mini-apps est indisponible pour le moment."
+none = "Aucune mini-app pour cette personne."
+unknown = "Pas de mini-app « $name ». Disponibles : $known."
+opened = "J'ouvre $name."
+layout_no_tools = "Les outils de cette mini-app sont indisponibles pour le moment."
+layout_failed = "L'écran de cette mini-app n'a pas pu être composé. Réessayez plus tard."
+layout_no_settings = "(aucun)"
+layout_system = """Tu composes l'écran d'une mini-app d'un assistant personnel : des blocs affichés les uns sous les autres, \
+chacun rempli par un outil appelé directement ou par une question au modèle, dont la réponse est un widget. Réponds \
+uniquement par un objet JSON, sans texte autour, de cette forme :
+$schema
+
+Règles :
+- Au plus $most blocs, le plus utile d'abord. Un bloc « tool » quand un outil donne ce qu'il faut (rapide, sans \
+modèle) ; un bloc « ask » quand il faut juger, résumer ou croiser plusieurs outils (plus lent : refresh « daily » ou « night »).
+- Seulement les outils de la liste, écrits groupe.outil, avec seulement leurs paramètres et tous ceux qui sont requis.
+- Widgets d'un bloc « ask » : $widgets.
+- Les réglages de la personne peuvent servir dans les valeurs d'args et dans les questions sous la forme {param}, rien \
+d'autre entre accolades.
+- refresh : « hourly » pour ce qui change dans la journée, « daily » ou « night » pour une synthèse, « manual » pour ce \
+qui bouge rarement.
+- Titres courts, en français."""
+layout_request = """Mini-app : $label
+À quoi elle sert :
+$prompt
+
+Outils :
+$tools
+
+Réglages de la personne :
+$settings"""
+layout_fix = "Ton écran a ces problèmes :\n$problems\nRéponds de nouveau avec l'objet JSON entier, corrigé."
+
+[groups.artifacts]
+label = "Artefacts"
+description = "Pages interactives, petites apps, jeux, visualisations, images SVG et diagrammes, gardés avec leurs versions."
+hint = """Artefacts : pour une page interactive, une petite app, un jeu, une calculatrice, une visualisation, une image \
+SVG ou un diagramme (Mermaid), appelle artifacts.create au lieu d'écrire le code dans ta réponse. HTML : une page \
+autonome et soignée (CSS et JS dans la page ; bibliothèques seulement depuis cdnjs.cloudflare.com, cdn.jsdelivr.net ou \
+unpkg.com ; aucun appel réseau, pas de localStorage), lisible sur téléphone. Pour une retouche (« change la couleur », \
+« ajoute un bouton »), appelle read si besoin puis edit avec des remplacements précis plutôt que de tout réécrire. Ne \
+recopie jamais le code dans ta réponse : dis en une ou deux phrases ce que tu as fait."""
+request = '''\b(artefacts?|mini[- ]?app|page (web )?interactive|application (web|html)|petit jeu|jeu (en )?html|calculatrice|simulateur|convertisseur|visualisation|tableau de bord|dashboard|quiz|minuteur|chronom[èe]tre|html|svg|mermaid|organigramme|diagramme|sch[ée]ma|frise|carte mentale|landing page)\b'''
+
+[tools.artifacts.create]
+description = "Crée un artefact (page interactive, petite app, jeu, visualisation, image SVG, diagramme Mermaid, document Markdown) que la personne ouvre depuis la conversation."
+params.content = "Le code complet : page HTML autonome, SVG, Mermaid ou Markdown"
+params.title = "Titre court"
+params.type = "html (par défaut), svg, mermaid ou markdown"
+[tools.artifacts.edit]
+description = "Modifie un artefact par remplacements ciblés (nouvelle version numérotée)."
+params.replacements = "Les changements, chacun {\"find\": extrait exact et unique du code actuel, \"replace\": nouveau texte}"
+params.content = "Tout le nouveau code (seulement pour une refonte) ; sinon des remplacements"
+params.note = "Ce qui change, en quelques mots"
+params.id = "Identifiant de l'artefact ; vide = le dernier de la conversation"
+[tools.artifacts.read]
+description = "Renvoie le code actuel d'un artefact, pour préparer une modification."
+params.id = "Identifiant de l'artefact ; vide = le dernier de la conversation"
+[tools.artifacts.restore]
+description = "Revient à une version précédente d'un artefact (gardée comme nouvelle version, identique)."
+params.version = "La version à reprendre"
+params.id = "Identifiant de l'artefact ; vide = le dernier de la conversation"
+[tools.artifacts.list_artifacts]
+description = "Les artefacts de la personne, du plus récent au plus ancien (identifiant, titre, type, version)."
+
+[artifacts]
+untitled = "Artefact"
+no_store = "Les artefacts sont indisponibles : aucun store n'est configuré."
+not_found = "Pas d'artefact « $id » : list_artifacts les donne."
+none_here = "Aucun artefact dans cette conversation : crée-le d'abord avec create, ou donne son identifiant (list_artifacts)."
+none = "Aucun artefact pour l'instant."
+empty = "ÉCHEC : contenu vide."
+too_long = "ÉCHEC : artefact trop long ($size caractères, $max au plus)."
+match = "« $passage » trouvé $count fois"
+edit_failed = "ÉCHEC, rien n'a changé : $errors. Chaque find doit être un extrait exact et unique du code actuel : relis-le avec read."
+unchanged = "Aucun changement : donne des remplacements (ou tout le contenu)."
+read = "Artefact « $title » ($type, version $version) :"
+no_version = "Pas de version $version (versions : $versions)."
+note_created = "création"
+note_edited = "modification"
+note_restored = "retour à la version $version"
+created = "Artefact « $title » créé (version 1, identifiant $id). Ne recopie pas son code : dis en une ou deux phrases ce qu'il fait."
+edited = "Version $version de « $title » enregistrée ($note). Ne recopie pas son code."
+restored = "« $title » est revenu à la version $version (gardée comme version $now)."
+pages_title = "Pages publiées"
+
+[groups.synthesis]
+label = "Synthèse de la mémoire"
+description = "Remonte dans la mémoire principale ce qu'il est utile de savoir partout, depuis la mémoire de chaque projet."
+hint = "Quand la personne demande de mettre à jour sa mémoire principale à partir de ses projets, utilise synthesize_projects."
+
+[tools.synthesis.synthesize_projects]
+description = "Met à jour maintenant la mémoire principale avec ce qu'il est utile de savoir partout, depuis la mémoire de chaque projet."
+
+[synthesis]
+none = "(rien)"
+busy = "Une synthèse est déjà en cours, ou elle est indisponible ici."
+unavailable = "La synthèse de la mémoire est indisponible : il faut un store, le service de mémoire et un modèle local."
+done = "Mémoire principale mise à jour : $projects projets lus, $changed revus, $facts faits venus des projets."
+prompt = """Voici ce qu'un assistant a retenu sur une personne dans un de ses projets, « $project ».
+
+Choisis ce qu'il vaut la peine de savoir dans TOUTES ses conversations, pas seulement dans ce projet : qui elle est,
+sa famille et ses proches, son travail, son logement, ses habitudes et goûts qui durent, et ce projet lui-même en une
+phrase s'il compte dans sa vie. Laisse dans le projet les détails, les chiffres, les étapes, ce qui est temporaire ou
+ne sert qu'au projet.
+
+Règles :
+- « L'utilisateur » est la personne du compte. Ce que la mémoire dit d'un proche (conjoint, enfant, ami) ou d'un
+  personnage s'écrit au sujet de ce proche, en le nommant (« Sa femme Hélène… », « Son fils Bastien… ») ; ne
+  l'attribue jamais à l'utilisateur. Dans le doute sur la personne concernée, laisse le fait de côté.
+- Ne répète rien de ce que la mémoire principale sait déjà (liste plus bas), même dit autrement : pas de prénom
+  déjà connu, pas de doublon.
+- Jamais : santé intime ou sexuelle, opérations, analyses médicales, revenus, montants, patrimoine chiffré, mots de
+  passe ou identifiants. Une contrainte de santé utile au quotidien (allergie, régime) seulement, en quelques mots.
+- Rien d'inventé : seulement ce que la mémoire du projet dit clairement.
+
+Chaque fait : une phrase courte, autonome, à la troisième personne (« L'utilisateur… »). $max faits au plus ; aucun
+si rien ne mérite d'être su partout.
+
+Ce que la mémoire principale tenait déjà de ce projet (à garder, corriger ou retirer) :
+$earlier
+
+Ce que la mémoire principale sait déjà par ailleurs :
+$main
+
+Mémoire du projet :
+$notes
+
+Réponds seulement en JSON : {"facts": ["…", "…"]}"""

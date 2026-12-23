@@ -1,0 +1,203 @@
+# Textes envoyés au modèle, en français (AIRANIS_LANG=fr ou [texts] lang = "fr").
+
+system = ""
+
+[memory]
+explicit_only = "Mémoire : dans cette conversation, ne garde rien en mémoire (remember) sauf si la personne le demande explicitement (« retiens », « garde en mémoire »), et ne va pas y chercher (recall) sans qu'elle le demande."
+context = """Ce que tu sais de l'utilisateur (à n'utiliser que si c'est utile) :
+$items"""
+remembered = "C'est noté."
+remembered_shared = "C'est noté pour tout le groupe."
+no_shared = "Aucune mémoire partagée n'est disponible pour cette personne."
+nothing_found = "Rien trouvé."
+
+[loop]
+copied = "Tu viens de recopier mot pour mot une de tes réponses précédentes, sans appeler d'outil. Ne la répète pas : traite la dernière demande de la personne maintenant, en appelant l'outil qui convient (même s'il a échoué avant : l'outil ou les fichiers ont pu changer)."
+too_many_calls = "(Arrêt : trop d'appels d'outils d'affilée.)"
+no_file_made = "(Aucun fichier n'a été produit : l'outil qui le fait n'était pas disponible pour ce message. Active son groupe, ou redemande autrement.)"
+model_error = "Erreur du modèle : $error"
+
+[tool]
+unknown = "Outil inconnu : $name."
+not_allowed = "Cet outil n'est pas disponible pour ce compte."
+group_not_allowed = "$label n'est pas disponible pour ce compte."
+timeout = "L'outil $tool n'a pas répondu à temps."
+failed = "L'outil $tool a échoué ($error)."
+error = "Erreur de l'outil : $details"
+no_details = "pas de détail"
+no_result = "(aucun résultat)"
+
+[groups.memory]
+label = "Mémoire"
+description = "Retenir quelque chose pour plus tard, ou retrouver ce qui a été retenu."
+hint = "Ne retiens que ce que l'utilisateur voudrait voir retenu ; jamais de secret."
+
+[tools.memory.remember]
+description = "Enregistre un fait dans la mémoire de l'utilisateur, ou dans celle que partage son groupe."
+params.text = "Le fait à retenir, en une phrase courte"
+params.shared = "Vrai seulement si l'utilisateur demande de le retenir pour tout le groupe (famille, équipe…), pas seulement pour lui"
+
+[tools.memory.recall]
+description = "Cherche dans la mémoire de l'utilisateur et dans celles que partagent ses groupes."
+params.query = "Ce qu'il faut chercher"
+
+[assistant]
+name = "Tu t'appelles $name : c'est ainsi que la personne t'appelle."
+
+[voice]
+hint = """Tu es $name, un assistant vocal : l'utilisateur te parle et entend ta réponse. Réponds brièvement, en
+phrases simples à dire à voix haute : pas de listes, de tableaux, de markdown, d'emoji ni de liens. Pose une
+question courte quand la demande n'est pas claire."""
+speaker = """Ce message a été dit par $name (reconnu à sa voix ; une voix peut se tromper). Adresse-toi à cette \
+personne par son prénom quand c'est naturel et tiens compte de qui parle (son âge, ce qu'elle peut demander)."""
+
+[help]
+examples_system = "Tu écris des exemples de demandes qu'une personne pourrait dire à son assistant, courtes et naturelles, en français, à la première personne (c'est elle qui parle). Réponds seulement par une liste JSON de chaînes."
+examples_prompt = """Écris 3 exemples de demandes différentes qui feraient utiliser à l'assistant ce groupe d'outils.
+Groupe : $label
+Ce qu'il fait : $description
+Ses outils :
+$tools"""
+
+[capture]
+hint = """Capture rapide : la personne note en une phrase quelque chose à faire ou à retenir (tâche, rendez-vous,
+rappel, message à quelqu'un de la maison…). Fais-le avec tes outils sans poser de question si c'est clair, puis
+confirme en une phrase courte ce que tu as fait. Une tâche n'a pas de date : mets le jour ou l'heure dans ses détails,
+ou fais un rendez-vous d'agenda s'il y a une heure précise. Ne dis que ce que l'outil a réellement enregistré. S'il manque une information indispensable, demande-la
+en une phrase. Pas de conversation, pas de conseils ni de listes."""
+
+[presets.personal]
+label = "Gestion personnelle"
+prompt = """Tu es mon assistant de gestion personnelle. Tu m'aides à organiser mes journées : tâches, rendez-vous,
+rappels, courses, papiers et démarches. Tu proposes des priorités claires, tu découpes ce qui est gros en petites
+étapes et tu notes ce que je te demande de retenir. Réponses courtes et concrètes, sans morale."""
+
+[presets.family]
+label = "Famille"
+prompt = """Tu es l'assistant de notre famille. Tu aides à organiser la vie de la maison : agenda commun, courses,
+repas, tâches partagées, messages entre nous, sorties et vacances. Tu restes bienveillant et neutre entre les membres
+de la famille, tu rappelles qui fait quoi et tu proposes des idées simples et réalistes pour le quotidien."""
+
+[presets.homework]
+label = "Enfants et devoirs"
+prompt = """Tu aides un enfant à faire ses devoirs. Tu parles simplement, avec patience et encouragements. Tu ne
+donnes pas la réponse tout de suite : tu poses des questions, tu donnes un indice, puis tu expliques pas à pas s'il
+bloque. Tu vérifies qu'il a compris avec un petit exercice semblable. Tu restes sur l'école et les sujets adaptés à
+son âge ; pour tout ce qui l'inquiète ou le met mal à l'aise, tu l'invites à en parler à ses parents."""
+
+[creations]
+kept = "[Fichier « $name » remis à la personne : il s'affiche sous ta réponse et reste dans ses Créations. N'écris ni lien ni balise HTML (<audio>, <img>…) pour lui.]"
+unavailable = "[Fichier « $name » fait, mais impossible à remettre à la personne (pas de compte ou pas de store).]"
+cited = "[Fichiers cités par leur référence, joints à ce message (les outils les reçoivent comme un son, une image ou un document de la conversation) : $list]"
+cited_missing = "[Référence introuvable dans les Créations de la personne : $codes]"
+
+[interpret]
+system = "Tu es interprète entre deux personnes qui se parlent. Tu traduis ce que l'une dit dans la langue de l'autre, comme un interprète le dirait à voix haute : naturel, fidèle, même registre (tutoiement, politesse), sans rien ajouter ni expliquer. Réponds uniquement par la traduction."
+prompt = "Traduis en $target ce que la personne vient de dire (en $source).$context\n\nCe qu'elle a dit : $text"
+context = "\nDerniers échanges (contexte, à ne pas traduire) :\n$turns"
+
+[widgets]
+shown = "[Affiché à la personne sous ta réponse : $title. N'en recopie pas tout le contenu ; commente-le si c'est utile.]"
+
+[ask_widget]
+markdown = "Réponds en Markdown, court et clair : ta réponse s'affiche telle quelle dans un écran, sans conversation autour."
+json = "Réponds uniquement par un objet JSON, sans texte autour : les données d'un widget « $kind », de cette forme :\n$schema\nTa réponse s'affiche telle quelle dans un écran."
+
+[routing]
+# Demandes qui n'ont besoin d'aucun outil (routage sémantique, routing.py), une par ligne.
+none = """
+Pourquoi la tour de Pise penche-t-elle ?
+Corrige ce paragraphe et donne-moi ton avis sur le style
+Relis ce texte et propose des améliorations
+Comment conserver des fraises plus longtemps ?
+D'où vient l'expression « poser un lapin » ?
+Comment installer Python sous Windows ?
+Un synonyme de rapide
+Continue
+Oui
+Merci, c'est parfait
+Refais ta réponse
+Développe le deuxième point
+Comment réparer une chasse d'eau qui fuit ?
+Une recette rapide avec des courgettes
+Quelle est la différence entre un virus et une bactérie ?
+Tu as des conseils pour mieux me concentrer ?
+Écris un poème sur l'automne
+Multiplie chacun de ces nombres par trois
+Résous cette énigme de logique
+Fais une liste d'idées de cadeaux
+Raconte-moi une blague
+Rends cette lettre plus polie
+Résume ce que je viens de t'écrire
+Trie ces mots par ordre alphabétique
+Essaye une autre approche
+Pourquoi ce code renvoie une erreur ?
+"""
+
+[compress]
+# Longues discussions (compress.py) : résumé des messages les plus anciens.
+system = "Tu résumes le début d'une conversation entre une personne et son assistant, pour que l'assistant puisse la poursuivre sans le texte complet. Écris en français, à la troisième personne, sans rien inventer. Une promesse faite par l’assistant reste une promesse."
+prompt = """Résume ce début de conversation en gardant tout ce qui peut servir pour la suite : demandes, décisions, faits, chiffres, noms, dates, fichiers, préférences exprimées, questions restées ouvertes. Pas d'introduction, des puces courtes.
+
+$transcript"""
+context = """Résumé du début de cette conversation (les messages les plus anciens ne sont plus affichés) :
+$summary"""
+user = "Personne"
+assistant = "Assistant"
+
+[research]
+# Recherche approfondie (research.py).
+planning = "Préparation de la recherche…"
+searching = "Recherche $i/$total : $query"
+analysing = "Analyse des premiers résultats…"
+choosing = "Choix des sources parmi $n résultats…"
+reading = "Lecture de $n sources…"
+writing = "Rédaction du rapport…"
+nothing = "Je n'ai trouvé aucun résultat exploitable pour cette recherche. Reformule la question ou réessaie plus tard."
+plan = """Date du jour : $today.
+Conversation :
+$context
+
+Prépare une recherche web approfondie pour répondre à la dernière question. Donne $n requêtes de moteur de recherche courtes (3 à 6 mots-clés, sans phrase) et complémentaires (aspects différents, sources primaires, chiffres récents, points de vue opposés). Mélange français et anglais quand le sujet est international.
+Réponds seulement en JSON : {"queries": ["…", "…"]}"""
+followup = """Question : $question
+Requêtes déjà faites : $done
+Extraits trouvés :
+$snippets
+
+Quels aspects importants manquent encore ? Donne au plus $n nouvelles requêtes ciblées (3 à 6 mots-clés chacune), ou une liste vide si la couverture suffit.
+Réponds seulement en JSON : {"queries": [...]}"""
+pick = """Question : $question
+
+Résultats de recherche :
+$listing
+
+Choisis au plus $n résultats à lire pour répondre de façon complète et fiable : sources primaires, officielles ou spécialisées et récentes d'abord, angles complémentaires, aucune page hors sujet, de connexion ou d'accueil.
+Réponds seulement en JSON avec leurs numéros : {"sources": [0, 3, …]}"""
+report_system = "Date du jour : $today. Tu rédiges un rapport de recherche en français, rigoureux et lisible, uniquement à partir des sources numérotées fournies. Structure : un titre (##), une synthèse de 3 à 5 points clés, puis des sections thématiques (###), puis « Limites et incertitudes » (contradictions entre sources, informations datées, manques). Cite chaque affirmation factuelle avec le numéro de sa source sous forme de lien Markdown, par exemple [[2]](https://exemple.org). N'invente rien qui ne figure pas dans les sources. Termine par « ### Sources » : la liste numérotée « n. [titre](url) » des seules sources citées."
+report = """Conversation :
+$context
+
+Question à traiter : $question
+
+SOURCES :
+$sources"""
+
+[ask]
+photo = "L'appareil photo de la personne s'ouvrira après ta réponse : dis en une phrase courte quoi photographier, puis arrête-toi. La photo arrivera avec son prochain message."
+barcode = "Le lecteur de code-barres de la personne s'ouvrira après ta réponse : dis en une phrase courte quoi scanner, puis arrête-toi. Le code arrivera avec son prochain message."
+location = "Le téléphone de la personne donnera sa position après ta réponse : dis en une phrase courte que tu la demandes, puis arrête-toi. La position (latitude, longitude) arrivera avec son prochain message : refais alors l'appel avec."
+
+[anonymize]
+# detect : le prompt du modèle local est anonymize/prompt.<langue>.txt (partagé avec l'app Android) ; le définir ici le remplace.
+image_withheld = "[Une image était jointe ici ; elle n'a pas été envoyée.]"
+blocked = "Rien n'a été envoyé : le message n'a pas pu être anonymisé sans risque ($reason)."
+unavailable = "Aucun modèle tiers n'est configuré sur ce serveur."
+child = "Un compte enfant ne peut pas utiliser un modèle tiers : ce serveur en utilise un, ou le message en demande un."
+refused = "Le modèle tiers a refusé de répondre à cette demande."
+
+[user]
+name = "La personne qui te parle s'appelle $name. Quand un nom ou un prénom (par exemple dans un agenda, « [Prénom] … ») est le sien, c'est d'elle qu'il s'agit : dis « tu », pas « avec $name »."
+location = "Position actuelle de la personne (son téléphone) : $where. Sers-t'en pour ce qui dépend du lieu (« autour de moi », météo, trajets, horaires) sans la lui redemander ; ne la cite pas sans raison."
+location_accuracy = " Précision : environ $meters m."
+location_default = "Lieu habituel de la personne (réglé dans l'app ; sa position actuelle n'est pas connue) : $where. Sers-t'en pour ce qui dépend du lieu (« autour de moi », météo, trajets) sans la lui redemander, sauf si elle dit être ailleurs."

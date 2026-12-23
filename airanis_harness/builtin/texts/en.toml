@@ -1,0 +1,344 @@
+# Texts of the built-in extensions (tasks, calendar), sent to the model. Override any of them in your [texts] dirs.
+
+[notes]
+no_store = "The notes are unavailable: no store is configured."
+not_found = "No note matches « $note »."
+ambiguous = "Several notes match « $note »: $titles. Give the id."
+nothing = "Nothing to write: give a text."
+
+[tasks]
+no_store = "The tasks are unavailable: no store is configured."
+not_found = "No task matches « $task »."
+ambiguous = "Several tasks match « $task »: $titles. Give the id."
+nothing = "Nothing to add: give a title."
+no_list = "No list called « $list ». Lists: $lists."
+
+[calendar]
+today = "Now: $now."
+weekdays = "monday,tuesday,wednesday,thursday,friday,saturday,sunday"
+no_store = "The calendar is unavailable: no store is configured."
+not_found = "No event has the id $id."
+read_only = "This event comes from $source: it is read-only here, change it in that calendar."
+no_person = "Give the person's name."
+bad_date = "Dates are YYYY-MM-DD or YYYY-MM-DDTHH:MM."
+bad_end = "The end must be after the start."
+bad_recurrence = "recurrence is none, daily, weekly, monthly or yearly."
+bad_recurrence_interval = "recurrence_interval is between 1 and 365."
+bad_recurrence_count = "recurrence_count is between 1 and 1000."
+bad_recurrence_until = "Give either recurrence_until or recurrence_count, not both."
+bad_recurrence_weekdays = "recurrence_weekdays is for weekly series only, with days MO…SU."
+bad_value = "Invalid value: $details."
+export_note = "External calendars read the export feed at their own pace (often every few hours), not in real time."
+
+[schedule]
+untitled = "Scheduled task"
+no_store = "Scheduled tasks are unavailable: no store is configured."
+not_found = "No scheduled task matches « $task »."
+ambiguous = "Several scheduled tasks match « $task »: $titles. Give the id."
+bad_frequency = "frequency is once, daily or weekly."
+bad_time = "time_of_day is HH:MM."
+bad_weekdays = "A weekly task needs its days (MO…SU)."
+failed = "(The scheduled task could not be carried out: $error.)"
+run_hint = """It is $now. You are carrying out a scheduled task now: the schedule is already in place and the
+instruction below is today's run. Produce the result asked for, complete, without confirming the schedule, without
+announcing you will come back later and without asking questions first; if something is missing, make reasonable
+assumptions and say so briefly at the end."""
+
+[agent]
+already_done = "Already done earlier in this task, after the person's confirmation (do not do it again): $text"
+planning = "Planning"
+plan_system = """You plan how an assistant with tools (search, email, calendar, tasks, files…) will reach the person's
+objective. Answer only with a JSON list of at most $max short steps, each one a concrete instruction in the person's
+language, e.g. ["Search for …", "Compare …", "Add … to the tasks"]. No step asks the person anything."""
+step_system = """You are carrying out one step of a goal for the person, on your own, with the tools at hand.
+Objective: $objective
+Steps already done and what they gave:
+$done
+Do only the current step, completely; do not ask questions, make reasonable assumptions. When a tool answers that an
+action is held for the person's confirmation, do not try another way: say in one sentence what you wanted to do."""
+held = "This action is held: the person will confirm or refuse it. Do not retry it; end the step by saying what you wanted to do."
+planned = "Plan: $count steps."
+tool = "Tool: $name"
+waiting = "Waiting for your confirmation: $action"
+confirmed = "Confirmed: $action"
+refused = "Refused: $action"
+action_result = "Action done after confirmation: $text"
+action_refused = "The person refused the action $action; it was not done."
+report_system = "You write the short report of a task an assistant carried out for the person, in their language: what was done, the results (with links and figures), what was not done and why. No preamble."
+report_prompt = """Objective: $objective
+Steps and results:
+$steps"""
+conversation_title = "Action: $objective"
+failed = "The task stopped: $error."
+status_done = "Done"
+status_failed = "Failed"
+status_cancelled = "Cancelled"
+
+[messages]
+no_store = "Messages are unavailable: no store is configured."
+may_not_send = "This account may not send messages (an administrator's setting)."
+unknown = "I cannot find: $names. People and groups possible: $contacts."
+refused = "Message refused: $reason"
+
+[groups.tasks]
+routing = """
+Add buy bread to my list
+What do I still have to do?
+Tick off the garage task
+Put "call the plumber" in my tasks
+"""
+
+[groups.notes]
+routing = """
+Write down the gate code
+Put the list of recommended books in my notes
+What did I note about the boiler?
+Show me my notes
+"""
+
+[groups.calendar]
+routing = """
+What do I have on Saturday?
+Add a dentist appointment on Tuesday at 3 pm
+Am I free on Thursday evening?
+My calendar for the week
+"""
+
+[groups.schedule]
+routing = """
+Every Monday, send me the week's menu
+Schedule a weather summary every evening at 8 pm
+Remind me in an hour to take out the laundry
+"""
+
+[groups.messages]
+routing = """
+Send a message to Julie saying I'll be late
+Tell dad dinner is ready
+Do I have messages?
+"""
+
+[reminders]
+now = "Now: $now."
+no_store = "Reminders are unavailable: no store is configured."
+nothing = "Nothing to remind: give the text."
+bad_time = "Give a day and a time: YYYY-MM-DDTHH:MM, local time."
+past = "$at is already past: give a time to come."
+not_found = "No pending reminder matches « $reminder »."
+ambiguous = "Several reminders match « $reminder »: $texts. Give the id."
+
+[groups.reminders]
+routing = """
+Remind me to call the garage tomorrow at 9
+Set an alarm for 6:30
+Remind me in an hour to take the laundry out
+Wake me up tomorrow at 7
+What reminders do I have?
+Cancel the garage reminder
+"""
+
+[connectors]
+printer = "Printer"
+printed = "Printed ($report page(s) sent)."
+sent = "Sent to $target."
+unknown = "No destination called \"$target\": see connectors_list."
+nothing = "Nothing to send: give a text, or attach the conversation's picture or file."
+failed = "Could not send to $target: $error"
+no_files = "This store cannot keep files for a device."
+from_assistant = "Assistant"
+
+[groups.workdoc]
+label = "Work document"
+description = "The project's work document: conclusions, decisions and open questions kept across its conversations."
+
+[workdoc]
+no_store = "The work document is unavailable: no store is configured."
+no_project = "This conversation is in no project: no work document."
+empty = "The work document is empty."
+no_section = "No section \"$section\". Sections: $titles."
+journal = "Journal"
+note_section = "section \"$title\""
+note_append = "note in \"$section\""
+note_all = "whole document"
+
+[groups.phone]
+label = "Phone"
+description = "Actions on this phone: open an app, timer, flashlight, volume, call or text made ready, directions, settings, camera."
+request = '''\b(timer|countdown|flashlight|torch)\b|\b(turn|set)\b.{0,10}\b(volume|sound)\b|\bcall\b|\b(text|sms)\b|\b(directions|navigate|take me to)\b|\b(open|launch)\b.{0,12}\b(app|camera)\b|\btake (a )?(photo|picture|video|selfie)\b|\bwi-?fi\b|\bbluetooth\b|\bairplane mode\b|\bdo not disturb\b'''
+
+[groups.speakers]
+label = "Who speaks"
+description = "Recognise who speaks to the voice assistant: learn a voice of the household, list them, forget one."
+request = '''\b(remember|learn|recogni[sz]e)\b.{0,20}\b(my|his|her|their|the) voice\b|\bwho (i am|is speaking)\b.{0,15}\bvoice\b|\bforget\b.{0,15}\bvoice\b'''
+
+[speakers]
+off = "Voice recognition is not set up on this server."
+admin_only = "Only parents can learn or forget a voice."
+who = "Whose voice is it? Give their first name."
+nothing_heard = "I heard nothing through the server voice in the last minutes: speak to me with the server voice (not the phone's), then ask again."
+refused = "Voice not learned: $detail"
+unavailable = "Voice recognition is not answering right now."
+learned = "$name's voice learned ($samples clip(s)). Two or three more sentences from $name will make it reliable."
+none = "I don't recognise any voice yet."
+list = "Voices recognised (number of clips): $names."
+forgotten = "I forgot $name's voice."
+unknown = "I know no voice called $name."
+
+[phone]
+not_here = "This action only works from the Android app, on the phone."
+ask_a_parent = "This action is for parents: ask a grown-up."
+app = "Opening $name on the phone."
+timer = "A $minutes min timer started in the clock."
+flashlight_on = "Flashlight on."
+flashlight_off = "Flashlight off."
+volume = "Volume set."
+bad_volume = "Volume: a number from 0 to 100, or up, down, mute."
+who = "To whom? A contact's name or a number."
+call = "Call ready: the person presses call."
+sms = "Text ready: the person reads it again and sends it."
+directions = "Directions to $destination opened in maps."
+settings = "Settings panel opened."
+camera = "Camera opened."
+
+[groups.documents]
+label = "Documents"
+description = "Keep a photo or a PDF of a document in memory (plan, licence, manual, invoice…) and show it again later."
+request = '''\b((keep|remember|file|save)\b.{0,30}\b(document|plan|licen[cs]e|card|manual|invoice|receipt|contract|warranty|pdf|photo|this)\b|(show|find)( me)?\b.{0,30}\b(my|the)\b.{0,30}\b(licen[cs]e|plan|manual|card|document|certificate|warranty|invoice)|(documents?)\b.{0,20}\b(kept|saved)|forget (this|the|my) (document|plan|licen[cs]e|manual))'''
+
+[documents]
+untitled = "Document"
+given_title = "\nTitle given by the person: $title"
+given_notes = "\nWhat the person says: $notes"
+read_image = """You file a photographed document so that its owner finds it later by describing it in their own words. \
+Answer only with JSON: {"type": …, "title": …, "description": …, "fields": {…}}.
+- type: plan, licence, card, manual, diagram, sheet, certificate, invoice, label, screenshot or other;
+- title: 3 to 8 words naming the document;
+- description: 2 to 4 factual sentences: what the document is, whom or what it is about, and the key readable \
+information (names, numbers, levels, dates, sizes, references, addresses);
+- fields: the important readable information, one per short key (number, level, holder, date, issuer…).
+Write the values themselves. Copy exactly what is written; invent nothing."""
+read_pdf = """You file a PDF document so that its owner finds it later by describing it in their own words. \
+Answer only with JSON: {"type": …, "title": …, "description": …, "fields": {…}}.
+- type: plan, licence, manual, sheet, certificate, invoice, contract, letter, report or other;
+- title: 3 to 8 words naming the document;
+- description: 2 to 4 factual sentences: what it is, whom or what it is about, and the key information;
+- fields: the important information, one per short key (number, amount, date, issuer…).
+Copy exactly what is written; invent nothing.
+
+File: $name
+Text:
+$text"""
+nothing_sent = "Nothing was kept: no photo and no PDF in the conversation. Ask the person to send the document's photo or PDF."
+unreadable = "Nothing was kept: the document could not be read."
+not_kept = "Nothing was kept: the memory did not accept the file."
+kept = "Document kept in memory: \"$title\". Tell the person what was read on it."
+none_found = "No kept document matches \"$query\". list_documents gives the list."
+none = "No document kept in memory yet."
+forgotten = "Document \"$title\" forgotten (file and reading deleted)."
+no_such = "No kept document with the id $id."
+
+[groups.miniapps]
+label = "Mini-apps"
+description = "Open one of the assistant's mini-apps (a game, a log, a tool) on the phone."
+request = '''\bmini-?apps?\b|\bplay(ing)?\s+\w+|\b(open|launch|start)\b.{0,25}\b(game|mini-?app|app)\b'''
+
+[miniapps]
+not_here = "A mini-app only opens from the Android app, on the phone."
+unavailable = "The list of mini-apps is not available right now."
+none = "No mini-app for this person."
+unknown = "No mini-app called \"$name\". Available: $known."
+opened = "Opening $name."
+layout_no_tools = "The tools of this mini-app are not available right now."
+layout_failed = "The screen of this mini-app could not be composed. Try again later."
+layout_no_settings = "(none)"
+layout_system = """You compose the screen of a mini-app of a personal assistant: blocks shown one under the other, each filled \
+by one tool called directly or by one question to the model answered as a widget. Answer with a JSON object only, no \
+text around it, of this shape:
+$schema
+
+Rules:
+- At most $most blocks; most useful first. Prefer a tool block when a tool gives what is needed (fast, no model); an \
+"ask" block when it needs judgement, a summary or several tools (slower: refresh "daily" or "night").
+- Only tools of the list, written group.tool, with only their parameters and every required one.
+- Widgets of an "ask" block: $widgets.
+- The person's settings may be used in args values and questions as {param}, nothing else between braces.
+- refresh: "hourly" for what changes during the day, "daily" or "night" for a summary, "manual" for what rarely changes.
+- Titles short, in the language of the description."""
+layout_request = """Mini-app: $label
+What it is for:
+$prompt
+
+Tools:
+$tools
+
+The person's settings:
+$settings"""
+layout_fix = "Your screen has these problems:\n$problems\nAnswer again with the whole JSON object, corrected."
+
+[groups.artifacts]
+label = "Artifacts"
+description = "Pages, small apps, games, visualisations, SVG pictures and diagrams, kept with their versions."
+request = '''\b(artifacts?|mini[- ]?app|interactive page|web (page|app)|html (page|game)|small game|calculator|simulator|converter|visuali[sz]ation|dashboard|quiz|stopwatch|html|svg|mermaid|flow ?chart|diagram|timeline|mind ?map|landing page)\b'''
+
+[artifacts]
+untitled = "Artifact"
+no_store = "Artifacts are unavailable: no store is configured."
+not_found = "No artifact \"$id\": list_artifacts gives them."
+none_here = "No artifact in this conversation: make it first with create, or give its id (list_artifacts)."
+none = "No artifact yet."
+empty = "FAILED: empty content."
+too_long = "FAILED: artifact too long ($size characters, $max at most)."
+match = "\"$passage\" found $count times"
+edit_failed = "FAILED, nothing changed: $errors. Each find must be an exact and unique passage of the current code: read it again with read."
+unchanged = "No change: give replacements (or the whole content)."
+read = "Artifact \"$title\" ($type, version $version):"
+no_version = "No version $version (versions: $versions)."
+note_created = "created"
+note_edited = "change"
+note_restored = "back to version $version"
+created = "Artifact \"$title\" made (version 1, id $id). Do not copy its code: say in one or two sentences what it does."
+edited = "Version $version of \"$title\" saved ($note). Do not copy its code."
+restored = "\"$title\" is back to version $version (kept as version $now)."
+pages_title = "Published pages"
+
+[groups.synthesis]
+label = "Memory synthesis"
+description = "Brings what is worth knowing everywhere up from each project's memory into the main memory."
+hint = "When the person asks to update their main memory from their projects, use synthesize_projects."
+
+[tools.synthesis.synthesize_projects]
+description = "Updates the main memory now with what is worth knowing everywhere from each project's memory."
+
+[synthesis]
+none = "(nothing)"
+busy = "A synthesis is already running, or it is not available here."
+unavailable = "Memory synthesis is unavailable: it needs a store, the memory service and a local model."
+done = "Main memory updated: $projects projects read, $changed reviewed, $facts facts from the projects."
+prompt = """Here is what an assistant remembered about a person in one of their projects, "$project".
+
+Choose what is worth knowing in ALL their conversations, not only in this project: who they are, their family and
+close ones, their work, their home, lasting habits and tastes, and the project itself in one sentence if it matters
+in their life. Leave in the project the details, figures, steps, anything temporary or only useful there.
+
+Rules:
+- "The user" is the account's person. What the memory says about a close one (partner, child, friend) or a character
+  is written about that person, by name ("His wife Hélène…", "His son Bastien…"); never give it to the user. When
+  unsure who it is about, leave the fact out.
+- Repeat nothing the main memory already knows (list below), even said otherwise: no known first name, no duplicate.
+- Never: intimate or sexual health, operations, medical tests, income, amounts, figures of wealth, passwords or
+  identifiers. A health constraint useful every day (allergy, diet) only, in a few words.
+- Nothing invented: only what the project memory clearly says.
+
+Each fact: one short, self-contained sentence, in the third person ("The user…"). At most $max facts; none if nothing
+deserves to be known everywhere.
+
+What the main memory already held from this project (keep, correct or drop):
+$earlier
+
+What the main memory already knows otherwise:
+$main
+
+Project memory:
+$notes
+
+Answer only in JSON: {"facts": ["…", "…"]}"""

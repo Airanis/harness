@@ -1,0 +1,79 @@
+"""Creations keep how they were made (recipe), so the apps can redo them."""
+import asyncio
+import base64
+import json
+
+from airanis_harness import creations
+from airanis_harness.extensions import Context
+
+
+class FakeStore:
+    def __init__(self):
+        self.docs, self.files = {}, {}
+
+    async def attach(self, owner, key, data, name, kind):
+        self.files[key] = data
+
+    async def save(self, kind, ident, doc, owner):
+        self.docs[ident] = doc
+
+
+def test_recipe_drops_what_the_harness_fills_and_long_values():
+    ctx = Context(user_id="u", anonymous=False, said="Fais un chat roux", images=["abc"])
+    r = creations.recipe("creation", "image", {"prompt": "un chat roux", "images_base64": ["x"], "airanis_said": "…",
+                                               "texte": "y" * 5000, "largeur": 1024}, ctx)
+    assert r == {"group": "creation", "tool": "image", "args": {"prompt": "un chat roux", "largeur": 1024},
+                 "said": "Fais un chat roux", "files": True}
+
+
+def test_extract_keeps_the_recipe_with_the_creation():
+    store = FakeStore()
+    ctx = Context(user_id="u", anonymous=False, said="Dessine")
+    mark = creations.FILE_MARK + json.dumps({"name": "a.png", "type": "image/png", "data": base64.b64encode(b"png").decode()})
+    text, made = asyncio.run(creations.extract("ok " + mark, store, ctx, "creation", creations.recipe("creation", "image", {"prompt": "p"}, ctx)))
+    doc = next(iter(store.docs.values()))
+    assert doc["recipe"] == {"group": "creation", "tool": "image", "args": {"prompt": "p"}, "said": "Dessine"}
+    assert made and made[0]["recipe"]["tool"] == "image"
+
+
+def test_media_tags_dropped_from_the_answer():
+    def run(pieces):
+        m = creations.MediaTags()
+        return "".join(m.feed(p) for p in pieces) + m.flush()
+    assert run(['Voilà ! <audio controls src="yoda_2.mp3"></audio>']) == "Voilà ! "
+    assert run(["Voilà <au", "dio con", 'trols src="y.mp3"></au', "dio> fin"]) == "Voilà  fin"
+    assert run(['<img src="x.png"/> ok <video>v</video>']) == " ok v"
+    m = creations.MediaTags()
+    assert m.feed('<audio src="a.mp3"></audio>') == "" and m.dropped == 2
+    kept = 'a < b, <b>gras</b> <a href="x">l</a> 3<4 <imgx> <'
+    assert run([kept]) == kept
+
+
+def test_creation_codes_are_cited_back():
+    import asyncio
+    import base64
+    from airanis_harness import creations
+    from airanis_harness.extensions import Context
+
+    docs = [{"id": "4f2a00aa11bb22cc", "title": "Voix de C3PO", "filename": "c3po.mp3", "type": "audio/mpeg",
+             "size": 3, "attachment": "creation-4f2a00aa11bb22cc"},
+            {"id": "9b1c00aa11bb22cc", "title": "Le chat", "filename": "chat.png", "type": "image/png",
+             "size": 3, "attachment": "creation-9b1c00aa11bb22cc"}]
+    assert creations.code_of(docs[0]) == "#audio-voix-4f2a"
+    assert creations.code_of(docs[1]) == "#img-chat-9b1c"
+
+    class Store:
+        async def list(self, kind, owner):
+            return docs
+
+        async def read_attachment(self, owner, attachment):
+            return b"abc", "application/octet-stream"
+
+    ctx = Context(user_id="u1", anonymous=False)
+    images, files, lines, missing = asyncio.run(creations.cited(
+        "Ajoute la voix depuis #audio-c3po-4f2a et mets-la sur #img-chat-9B1C, puis #video-x-0000", Store(), ctx))
+    assert images == [base64.b64encode(b"abc").decode()]
+    assert files == [{"name": "c3po.mp3", "type": "audio/mpeg", "data": base64.b64encode(b"abc").decode()}]
+    assert len(lines) == 2 and lines[0].startswith("#audio-voix-4f2a")
+    assert missing == ["#video-…-0000"]
+    assert asyncio.run(creations.cited("#audio-voix-4f2a", Store(), Context(user_id="u1", anonymous=True))) == ([], [], [], [])

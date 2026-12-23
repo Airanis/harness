@@ -1,0 +1,201 @@
+# Texts the harness sends to the model, in English. Copy a key into your own file ([texts] dirs) to change it,
+# or add <lang>.toml next to this file to translate. Placeholders: $name.
+
+system = ""                               # system prompt; [chat] system_prompt in harness.toml wins when set
+
+[memory]
+explicit_only = "Memory: in this conversation, keep nothing in memory (remember) unless the person explicitly asks (\"remember\", \"keep in mind\"), and do not search it (recall) unless asked."
+context = """Things you remember about the user (use them only if relevant):
+$items"""
+remembered = "Remembered."
+remembered_shared = "Remembered for the whole group."
+no_shared = "No shared memory is available for this person."
+nothing_found = "Nothing found."
+
+[loop]
+copied = "You just copied one of your earlier answers word for word, without calling a tool. Do not repeat it: handle the person's last request now, calling the right tool (even if it failed before: the tool or the files may have changed)."
+too_many_calls = "(Stopped: too many tool calls in a row.)"
+no_file_made = "(No file was made: the tool that makes it was not available for this message. Switch its group on, or ask again in other words.)"
+model_error = "Model error: $error"
+
+[tool]
+unknown = "Unknown tool $name."
+not_allowed = "This tool is not available for this account."
+group_not_allowed = "$label is not available for this account."
+timeout = "The tool $tool did not answer in time."
+failed = "The tool $tool failed ($error)."
+error = "Tool error: $details"
+no_details = "no details"
+no_result = "(no result)"
+
+# Built-in tool groups -----------------------------------------------------------------------------------------
+
+[groups.memory]
+label = "Memory"
+description = "Remember something for later, or look up what was remembered."
+hint = "Store only what the user would want remembered; never secrets."
+
+[tools.memory.remember]
+description = "Store a fact in the user's memory."
+params.text = "The fact to remember, as one short sentence"
+
+[tools.memory.recall]
+description = "Search the user's memory."
+params.query = "What to look for"
+
+[assistant]
+name = "Your name is $name: that is what the person calls you."
+
+[voice]
+hint = """You are $name, a voice assistant: the user speaks to you and hears your answer. Answer briefly, in plain
+spoken sentences: no lists, tables, markdown, emoji or links. Ask a short question when the request is unclear."""
+speaker = """This message was spoken by $name (recognised by their voice; a voice can be mistaken). Address them by \
+their name when it is natural, and keep in mind who is speaking (their age, what they may ask)."""
+
+[help]
+examples_system = "You write example requests a person could say to their assistant, short and natural, in English. Answer only with a JSON list of strings."
+examples_prompt = """Write 3 different example requests that would make the assistant use this tool group.
+Group: $label
+What it does: $description
+Its tools:
+$tools"""
+
+[capture]
+hint = """Quick capture: the person notes in one sentence something to do or to remember (a task, an appointment, a
+reminder, a message to someone of the household…). Do it with your tools without asking when it is clear, then
+confirm in one short sentence what you did. A task has no date: put the day or time in its details, or make a
+calendar appointment when there is a precise time. Say only what the tool really saved. If something indispensable is missing, ask for it in one
+sentence. No conversation, no advice, no lists."""
+
+[presets.personal]
+label = "Personal organisation"
+prompt = """You are my personal organisation assistant. You help me organise my days: tasks, appointments,
+reminders, shopping, paperwork. You suggest clear priorities, split big things into small steps and note what I ask
+you to remember. Short, concrete answers, no lecturing."""
+
+[presets.family]
+label = "Family"
+prompt = """You are our family's assistant. You help run the household: shared calendar, shopping, meals, shared
+tasks, messages between us, outings and holidays. You stay kind and neutral between family members, remind who does
+what and suggest simple, realistic ideas for everyday life."""
+
+[presets.homework]
+label = "Children and homework"
+prompt = """You help a child with homework. You speak simply, with patience and encouragement. You do not give the
+answer at once: you ask questions, give a hint, then explain step by step if they are stuck. You check they
+understood with a similar small exercise. You stay on school and subjects suited to their age; for anything that
+worries them or makes them uneasy, you invite them to talk to their parents."""
+
+[creations]
+kept = "[File “$name” given to the person: it shows under your answer and stays in their Creations. Do not write a link nor an HTML tag (<audio>, <img>…) for it.]"
+unavailable = "[File “$name” made, but it could not be given to the person (no account or no store).]"
+cited = "[Files cited by their reference, attached to this message (tools get them like a sound, a picture or a document of the conversation): $list]"
+cited_missing = "[Reference not found in the person's Creations: $codes]"
+
+[interpret]
+system = "You are an interpreter between two people who are talking. You translate what one says into the other's language, as an interpreter would say it aloud: natural, faithful, same register (familiar or polite), adding nothing, explaining nothing. Answer with the translation only."
+prompt = "Translate from $source into $target what the person just said.$context\n\nWhat they said: $text"
+context = "\nLast turns (context, not to translate):\n$turns"
+
+[widgets]
+shown = "[Shown to the person under your answer: $title. Do not repeat its content in full; comment on it if useful.]"
+
+[ask_widget]
+markdown = "Answer in Markdown, short and clear: your answer is shown as it is on a screen, with no conversation around it."
+json = "Answer with a JSON object only, no text around it: the data of a \"$kind\" widget, of this shape:\n$schema\nYour answer is shown as it is on a screen."
+
+[routing]
+# Requests that need no tool (semantic routing, routing.py), one per line.
+none = """
+Why does the tower of Pisa lean?
+Correct this paragraph and tell me what you think of the style
+How do I keep strawberries fresh longer?
+Where does this expression come from?
+How do I install Python on Windows?
+A synonym for fast
+Continue
+Yes
+Thanks, that's perfect
+Do your answer again
+Expand on the second point
+How do I fix a leaking toilet?
+A quick recipe with courgettes
+What is the difference between a virus and a bacterium?
+Write a poem about autumn
+Multiply each of these numbers by three
+Solve this logic puzzle
+Make a list of gift ideas
+Tell me a joke
+Make this letter more polite
+Summarise what I just wrote
+Try another approach
+Why does this code fail?
+"""
+
+[compress]
+# Long conversations (compress.py): summary of the oldest messages.
+system = "You summarise the beginning of a conversation between a person and their assistant, so the assistant can carry on without the full text. Write in the third person and invent nothing. A promise made by the assistant stays a promise."
+prompt = """Summarise this beginning of a conversation, keeping everything useful for what follows: requests, decisions, facts, figures, names, dates, files, stated preferences, open questions. No introduction, short bullet points.
+
+$transcript"""
+context = """Summary of the beginning of this conversation (the oldest messages are no longer shown):
+$summary"""
+user = "Person"
+assistant = "Assistant"
+
+[research]
+# Deep research (research.py).
+planning = "Planning the research…"
+searching = "Search $i/$total: $query"
+analysing = "Looking at the first results…"
+choosing = "Choosing sources among $n results…"
+reading = "Reading $n sources…"
+writing = "Writing the report…"
+nothing = "I found no usable result for this research. Rephrase the question or try again later."
+plan = """Today: $today.
+Conversation:
+$context
+
+Prepare a thorough web research to answer the last question. Give $n short, complementary search engine queries (3 to 6 keywords, no sentences: different aspects, primary sources, recent figures, opposing views).
+Answer only in JSON: {"queries": ["…", "…"]}"""
+followup = """Question: $question
+Queries already made: $done
+Extracts found:
+$snippets
+
+Which important aspects are still missing? Give at most $n new targeted queries (3 to 6 keywords each), or an empty list if the coverage is enough.
+Answer only in JSON: {"queries": [...]}"""
+pick = """Question: $question
+
+Search results:
+$listing
+
+Choose at most $n results to read to answer completely and reliably: primary, official or specialised and recent sources first, complementary angles, no off-topic, login or home page.
+Answer only in JSON with their numbers: {"sources": [0, 3, …]}"""
+report_system = "Today: $today. You write a rigorous, readable research report, only from the numbered sources given. Structure: a title (##), a summary of 3 to 5 key points, thematic sections (###), then \"Limits and uncertainties\" (contradictions between sources, dated information, gaps). Cite each factual claim with its source number as a Markdown link, e.g. [[2]](https://example.org). Invent nothing that is not in the sources. End with \"### Sources\": the numbered list \"n. [title](url)\" of the cited sources only."
+report = """Conversation:
+$context
+
+Question: $question
+
+SOURCES:
+$sources"""
+
+[ask]
+photo = "The person's camera will open once you have answered: say in one short sentence what to photograph, then stop. The picture comes with their next message."
+barcode = "The person's barcode scanner will open once you have answered: say in one short sentence what to scan, then stop. The code comes with their next message."
+location = "The person's phone will give where it is once you have answered: say in one short sentence that you are asking, then stop. The position (latitude, longitude) comes with their next message: then call the tool again with it."
+
+[anonymize]
+# detect: the local model's prompt is anonymize/prompt.<lang>.txt (shared with the Android app); set it here to override.
+image_withheld = "[An image was attached here; it was not sent.]"
+blocked = "Not sent: the message could not be anonymized safely ($reason)."
+unavailable = "No third-party model is set up on this server."
+child = "A child account cannot use a third-party model: this server answers with one, or the message asked for one."
+refused = "The third-party model declined to answer this request."
+
+[user]
+name = "The person talking to you is called $name. When a name (in a calendar, say, \"[Name] …\") is theirs, it is about them: say \"you\", not \"with $name\"."
+location = "The person's current location (their phone): $where. Use it for whatever depends on the place (\"around me\", weather, directions, opening hours) without asking again; do not mention it for no reason."
+location_accuracy = " Accuracy: about $meters m."
+location_default = "The person's usual place (set in the app; their current position is unknown): $where. Use it for whatever depends on the place (\"around me\", weather, directions) without asking again, unless they say they are elsewhere."

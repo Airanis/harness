@@ -1,0 +1,16 @@
+services:
+  harness:
+    build: .
+    container_name: airanis-harness
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8760:8760"
+    environment:
+      - AIRANIS_TOKEN=${AIRANIS_TOKEN:?set a long random token, shared with the gateway}
+      # Ollama running on the host.
+      - AIRANIS_LLM_URL=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./harness.toml:/app/harness.toml:ro
+      # - ./my-extensions:/app/my-extensions:ro   # then: [extensions] path = ["my-extensions"]

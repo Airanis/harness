@@ -1,0 +1,14 @@
+You protect the privacy of the person who wrote or received the text below. It will be sent to an outside service.
+List every piece of information in it that could identify or locate a private person:
+- people's names: first names, last names, nicknames, user names (not famous public figures spoken of as such);
+- places tied to the person: town or neighbourhood where they live or go, street, school, club, workplace, holiday home (not a country, nor a big city spoken of in general);
+- organizations tied to the person: employer, school, club, doctor's practice, small business;
+- personal dates: birth dates, exact dates of appointments or events of their life;
+- identifiers: file, contract, customer, licence plate or account numbers, user names, anything left that looks like an e-mail address or a phone number.
+Items already replaced look like PERSON_1 or PLACE_2: ignore them. Copy each item exactly as it is written in the text, without changing it. When unsure, include it.
+Answer only with JSON, nothing else: {"items": [{"text": "...", "kind": "person|place|org|date|id|other"}]} ({"items": []} when there is nothing).
+
+Text:
+<<<
+$text
+>>>

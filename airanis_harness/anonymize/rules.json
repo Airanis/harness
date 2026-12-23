@@ -1,0 +1,87 @@
+{
+ "about": "Fixed rules of the anonymizer, shared word for word by the harness (Python) and the Android app (Kotlin). Patterns use the syntax both engines read the same way: no \\p{..}, no named groups, \\w only where Unicode letters are wanted (Kotlin compiles with UNICODE_CHARACTER_CLASS). flags: i = ignore case. check: luhn, iban, or digits>=N.",
+ "version": 1,
+ "kinds": [
+  "PERSON",
+  "PLACE",
+  "ORG",
+  "ADDRESS",
+  "EMAIL",
+  "PHONE",
+  "IBAN",
+  "CARD",
+  "ID",
+  "URL",
+  "IP",
+  "COORDS",
+  "DATE",
+  "OTHER"
+ ],
+ "rules": [
+  {
+   "kind": "EMAIL",
+   "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
+  },
+  {
+   "kind": "URL",
+   "pattern": "https?://[^\\s<>\"')\\]]+"
+  },
+  {
+   "kind": "IBAN",
+   "pattern": "\\b[A-Z]{2}\\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\\b",
+   "check": "iban"
+  },
+  {
+   "kind": "CARD",
+   "pattern": "\\b\\d(?:[ -]?\\d){12,18}\\b",
+   "check": "luhn"
+  },
+  {
+   "kind": "ID",
+   "pattern": "\\b[12] ?\\d{2} ?(?:0[1-9]|1[0-2]|[2-9]\\d) ?(?:\\d{2}|2A|2B) ?\\d{3} ?\\d{3}(?: ?\\d{2})?\\b"
+  },
+  {
+   "kind": "ID",
+   "pattern": "\\b\\d{3}[ -]\\d{3}[ -]\\d{3}\\b",
+   "check": "luhn"
+  },
+  {
+   "kind": "PHONE",
+   "pattern": "(?<![\\d+])(?:\\+33 ?|0033 ?|0)[1-9](?:[ .-]?\\d{2}){4}(?!\\d)"
+  },
+  {
+   "kind": "PHONE",
+   "pattern": "(?<![\\d+])(?:\\+?1[ .-]?)?\\(?[2-9]\\d{2}\\)?[ .-]?\\d{3}[ .-]?\\d{4}(?!\\d)"
+  },
+  {
+   "kind": "PHONE",
+   "pattern": "\\+\\d{1,3}(?:[ .-]?\\d{1,4}){2,5}(?!\\d)",
+   "check": "digits>=8"
+  },
+  {
+   "kind": "IP",
+   "pattern": "\\b(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\b"
+  },
+  {
+   "kind": "COORDS",
+   "pattern": "-?\\d{1,2}\\.\\d{3,} *, *-?\\d{1,3}\\.\\d{3,}"
+  },
+  {
+   "kind": "ADDRESS",
+   "pattern": "\\b[ABCEGHJ-NPRSTVXY]\\d[ABCEGHJ-NPRSTV-Z][ -]?\\d[ABCEGHJ-NPRSTV-Z]\\d\\b"
+  },
+  {
+   "kind": "ADDRESS",
+   "pattern": "\\b\\d{1,4}(?: ?(?:bis|ter))?,? (?:rue|avenue|av\\.|boulevard|bd|chemin|all[ée]e|impasse|place|route|quai|cours|rang|mont[ée]e) [^\\n,.;:!?()]{2,40}",
+   "flags": "i"
+  },
+  {
+   "kind": "ADDRESS",
+   "pattern": "\\b\\d{1,5} (?:[A-Z][a-z]+ ){1,3}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Way)\\b"
+  },
+  {
+   "kind": "ADDRESS",
+   "pattern": "\\b\\d{5}(?= [A-ZÉÈ])"
+  }
+ ]
+}

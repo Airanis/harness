@@ -1,0 +1,6 @@
+# Names the corpus's imaginary household lists (shared with the Android tests).
+Capucine
+Hugo
+Léa Fontaine
+place: Saint-Aubin-du-Cormier
+org: École des Tilleuls

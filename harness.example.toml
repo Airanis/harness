@@ -1,0 +1,140 @@
+# Airanis Harness configuration. Copy to harness.toml (or point AIRANIS_CONFIG at your file).
+# Environment variables override some keys: AIRANIS_HOST, AIRANIS_PORT, AIRANIS_LLM_PROVIDER, AIRANIS_LLM_URL,
+# AIRANIS_LLM_MODEL, AIRANIS_MEMORY_URL, AIRANIS_EXTENSIONS, AIRANIS_EXTENSIONS_PATH.
+
+[server]
+host = "127.0.0.1"
+port = 8760
+# Name of the environment variable holding the bearer token. The harness does not start without a token.
+token_env = "AIRANIS_TOKEN"
+
+[llm]
+provider = "ollama"                      # or "openai" (any OpenAI-compatible API: not local, key in AIRANIS_LLM_KEY)
+url = "http://127.0.0.1:11434"
+model = "qwen3:8b"                       # a model with the "tools" capability: docs/local-model.md
+models = []                              # other models clients may ask for
+options = { num_ctx = 16384 }            # passed to Ollama as is
+
+# A third-party model for the hard questions, behind the anonymizer: off by default. A request asks for it with
+# "cloud": true; what leaves carries tokens (PERSON_1, EMAIL_2…), the table to put names back stays here, tools
+# run here with the real values. See docs/anonymize.md.
+# [cloud]
+# enabled = true
+# provider = "openai"                    # any OpenAI-compatible API
+# url = "https://api.openai.com/v1"
+# model = "gpt-5"
+# key_env = "AIRANIS_CLOUD_KEY"          # the key's environment variable (never in this file)
+# profiles = ["admin", "user"]           # who may use it (never "child", even listed)
+# options = {}                           # added to each request as is
+# from_apps = true                       # the apps may give their own API (address, model, key in their settings),
+#                                        # Claude's (api.anthropic.com) or any OpenAI-compatible one; [enabled] not needed
+#
+# [anonymize]
+# model = "qwen3:8b"                     # local model that finds names in context ([llm] url); false = rules only
+# names = "data/anonymize-names.txt"     # always hidden: "Hélène", "place: Saint-Malo", "org: École des Érables"
+# passes = 2                             # the local model reads the masked text again, until it finds nothing new
+# fail_closed = true                     # local model unreachable or nonsense: nothing is sent
+# images = "drop"                        # images are not sent (a note says so); "block" refuses the request
+
+[chat]
+system_prompt = "You are a helpful assistant running on the user's own machine."
+max_rounds = 8                           # model turns per request, tool rounds included
+tool_timeout = 120                       # seconds
+
+[texts]
+lang = "en"                              # texts sent to the model: airanis_harness/texts/<lang>.toml (en, fr)
+# dirs = ["/etc/airanis/texts"]          # your own <lang>.toml files: system prompt, tool descriptions, messages…
+
+[memory]
+url = ""                                 # Airanis Memory, e.g. "http://127.0.0.1:8750"; empty = no memory
+results = 5
+
+[usage]                                  # one line per answer, metadata only (GET /usage)
+# enabled = true
+# file = "data/usage.db"
+# keep_days = 400
+
+[store]
+url = ""                                 # Airanis Store, e.g. "http://127.0.0.1:8770": documents of each account
+token_env = "AIRANIS_STORE_TOKEN"        # used by the built-in tasks and calendar
+
+[jobs]                                   # work in progress: every tool call, and long MCP jobs (start_job)
+file = "data/jobs.json"
+keep_hours = 24                          # finished jobs kept this long
+follow_seconds = 15                      # between two job_status calls to an MCP server
+follow_hours = 8                         # a job still running after this is given up
+per_user = 100
+# results_pattern = "/files/[\\w.-]+"     # what of a result to list as produced files
+
+[voice]                                  # server speech for the apps' voice assistant (optional)
+# stt_url = "http://127.0.0.1:8105"      # OpenAI-compatible /v1/audio/transcriptions
+# stt_language = "en"                    # empty = detected
+# tts_url = "http://127.0.0.1:8880"      # OpenAI-compatible /v1/audio/speech
+# tts_format = "mp3"
+# default_voice = "af_heart"
+# voices = [{ id = "af_heart", label = "Heart", lang = "en" }]
+# wake_url = ""                          # POSTed when a service cannot be reached (a machine that sleeps)
+# wait_seconds = 0                       # then retry this long
+
+[extensions]
+# Built-in: airanis_harness.builtin.tasks, .calendar, .notes, .reminders, .schedule, .agent (action mode), .connectors,
+# .workdoc (the work document of a project), .phone (actions on the phone, run by the Android app),
+# .documents (photos and PDFs kept in memory; [extensions.documents] model, file_url),
+# .artifacts (pages, small apps, SVG and diagrams with their versions, opened in the apps)
+# (need [store]).
+enabled = ["clock_extension"]
+path = ["examples"]
+
+[extensions.clock]                       # settings handed to the "clock" extension at setup
+timezone = "Europe/Paris"
+
+# [extensions.connectors]                # printer, other devices, shared screens (README "Connectors")
+# printer = true
+# printer_url = "ipp://192.168.1.20/ipp/print"
+
+# [extensions.artifacts]                 # publishing artifacts as web pages (off without it): docs/publishing.md
+# publish_dir = "/app/pages"
+# publish_url = "https://pages.example.org"
+# publish_index = false
+
+# [extensions.schedule]                  # scheduled tasks
+# timezone = "Europe/Paris"
+# poll_seconds = 60
+
+[mcp.dice]
+url = "http://127.0.0.1:8401/sse"        # "/sse" = SSE transport, anything else = streamable HTTP
+label = "Dice"
+description = "Roll dice for board games."
+# examples = ["Roll two dice", "Throw a 20-sided die"]   # shown in the apps' help; written by the model if absent
+# category = "media"     # where the apps file it: general, info, media, organisation, communication, or a word of yours
+# token_env = "DICE_MCP_TOKEN"           # bearer token sent to the server
+# profiles = ["user", "child"]           # who may use it (X-Airanis-Profile: admin, user, child…); default: ["user"]
+# anonymous = false                      # usable without a harness token
+
+# [extensions.calendar]
+# timezone = "Europe/Paris"
+# [[extensions.calendar.feeds]]          # import an external calendar (read-only), from its iCalendar link
+# user = "oidc:alice"
+# name = "proton"
+# label = "Proton"
+# url_env = "ALICE_PROTON_ICS"           # secret link, kept in the environment
+# every_minutes = 15
+# [[extensions.calendar.exports]]        # feed an external calendar subscribes to: /calendar/export/<token>.ics
+# user = "oidc:alice"
+# token_env = "ALICE_CALENDAR_TOKEN"     # 32 characters or more
+
+# [mcp.shopping]                         # an MCP server allowed to keep documents and a memory (see README)
+# url = "http://127.0.0.1:8422/sse"
+# data = true
+# profiles = ["user", "child"]
+
+# [mcp_data]
+# url = "http://127.0.0.1:8760"          # this harness, as the MCP servers reach it
+# key_file = "data/mcp-grant.key"
+
+# The apps send where the person is with each message (the phone's position, or the place set in its settings);
+# the model is told. Coordinates get a name from a Nominatim-compatible server, when there is one (2 s at most).
+# [location]
+# reverse_url = "http://127.0.0.1:8080/reverse"
+# language = "fr"
+# timeout = 2.0

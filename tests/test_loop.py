@@ -1,0 +1,178 @@
+import asyncio
+
+from conftest import FakeProvider
+
+from airanis_harness.extensions import Context, Registry
+from airanis_harness.loop import ChatLoop, ChatRequest
+from airanis_harness.tools import ToolBox
+
+
+def events(loop, req, ctx):
+    async def collect():
+        return [e async for e in loop.run(req, ctx)]
+    return asyncio.run(collect())
+
+
+def make(turns, max_rounds=8):
+    reg = Registry()
+    reg.load(["clock_extension"])
+    llm = FakeProvider(turns)
+    return ChatLoop(llm, ToolBox({}, reg), system_prompt="Be brief.", max_rounds=max_rounds), llm
+
+
+def test_tool_round_then_answer():
+    loop, llm = make([
+        [{"type": "tool_calls", "calls": [{"name": "clock__now", "arguments": {"timezone": "UTC"}}]}],
+        [{"type": "content", "text": "It is "}, {"type": "content", "text": "noon."}],
+    ])
+    out = events(loop, ChatRequest(messages=[{"role": "user", "content": "hello"}], tools=["clock"]), Context())
+    assert {"status": "tool", "text": "clock.now"} in out
+    call = next(e["tool_call"] for e in out if "tool_call" in e)        # shown under the answer by the apps
+    assert (call["group"], call["tool"], call["ok"], call["arguments"]) == ("clock", "now", True, '{"timezone": "UTC"}')
+    assert "".join(e["message"]["content"] for e in out if "message" in e) == "It is noon."
+    assert out[-1] == {"done": True, "tools_used": ["clock"], "usage": {"prompt": 2, "output": 2},
+                       "context": {"tokens": 1, "size": 0, "compress_at": 0, "compressed": 0}}
+    first, second = llm.seen
+    assert first["messages"][0]["role"] == "system" and "Be brief." in first["messages"][0]["content"]
+    assert [t["name"] for t in first["tools"]] == ["clock__now", "clock__whoami"]
+    assert second["messages"][-1]["role"] == "tool" and "UTC" in second["messages"][-1]["content"]
+
+
+def test_group_not_enabled_is_refused_and_autoload_works():
+    loop, llm = make([[{"type": "tool_calls", "calls": [{"name": "secret__x", "arguments": {}}]}],
+                      [{"type": "content", "text": "ok"}]])
+    out = events(loop, ChatRequest(messages=[{"role": "user", "content": "what time is it?"}]), Context())
+    assert [t["name"] for t in llm.seen[0]["tools"]] == ["clock__now", "clock__whoami"]   # activated by the words
+    assert "Unknown tool" in llm.seen[1]["messages"][-1]["content"]
+    assert next(e["tool_call"] for e in out if "tool_call" in e)["ok"] is False            # shown as failed
+
+
+def test_only_tools_adds_no_group():
+    loop, llm = make([[{"type": "content", "text": "ok"}]])
+    events(loop, ChatRequest(messages=[{"role": "user", "content": "what time is it?"}], only_tools=True, routing=False), Context())
+    assert not llm.seen[0]["tools"]                     # a mini-app's chat: its groups (none here), not the clock
+
+
+def test_rounds_are_bounded():
+    call = [{"type": "tool_calls", "calls": [{"name": "clock__now", "arguments": {}}]}]
+    loop, _ = make([call] * 5, max_rounds=3)
+    out = events(loop, ChatRequest(messages=[{"role": "user", "content": "x"}], tools=["clock"]), Context())
+    assert any("too many tool calls" in e.get("message", {}).get("content", "") for e in out)
+
+
+def test_usage_is_logged_without_content(tmp_path):
+    from airanis_harness.usage import Usage
+    loop, _ = make([[{"type": "content", "text": "secret answer"}]])
+    loop.usage = Usage(str(tmp_path / "usage.db"))
+    events(loop, ChatRequest(messages=[{"role": "user", "content": "secret question"}]), Context(user_id="alice", anonymous=False))
+    events(loop, ChatRequest(messages=[{"role": "user", "content": "x"}]), Context(user_id="bob", provenance="scheduler", anonymous=False))
+    mine = loop.usage.summary("alice")
+    assert mine["total"]["answers"] == 1 and mine["total"]["output_tokens"] == 1 and mine["daily"]
+    assert mine["models"][0]["name"] == "fake-model" and "users" not in mine
+    assert {p["name"] for p in loop.usage.summary(None)["provenances"]} == {"chat", "scheduler"}
+    assert b"secret" not in (tmp_path / "usage.db").read_bytes()
+
+
+def test_usage_counts_tools_miniapps_and_first_word(tmp_path):
+    from airanis_harness.usage import Usage
+    loop, _ = make([
+        [{"type": "tool_calls", "calls": [{"name": "clock__now", "arguments": {}}]}],
+        [{"type": "content", "text": "noon"}],
+        [{"type": "content", "text": "ok"}],
+    ])
+    loop.usage = loop.toolbox.usage = Usage(str(tmp_path / "usage.db"))
+    ctx = Context(user_id="alice", anonymous=False, project="p1")
+    events(loop, ChatRequest(messages=[{"role": "user", "content": "time?"}], tools=["clock"]), ctx)
+    events(loop, ChatRequest(messages=[{"role": "user", "content": "x"}]), Context(user_id="alice", anonymous=False,
+                                                                                  provenance="miniapp:garden"))
+    s = loop.usage.summary("alice", groups=["clock", "notes"])
+    assert s["total"]["tool_calls"] == 1 and s["total"]["avg_ttft_ms"] is not None
+    assert (s["tool_stats"][0]["group"], s["tool_stats"][0]["tool"], s["tool_stats"][0]["failed"]) == ("clock", "now", 0)
+    assert s["unused_groups"] == ["notes"]
+    assert {p["name"] for p in s["projects"]} == {"p1", ""}
+    assert s["miniapps"][0]["name"] == "garden" and s["miniapps"][0]["answers"] == 1
+    assert "users" in loop.usage.summary(None) and loop.usage.summary(None)["users"][0]["last"] > 0
+
+
+def test_shared_memories_are_searched_and_written():
+    class Mem:
+        def __init__(self):
+            self.searched, self.stored = [], []
+
+        async def search(self, names, query, n=None):
+            self.searched.append(list(names))
+            return ["the dog is called Rex"]
+
+        async def store(self, name, text):
+            self.stored.append((name, text))
+    from airanis_harness.memory import MemoryTools
+    mem = Mem()
+    loop, llm = make([[{"type": "content", "text": "ok"}]])
+    loop.memory = mem
+    ctx = Context(user_id="alice", memories=["u1_notes"], shared=["g1_notes"])
+    events(loop, ChatRequest(messages=[{"role": "user", "content": "dog?"}]), ctx)
+    assert mem.searched == [["u1_notes", "g1_notes"]] and "Rex" in str(llm.seen[0]["messages"])
+    tools = MemoryTools(mem)
+    asyncio.run(tools.remember(ctx, "we eat at 7", shared=True))
+    asyncio.run(tools.remember(ctx, "I like tea"))
+    assert mem.stored == [("g1_notes", "we eat at 7"), ("u1_notes", "I like tea")]
+    assert "No shared" in asyncio.run(tools.remember(Context(memories=["u1_notes"]), "x", shared=True))
+
+
+def test_name_and_location_told_to_the_model():
+    from airanis_harness.loop import location_text
+    from airanis_harness.texts import T
+    T.configure("en")
+    assert "Lyon (45.76000, 4.84000)" in location_text({"lat": 45.76, "lon": 4.84, "label": "Lyon", "accuracy": 12, "source": "phone"})
+    assert "12 m" in location_text({"lat": 45.76, "lon": 4.84, "accuracy": 12})
+    assert "usual place" in location_text({"label": "Lyon", "source": "default"})
+    assert location_text({}) == "" and location_text({"lat": "x"}) == "" and location_text({"lat": 300, "lon": 0}) == ""
+
+
+def test_places_never_hold_the_answer_up():
+    import asyncio
+    from airanis_harness.loop import Places
+    p = Places("http://127.0.0.1:9", timeout=0.5)
+    assert asyncio.run(p.name(45.0, 4.0)) == ""
+
+
+REFUSAL = "The tool could not take the voice: it needs a clip of 8 to 12 seconds, give me the exact start and end."
+
+
+def test_copied_answer_is_held_back_and_asked_again():
+    loop, llm = make([
+        [{"type": "content", "text": REFUSAL[:30]}, {"type": "content", "text": REFUSAL[30:]}],
+        [{"type": "tool_calls", "calls": [{"name": "clock__now", "arguments": {}}]}],
+        [{"type": "content", "text": "Done."}],
+    ])
+    history = [{"role": "user", "content": "add the voice"}, {"role": "assistant", "content": REFUSAL},
+               {"role": "user", "content": "add the voice from this sound"}]
+    out = events(loop, ChatRequest(messages=history, tools=["clock"]), Context())
+    assert "".join(e["message"]["content"] for e in out if "message" in e) == "Done."   # the copy never shows
+    assert "copied" in llm.seen[1]["messages"][-1]["content"]
+    assert {"status": "tool", "text": "clock.now"} in out
+
+
+def test_answer_starting_like_an_earlier_one_still_shows():
+    loop, _ = make([[{"type": "content", "text": REFUSAL[:30]}, {"type": "content", "text": " but here is another way."}]])
+    history = [{"role": "assistant", "content": REFUSAL}, {"role": "user", "content": "and now?"}]
+    out = events(loop, ChatRequest(messages=history, tools=["clock"]), Context())
+    assert "".join(e["message"]["content"] for e in out if "message" in e) == REFUSAL[:30] + " but here is another way."
+
+
+def test_copied_twice_is_shown_the_second_time():
+    loop, _ = make([[{"type": "content", "text": REFUSAL}], [{"type": "content", "text": REFUSAL}]])
+    history = [{"role": "assistant", "content": REFUSAL}, {"role": "user", "content": "again"}]
+    out = events(loop, ChatRequest(messages=history, tools=["clock"]), Context())
+    assert "".join(e["message"]["content"] for e in out if "message" in e) == REFUSAL
+
+
+def test_same_words_after_a_tool_ran_are_not_asked_again():
+    loop, llm = make([
+        [{"type": "tool_calls", "calls": [{"name": "clock__now", "arguments": {}}]}],
+        [{"type": "content", "text": REFUSAL}],
+    ])
+    history = [{"role": "assistant", "content": REFUSAL}, {"role": "user", "content": "again"}]
+    out = events(loop, ChatRequest(messages=history, tools=["clock"]), Context())
+    assert "".join(e["message"]["content"] for e in out if "message" in e) == REFUSAL
+    assert len(llm.seen) == 2                                  # no third call: the tool ran once
