@@ -22,10 +22,9 @@ told (`/health`) that conversations leave the machine. Adding one is a `Provider
 
 Done: OpenAI-compatible APIs (`provider = "openai"`), and a third-party model **behind the anonymizer** for the
 requests that ask for it, next to the local one ([docs/anonymize.md](docs/anonymize.md)); the Claude API's own
-provider (`provider = "anthropic"`); a third-party API chosen in the apps. Next: the phone's anonymizer in the
-Android app's local mode.
+provider (`provider = "anthropic"`); a third-party API chosen in the apps; the phone's anonymizer in the Android
+app without a server.
 
 ## Later
 
 - Images, audio and speech as MCP servers.
-- A web client.

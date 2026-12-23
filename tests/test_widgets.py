@@ -10,6 +10,14 @@ def test_widget_taken_out_of_the_model_text():
     assert shown[0]["type"] == "chart" and shown[0]["data"]["labels"] == ["a"] and shown[0]["id"]
 
 
+def test_chart_views_reach_the_app():
+    data = {"kind": "line", "labels": ["Jan"], "series": [{"name": "x", "values": [1]}], "view": "Month",
+            "views": [{"label": "Month", "labels": ["Jan"], "series": [{"name": "x", "values": [1]}]},
+                      {"label": "Day", "labels": ["1", "2"], "series": [{"name": "x", "values": [1, 2]}]}]}
+    _, shown = widgets.extract(McpService.widget("chart", data, "Runs", ""))
+    assert shown[0]["data"] == data and '"views"' in widgets.SCHEMAS["chart"]
+
+
 def test_malformed_widget_dropped():
     text, shown = widgets.extract('a [AIRANIS_WIDGET]{"type": "Bad Type", "data": {}} b [AIRANIS_WIDGET]{nope')
     assert shown == [] and "AIRANIS_WIDGET" not in text.replace("[AIRANIS_WIDGET]{nope", "")

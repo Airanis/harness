@@ -65,7 +65,8 @@ TYPE = re.compile(r"[a-z][a-z0-9_]{0,29}")
 
 SCHEMAS = {
     "table": '{"columns": [str], "rows": [[str | number]]}',
-    "chart": '{"kind": "line" | "bar", "labels": [str], "series": [{"name": str, "values": [number | null]}], "unit": str}',
+    "chart": '{"kind": "line" | "bar", "labels": [str], "series": [{"name": str, "values": [number | null]}], "unit": str, '
+             '"views": [{"label": str, "labels": [str], "series": [...]}] (optional: chips switch between views)}',
     "stats": '{"items": [{"label": str, "value": str | number, "unit": str, "hint": str}]}',
     "list": '{"items": [{"title": str, "subtitle": str, "url": str}]}',
     "map": '{"points": [{"lat": number, "lon": number, "label": str, "detail": str}], "line": bool}',
