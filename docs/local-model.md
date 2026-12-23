@@ -1,6 +1,6 @@
 # Serving a local model, the minimum
 
-Airanis Harness talks to [Ollama](https://ollama.com) (more providers are on the roadmap). Everything stays on your
+Airanis Harness talks to [Ollama](https://ollama.com) (or to a third-party API, if you choose one: see the README). Everything stays on your
 machine: Ollama runs the model, the harness gives it tools and memory.
 
 ## 1. What you need

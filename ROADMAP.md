@@ -1,30 +1,32 @@
 # Roadmap
 
-Airanis Harness grows out of a private assistant that runs a household's chat, voice and tools on its own hardware.
-Its generic parts are being moved here step by step.
+What comes next for the whole of Airanis: the apps, the gateway, the harness, the tools and the other services. No
+dates: this is a direction, not a promise. Ideas and pull requests are welcome in the repository they concern.
 
-## Done from the original harness
+## Apps
 
-Tasks, calendar, notes, scheduled tasks, reminders, documents and long reading, deep research with sources,
-artefacts, agent tasks (action mode), work in progress, server voice, memory decisions (`[memory] consider`),
-semantic routing (`routing.py`).
+- **Sharing and mentions**: share a conversation or a project with someone or with a group, and mention people, from the
+  apps. The [store](https://github.com/Airanis/store) already knows how; the screens are missing.
+- **Home screen widgets made by Airanis** (Android): describe the widget you want in the chat, it is put on the home
+  screen and kept up to date.
+- **iOS app**: the same two modes as on Android, with your own Airanis server or without a server. Until then, the
+  [web app](https://github.com/Airanis/web) can be put on the iPhone home screen.
 
-## Optional third-party model providers
+## Gateway
 
-The harness runs on a local model by default and will keep doing so. For people without a GPU, an optional
-provider will let it use an external API instead of, or next to, Ollama:
+- Rate limits per user and per route.
+- WebSocket relay.
 
-- any **OpenAI-compatible API** (OpenAI, and the many services and local servers speaking the same protocol);
-- the **Claude API** (Anthropic).
+## Tools
 
-Rules: disabled by default; the user brings their own key; the harness logs a warning at startup, and clients are
-told (`/health`) that conversations leave the machine. Adding one is a `Provider` subclass in `llm.py`.
+- Making pictures, music and sounds, as MCP servers. Editing a picture and server speech are already there.
 
-Done: OpenAI-compatible APIs (`provider = "openai"`), and a third-party model **behind the anonymizer** for the
-requests that ask for it, next to the local one ([docs/anonymize.md](docs/anonymize.md)); the Claude API's own
-provider (`provider = "anthropic"`); a third-party API chosen in the apps; the phone's anonymizer in the Android
-app without a server.
+## Quality
 
-## Later
+- Automated tests for the [memory](https://github.com/Airanis/memory) service.
+- The server images tried on real ARM hardware, and the web app on real iPhones and iPads.
 
-- Images, audio and speech as MCP servers.
+## Not planned
+
+- A model provider by default. Airanis runs on a local model; a third-party API stays a choice, off until you set it,
+  with your own key ([docs/anonymize.md](docs/anonymize.md) says what is hidden from it).

@@ -474,7 +474,7 @@ pip install -r requirements.txt pytest
 pytest
 ```
 
-See [ROADMAP.md](ROADMAP.md) for what comes next, including optional third-party model providers.
+See [ROADMAP.md](ROADMAP.md) for what comes next in the whole of Airanis.
 
 ## Disclaimer
 
