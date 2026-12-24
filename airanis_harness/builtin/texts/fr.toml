@@ -411,11 +411,11 @@ note_all = "tout le document"
 
 [groups.phone]
 label = "Téléphone"
-description = "Actions sur ce téléphone : ouvrir une app, minuteur, lampe, volume, appel ou SMS préparés, itinéraire, réglages, appareil photo."
+description = "Actions sur ce téléphone : ouvrir une app, minuteur, lampe, volume, appel ou SMS préparés, itinéraire, réglages, appareil photo, widgets de l'écran d'accueil."
 hint = """Actions sur le téléphone : appelle l'outil, puis dis en une phrase ce qui se passe sur le téléphone. Un appel \
 ou un SMS est seulement préparé : la personne appuie sur appeler ou envoyer. Ne dis jamais que c'est fait sans avoir \
 appelé l'outil. Pour un réveil ou une alarme à une heure, utilise les rappels (alarm=true), pas le minuteur."""
-request = '''\b(minuteur|minuterie|compte [àa] rebours|lampe( torche)?|torche)\b|\b(monte|baisse|coupe|r[èe]gle)\b.{0,10}\b(son|volume)\b|\bappelle\b|\b(envoie|[ée]cris)\b.{0,15}\b(sms|texto)\b|\b(itin[ée]raire|emm[eè]ne[- ]moi|guide[- ]moi)\b|\b(ouvre|lance)\b.{0,12}\b(app|appli|application|appareil photo|cam[ée]ra)\b|\bprends? (une )?(photo|vid[ée]o|selfie)\b|\bwi-?fi\b|\bbluetooth\b|\bmode avion\b|\bne pas d[ée]ranger\b'''
+request = '''\b(minuteur|minuterie|compte [àa] rebours|lampe( torche)?|torche)\b|\b(monte|baisse|coupe|r[èe]gle)\b.{0,10}\b(son|volume)\b|\bappelle\b|\b(envoie|[ée]cris)\b.{0,15}\b(sms|texto)\b|\b(itin[ée]raire|emm[eè]ne[- ]moi|guide[- ]moi)\b|\b(ouvre|lance)\b.{0,12}\b(app|appli|application|appareil photo|cam[ée]ra)\b|\bprends? (une )?(photo|vid[ée]o|selfie)\b|\bwi-?fi\b|\bbluetooth\b|\bmode avion\b|\bne pas d[ée]ranger\b|\bwidgets?\b'''
 routing = """
 Mets un minuteur de 10 minutes
 Allume la lampe
@@ -426,6 +426,8 @@ Itinéraire pour aller à la gare
 Ouvre Strava
 Ouvre les réglages Wi-Fi
 Prends un selfie
+Fais-moi un widget avec mes tâches et la météo
+Ajoute le calendrier à mon widget de l'écran d'accueil
 """
 
 [groups.speakers]
@@ -454,6 +456,10 @@ params.name = "Le prénom de la personne"
 [tools.phone.open_app]
 description = "Ouvre une application du téléphone par son nom."
 params.name = "Le nom de l'application, tel qu'il apparaît sur le téléphone"
+[tools.phone.home_widget]
+description = "Crée un widget pour l'écran d'accueil du téléphone Android, avec des blocs prêts que l'app tient à jour. Pour en modifier un, redonne-le entier avec le même titre. Rien de privé dedans : d'autres voient l'écran."
+params.title = "Un titre court ; le même titre remplace ce widget"
+params.blocks = "1 à 8 blocs, dans l'ordre : {type: text, text} ; {type: tasks, category?, max?} ; {type: calendar, days?, max?} ; {type: reminders, max?} ; {type: note, note: son titre} ; {type: weather, place, days?} ; {type: countdown, date: AAAA-MM-JJ, label} ; {type: button, label, action: chat|assistant|tasks|calendar|notes, prompt?: ce que le chat propose}"
 [tools.phone.timer]
 description = "Lance un minuteur dans l'horloge du téléphone."
 params.seconds = "Durée en secondes"
@@ -512,6 +518,9 @@ sms = "SMS prêt : la personne le relit et l'envoie."
 directions = "Itinéraire vers $destination ouvert dans les cartes."
 settings = "Panneau de réglages ouvert."
 camera = "Appareil photo ouvert."
+widget = "Widget « $title » envoyé au téléphone : Android demande à la personne de le placer sur l'écran d'accueil (un widget du même titre est modifié tout de suite). Dis en une phrase ce qu'il montre."
+widget_bad = "Widget non créé : $reason."
+widget_android = "Les widgets de l'écran d'accueil ne sont que dans l'app Android pour le moment."
 
 [groups.documents]
 label = "Documents"

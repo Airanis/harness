@@ -142,7 +142,8 @@ Two extensions ship with the harness and keep their data in Airanis Store (`[sto
   description found by meaning and the fields read on it; showing one draws a gallery whose files the app loads
   through the gateway (`file_url`, default `/api/memory/memories/{memory}/items/{id}/file`); needs `[memory]`;
 - `airanis_harness.builtin.phone`: actions on the phone in use (open an app, timer, flashlight, volume, a call or
-  a text made ready, directions, a settings panel, the camera); the tool returns `{"airanis_device": {...}}`, the
+  a text made ready, directions, a settings panel, the camera, a home screen widget made of ready blocks: tasks,
+  calendar, reminders, a note, weather, a countdown, text, buttons); the tool returns `{"airanis_device": {...}}`, the
   harness sends it as a `device` event and only the Android app runs it; children get timer, flashlight and volume;
 - `airanis_harness.builtin.speakers`: who speaks to the server voice (`[voice] speaker_url`): learn a voice from the
   last thing said, list the voices, forget one;

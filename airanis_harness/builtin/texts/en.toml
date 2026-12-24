@@ -163,8 +163,8 @@ note_all = "whole document"
 
 [groups.phone]
 label = "Phone"
-description = "Actions on this phone: open an app, timer, flashlight, volume, call or text made ready, directions, settings, camera."
-request = '''\b(timer|countdown|flashlight|torch)\b|\b(turn|set)\b.{0,10}\b(volume|sound)\b|\bcall\b|\b(text|sms)\b|\b(directions|navigate|take me to)\b|\b(open|launch)\b.{0,12}\b(app|camera)\b|\btake (a )?(photo|picture|video|selfie)\b|\bwi-?fi\b|\bbluetooth\b|\bairplane mode\b|\bdo not disturb\b'''
+description = "Actions on this phone: open an app, timer, flashlight, volume, call or text made ready, directions, settings, camera, home screen widgets."
+request = '''\b(timer|countdown|flashlight|torch)\b|\b(turn|set)\b.{0,10}\b(volume|sound)\b|\bcall\b|\b(text|sms)\b|\b(directions|navigate|take me to)\b|\b(open|launch)\b.{0,12}\b(app|camera)\b|\btake (a )?(photo|picture|video|selfie)\b|\bwi-?fi\b|\bbluetooth\b|\bairplane mode\b|\bdo not disturb\b|\bwidgets?\b'''
 
 [groups.speakers]
 label = "Who speaks"
@@ -199,6 +199,9 @@ sms = "Text ready: the person reads it again and sends it."
 directions = "Directions to $destination opened in maps."
 settings = "Settings panel opened."
 camera = "Camera opened."
+widget = "Widget \"$title\" sent to the phone: Android asks the person to place it on the home screen (one of the same title is changed at once). Say in one sentence what it shows."
+widget_bad = "Widget not made: $reason."
+widget_android = "Home screen widgets are only for the Android app for now."
 
 [groups.documents]
 label = "Documents"

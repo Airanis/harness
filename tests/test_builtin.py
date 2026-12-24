@@ -336,6 +336,36 @@ def test_phone_actions_go_to_the_app_and_children_keep_to_the_phone():
     assert device_action(run(r.call("phone", "timer", {"seconds": 60}, web)))[1] is None
 
 
+def test_home_widgets_are_checked_and_only_for_android():
+    from airanis_harness.tools import device_action
+    T.configure("en")
+    r = Registry()
+    r.load(["airanis_harness.builtin.phone"])
+    run(r.start(lambda ext: Host(config={}, store=None)))
+
+    def make(blocks, title="My day", **ctx):
+        c = Context(user_id="a", anonymous=False, **{"provenance": "android", **ctx})
+        return device_action(run(r.call("phone", "home_widget", {"title": title, "blocks": blocks}, c)))
+
+    text, act = make([{"type": "tasks", "max": 500, "script": "x"}, {"type": "weather", "place": " Quimper "},
+                      {"type": "countdown", "date": "2027-07-01", "label": "Holidays"},
+                      {"type": "button", "label": "Shopping", "action": "chat", "prompt": "Add to my list: "}])
+    assert act == {"type": "widget", "title": "My day", "blocks": [
+        {"type": "tasks", "max": 31}, {"type": "weather", "place": "Quimper"},
+        {"type": "countdown", "date": "2027-07-01", "label": "Holidays"},
+        {"type": "button", "label": "Shopping", "action": "chat", "prompt": "Add to my list:"}]}
+    assert "My day" in text
+    for bad in ([], [{"type": "html", "text": "x"}], [{"type": "weather"}], [{"type": "text", "text": "x"}] * 9, ["x"], [{"type": ["text"]}],
+                [{"type": "countdown", "date": "soon", "label": "x"}], [{"type": "button", "label": "x", "action": "vault"}],
+                [{"type": "tasks", "max": "many"}]):
+        text, act = make(bad)
+        assert act is None and "not made" in text, bad
+    assert make([{"type": "tasks"}], title=" ")[1] is None
+    assert make([{"type": "tasks"}], provenance="android:ios")[1] is None
+    assert make([{"type": "tasks"}], provenance="web")[1] is None
+    assert make([{"type": "tasks"}], profile="child")[1] is None
+
+
 def test_documents_keep_show_and_forget():
     import base64 as b64
     import io as _io

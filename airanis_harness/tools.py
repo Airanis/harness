@@ -70,7 +70,7 @@ def device_request(text: str) -> tuple[str, dict | None]:
 # A tool may ask the app to act on the phone (builtin/phone.py): {"airanis_device": {"type": ..., ...}, "text": ...}.
 # The harness sends the action to the app as a "device" event; only the Android app runs it.
 DEVICE = "airanis_device"
-DEVICE_TYPES = ("app", "timer", "flashlight", "volume", "call", "sms", "directions", "settings", "camera", "miniapp")
+DEVICE_TYPES = ("app", "timer", "flashlight", "volume", "call", "sms", "directions", "settings", "camera", "miniapp", "widget")
 
 
 def device_action(text: str) -> tuple[str, dict | None]:
