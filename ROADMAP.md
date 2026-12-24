@@ -5,8 +5,6 @@ dates: this is a direction, not a promise. Ideas and pull requests are welcome i
 
 ## Apps
 
-- **Android without a server**: mini-apps imported from a file, and the phone's own calendar. Chats, memory, tools,
-  scheduled tasks, an encrypted backup and a small model on the phone are there since 0.3.0.
 - **iOS app**: the same two modes as on Android, with your own Airanis server or without a server. Until then, the
   [web app](https://github.com/Airanis/web) can be put on the iPhone home screen.
 
