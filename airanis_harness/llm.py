@@ -13,6 +13,7 @@ OpenAIProvider speaks any OpenAI-compatible API, AnthropicProvider Claude's Mess
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -51,6 +52,10 @@ class Provider:
     async def models(self) -> list[str]:
         return sorted(self.allowed_models)
 
+    async def installed(self) -> list[dict]:
+        """The models an administrator may choose from: [{"name", "size"?, "tools"?}]; [] when the server does not say."""
+        return []
+
     async def openai_chat(self, payload: dict) -> httpx.Response:
         """Forward an OpenAI-style /v1/chat/completions request (non-streaming)."""
         raise NotImplementedError
@@ -61,6 +66,10 @@ class Provider:
 
 class OllamaProvider(Provider):
     name = "ollama"
+
+    def __init__(self, *args, **kw):
+        super().__init__(*args, **kw)
+        self._known: dict[str, list[str]] = {}       # what each installed model can do
 
     async def stream(self, messages, tools=None, *, model=None, think=False, temperature=None, max_tokens=None):
         options = {**self.options, **({"temperature": temperature} if temperature is not None else {}),
@@ -126,6 +135,50 @@ class OllamaProvider(Provider):
             return sorted(self.allowed_models)
         return sorted(self.allowed_models & installed) or sorted(self.allowed_models)
 
+    async def installed(self) -> list[dict]:
+        """Without the embedding models, nor those Ollama only relays to its own servers."""
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                r = await client.get(f"{self.url}/api/tags")
+                r.raise_for_status()
+                found = [m for m in r.json().get("models", []) if not m.get("remote_host") and not m["name"].endswith("cloud")]
+                abilities = await asyncio.gather(*(self._abilities(client, m) for m in found))
+        except (httpx.HTTPError, ValueError, KeyError):
+            return []
+        return [{"name": m["name"], "size": m.get("size") or 0, "tools": "tools" in can if can else None}
+                for m, can in zip(found, abilities) if ("completion" in can if can else "bert" not in str(m.get("details")))]
+
+    async def _abilities(self, client: httpx.AsyncClient, model: dict) -> list[str]:
+        """What a model can do (tools, vision…), asked once; [] when the server does not say."""
+        key = f"{model['name']}@{model.get('digest', '')}"
+        if key not in self._known:
+            try:
+                r = await client.post(f"{self.url}/api/show", json={"model": model["name"]})
+                can = r.json().get("capabilities") if r.status_code == 200 else None
+            except (httpx.HTTPError, ValueError):
+                can = None
+            if not can:
+                return []
+            self._known[key] = can
+        return self._known[key]
+
+    async def pull(self, name: str) -> AsyncIterator[dict]:
+        """Downloads a model: Ollama's own progress lines."""
+        async with httpx.AsyncClient(timeout=httpx.Timeout(300, connect=10)) as client:
+            async with client.stream("POST", f"{self.url}/api/pull", json={"model": name}) as resp:
+                if resp.status_code != 200:
+                    await resp.aread()
+                    raise ProviderError(resp.status_code, f"HTTP {resp.status_code}")
+                last = {}
+                async for line in resp.aiter_lines():
+                    if line:
+                        last = json.loads(line)
+                        if last.get("error"):
+                            raise ProviderError(502, str(last["error"]))
+                        yield last
+                if last.get("status") != "success":
+                    raise ProviderError(502, "the download stopped before the end")
+
     async def openai_chat(self, payload: dict) -> httpx.Response:
         async with httpx.AsyncClient(timeout=600) as client:
             return await client.post(f"{self.url}/v1/chat/completions", json=payload)
@@ -181,6 +234,15 @@ class OpenAIProvider(Provider):
 
     def _headers(self) -> dict:
         return {"Authorization": f"Bearer {self.key}"} if self.key else {}
+
+    async def installed(self) -> list[dict]:
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                r = await client.get(f"{self.url}/models", headers=self._headers())
+                r.raise_for_status()
+                return sorted(({"name": str(m["id"])} for m in r.json()["data"]), key=lambda m: m["name"])
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            return []
 
     async def stream(self, messages, tools=None, *, model=None, think=False, temperature=None, max_tokens=None):
         payload = {**{k: v for k, v in self.options.items() if k != "num_ctx"}, "model": self.pick(model),

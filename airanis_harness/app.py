@@ -55,6 +55,7 @@ from . import usage as usage_mod
 from . import extract as extract_mod
 from . import mcp_data as mcp_data_mod
 from . import connections as connections_mod
+from . import settings as settings_mod
 from .tools import McpGroup, ToolBox
 from .texts import T
 
@@ -169,6 +170,8 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
         jobs.save()
         if connections is not None:
             connections.close()
+        if settings is not None:
+            settings.stop()
         await registry.stop()
 
     app = FastAPI(title="Airanis Harness", lifespan=lifespan)
@@ -195,7 +198,14 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
         app.include_router(mcp_data_mod.router(toolbox.grants, store, cfg.memory_url, data_servers))
     if connections is not None:
         app.include_router(connections_mod.router(connections))
-    app.state.connections = connections
+    settings = None
+    if cfg.settings.get("enabled", True):
+        def on_context(tokens: int) -> None:
+            if cfg.compress_at < 0 and loop.compressor is not None:
+                loop.compressor.limit = int(0.6 * tokens)
+        settings = settings_mod.Settings(cfg.settings, llm, toolbox, on_context)
+        app.include_router(settings_mod.router(settings))
+    app.state.connections, app.state.settings = connections, settings
     app.state.cfg, app.state.llm, app.state.toolbox, app.state.loop = cfg, llm, toolbox, loop
 
     @app.middleware("http")

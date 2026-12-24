@@ -60,6 +60,15 @@ What it does: $description
 Its tools:
 $tools"""
 
+[settings]
+not_installed = "The model $name is not installed on the server: download it first."
+bad_model = "This is not the name of a model."
+cloud_model = "This model runs on Ollama's servers, not on yours: conversations would leave this machine."
+no_pull = "Only Ollama can download models from here."
+pulling = "$name is already being downloaded."
+pull_failed = "The download failed. Check the name, the disk space and the server's connection."
+bad_url = "The address must start with http:// or https://."
+
 [connections]
 description = "Server added by the person: $label."
 unknown_host = "This address does not exist."

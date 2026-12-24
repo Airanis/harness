@@ -133,6 +133,12 @@ description = "Roll dice for board games."
 # key_file = "data/mcp-grant.key"
 
 # MCP servers people add from the apps, each for themselves (Settings > Connections; README "Connections").
+# Administrators set the models, who may use each tool group, and more MCP servers from the apps (Settings, This server).
+# Only what they change is kept, in this file (with the tokens of the servers they add): it wins over this one.
+# [settings]
+# enabled = true
+# file = "data/settings.json"
+
 # [connections]
 # enabled = true
 # public_url = "https://airanis.example.org/api/connections/callback"   # where a server's sign-in page comes back:

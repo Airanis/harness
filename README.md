@@ -386,6 +386,27 @@ is talking. `airanis_harness.builtin.speakers` learns a voice from what was just
 Lina"), lists and forgets them; with `speaker_household` the household shares one base that only admins change.
 Recordings stay in memory for ten minutes, never on disk. The service API is described in `voice.py`.
 
+## Settings from the apps
+Administrators change these from the apps (Settings, This server), at once and without a restart: the default model, the
+models people may choose, the context length, downloading a model (Ollama), who may use each tool group (nobody,
+administrators, adults, children), and MCP servers for everyone. `harness.toml` stays the base: only what was changed is
+kept, in `data/settings.json` (0600, with the tokens of the servers added), and it wins over `harness.toml` and the
+environment. "Back to the file" forgets it. `[settings] enabled = false` turns all this off.
+
+The model server's address and keys, the memory, the store and the extensions stay in `harness.toml`. Turning a group off
+hides it from the assistant and the mini-apps; the person's data stays. An MCP server added here is trusted like those of
+`harness.toml`: it gets the files of the conversation when its tools ask for them. Ollama's `-cloud` models are refused: they
+run on Ollama's servers.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET, PUT, DELETE | `/admin/models` | The models; `{"default", "offered", "context"}`; back to the file. |
+| POST, DELETE | `/admin/models/pull` | Download a model, `{"name"}`; stop. The progress is in `GET /admin/models`. |
+| GET, POST | `/admin/tools` | Every group; add an MCP server, `{"url", "label", "token", "profiles"}`. |
+| PUT, DELETE | `/admin/tools/{group}` | `{"profiles": []}`; back to the file, or remove a server added here. |
+
+For the `admin` profile only. Limits and quotas are the gateway's.
+
 ## Connections
 With `[connections] enabled = true`, a person adds MCP servers from the apps' settings, for themselves only: a public
 address, with a key, open, or behind a sign-in (OAuth with PKCE and dynamic registration, as MCP describes it; an application

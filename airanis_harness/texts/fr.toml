@@ -59,6 +59,15 @@ Ce qu'il fait : $description
 Ses outils :
 $tools"""
 
+[settings]
+not_installed = "Le modèle $name n'est pas installé sur le serveur : téléchargez-le d'abord."
+bad_model = "Ce n'est pas le nom d'un modèle."
+cloud_model = "Ce modèle tourne sur les serveurs d'Ollama, pas sur le vôtre : les conversations quitteraient cette machine."
+no_pull = "Seul Ollama peut télécharger des modèles d'ici."
+pulling = "$name est déjà en cours de téléchargement."
+pull_failed = "Le téléchargement a échoué. Vérifiez le nom, la place sur le disque et la connexion du serveur."
+bad_url = "L'adresse doit commencer par http:// ou https://."
+
 [connections]
 description = "Serveur ajouté par la personne : $label."
 unknown_host = "Cette adresse n'existe pas."

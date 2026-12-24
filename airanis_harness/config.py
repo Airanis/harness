@@ -65,6 +65,7 @@ class Config:
     cloud: dict = field(default_factory=dict)  # [cloud]: third-party model behind the anonymizer (llm.AnonymizedProvider)
     anonymize: dict = field(default_factory=dict)  # [anonymize]: model, names, passes, fail_closed, images (anonymize/)
     mcp_data: dict = field(default_factory=dict)  # [mcp_data]: url (this harness, as MCP servers reach it), key_file
+    settings: dict = field(default_factory=dict)  # [settings]: enabled, file; what administrators set from the apps (settings.py)
     connections: dict = field(default_factory=dict)  # [connections]: MCP servers people add from the apps (connections.py)
     extensions: list[str] = field(default_factory=list)
     extensions_path: list[str] = field(default_factory=list)
@@ -116,6 +117,7 @@ def load(path: str | None = None, env: dict | None = None) -> Config:
         anonymize=dict(data.get("anonymize", {})),
         mcp_data=dict(data.get("mcp_data", {})),
         connections=dict(data.get("connections", {})),
+        settings=dict(data.get("settings", {})),
         store_url=store.get("url", ""),
         store_token=env.get(store.get("token_env", "AIRANIS_STORE_TOKEN"), ""),
         store_user_header=store.get("user_header", Config.store_user_header),
