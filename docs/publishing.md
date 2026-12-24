@@ -5,7 +5,12 @@ a small app or game, an SVG picture, a Mermaid diagram, a Markdown document. Eac
 the store (entity `artifact`) and opened in the apps (menu › Activity › Artifacts). The person can change one with
 the assistant: the app opens a chat that knows the artifact, and every change is a new version.
 
-Artifacts stay private: only their owner sees them, in the apps. **Publishing is optional and off by default.**
+A page made in a conversation is that conversation's app: the Android app opens it from a button at the top right of
+the chat, which offers to make one when there is none. `artifacts.checklist` makes the common case, a list to tick with
+an explanation shown once an item is ticked. A page keeps what the person does in it with `window.airanis` (`state`,
+`save(object)`), stored apart from its versions (entity `artifact_state`); a published page does not have it.
+
+Artifacts stay private: their owner sees them, in the apps, and the people of a shared conversation the page it shows. **Publishing is optional and off by default.**
 
 ## Publishing
 

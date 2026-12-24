@@ -294,6 +294,30 @@ def test_artifacts_versions_widget_and_targeted_edits():
     assert "Quiz" in run(r.call("artifacts", "read", {"id": "quiz"}, other))
 
 
+def test_checklist_page_keeps_ids_and_escapes():
+    from airanis_harness import widgets
+    from airanis_harness.builtin import checklist_page
+    T.configure("en")
+    store = MemoryStore()
+    r = Registry()
+    r.load(["airanis_harness.builtin.artifacts"])
+    run(r.start(lambda ext: Host(config={}, store=store)))
+    ctx = Context(user_id="alice", anonymous=False, conversation="c1")
+    call = lambda tool, **a: run(r.call("artifacts", tool, a, ctx))
+    items = [{"title": "The Roman bridge", "hint": "over the river", "explanation": "One arch </script><b>", "group": "River"},
+             {"title": "The Roman bridge"}, {"hint": "no title"}, "The theatre"]
+    text, shown = widgets.extract(call("checklist", title="A <walk>", items=items))
+    assert shown[0]["type"] == "artifact" and shown[0]["title"] == "A <walk>" and "arch" not in text
+    a = next(v for (k, _, _), v in store.data.items() if k == "artifact")
+    page = a["versions"][-1]["content"]
+    assert a["conversation"] == "c1" and "A &lt;walk&gt;" in page and "</script><b>" not in page and "@ITEMS@" not in page
+    assert [i["id"] for i in checklist_page.items_of(items)] == ["the-roman-bridge", "the-roman-bridge-2", "the-theatre"]
+    assert "FAILED" in call("checklist", title="x", items=[])
+    T.configure("fr")
+    assert r.autoload("transforme cette discussion en mini-appli", ctx) == ["artifacts"]
+    T.configure("en")
+
+
 def test_phone_actions_go_to_the_app_and_children_keep_to_the_phone():
     from airanis_harness.tools import device_action
     T.configure("en")

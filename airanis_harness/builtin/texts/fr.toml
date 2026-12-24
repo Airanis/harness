@@ -639,16 +639,24 @@ description = "Pages interactives, petites apps, jeux, visualisations, images SV
 hint = """Artefacts : pour une page interactive, une petite app, un jeu, une calculatrice, une visualisation, une image \
 SVG ou un diagramme (Mermaid), appelle artifacts.create au lieu d'écrire le code dans ta réponse. HTML : une page \
 autonome et soignée (CSS et JS dans la page ; bibliothèques seulement depuis cdnjs.cloudflare.com, cdn.jsdelivr.net ou \
-unpkg.com ; aucun appel réseau, pas de localStorage), lisible sur téléphone. Pour une retouche (« change la couleur », \
+unpkg.com ; aucun appel réseau, pas de localStorage), lisible sur téléphone. Pour garder ce que la personne fait dans la \
+page, lis window.airanis?.state au chargement (null la première fois) et appelle window.airanis?.save(objet) à chaque \
+changement. Pour des choses à trouver, à voir, à visiter ou à faire, cochées une à une, appelle checklist plutôt que \
+create : tu donnes les éléments, la page est faite pour toi. Pour une retouche (« change la couleur », \
 « ajoute un bouton »), appelle read si besoin puis edit avec des remplacements précis plutôt que de tout réécrire. Ne \
 recopie jamais le code dans ta réponse : dis en une ou deux phrases ce que tu as fait."""
-request = '''\b(artefacts?|mini[- ]?app|page (web )?interactive|application (web|html)|petit jeu|jeu (en )?html|calculatrice|simulateur|convertisseur|visualisation|tableau de bord|dashboard|quiz|minuteur|chronom[èe]tre|html|svg|mermaid|organigramme|diagramme|sch[ée]ma|frise|carte mentale|landing page)\b'''
+request = '''\b(artefacts?|mini[- ]?app(li(cation)?)?|[àa] cocher|checklist|chasse au tr[ée]sor|page (web )?interactive|application (web|html)|petit jeu|jeu (en )?html|calculatrice|simulateur|convertisseur|visualisation|tableau de bord|dashboard|quiz|minuteur|chronom[èe]tre|html|svg|mermaid|organigramme|diagramme|sch[ée]ma|frise|carte mentale|landing page)\b'''
 
 [tools.artifacts.create]
 description = "Crée un artefact (page interactive, petite app, jeu, visualisation, image SVG, diagramme Mermaid, document Markdown) que la personne ouvre depuis la conversation."
 params.content = "Le code complet : page HTML autonome, SVG, Mermaid ou Markdown"
 params.title = "Titre court"
 params.type = "html (par défaut), svg, mermaid ou markdown"
+[tools.artifacts.checklist]
+description = "Crée une petite app attachée à la conversation : une liste à cocher (choses à trouver pendant une visite, étapes, chasse au trésor…), l'explication de chaque élément apparaissant une fois coché. Ce qui est coché est gardé."
+params.title = "Titre court"
+params.items = "Dans l'ordre, chacun {\"title\": ce qu'il faut trouver ou faire, \"hint\": où ou comment le trouver, \"explanation\": montrée seulement une fois coché, \"group\": lieu ou thème} ; seul title est obligatoire"
+params.intro = "Une phrase au-dessus de la liste"
 [tools.artifacts.edit]
 description = "Modifie un artefact par remplacements ciblés (nouvelle version numérotée)."
 params.replacements = "Les changements, chacun {\"find\": extrait exact et unique du code actuel, \"replace\": nouveau texte}"
@@ -685,6 +693,8 @@ created = "Artefact « $title » créé (version 1, identifiant $id). Ne recopie
 edited = "Version $version de « $title » enregistrée ($note). Ne recopie pas son code."
 restored = "« $title » est revenu à la version $version (gardée comme version $now)."
 pages_title = "Pages publiées"
+checklist_found = "trouvés"
+checklist_all = "Tout est trouvé"
 
 [groups.synthesis]
 label = "Synthèse de la mémoire"

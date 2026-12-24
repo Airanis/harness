@@ -278,7 +278,7 @@ layout_fix = "Your screen has these problems:\n$problems\nAnswer again with the 
 [groups.artifacts]
 label = "Artifacts"
 description = "Pages, small apps, games, visualisations, SVG pictures and diagrams, kept with their versions."
-request = '''\b(artifacts?|mini[- ]?app|interactive page|web (page|app)|html (page|game)|small game|calculator|simulator|converter|visuali[sz]ation|dashboard|quiz|stopwatch|html|svg|mermaid|flow ?chart|diagram|timeline|mind ?map|landing page)\b'''
+request = '''\b(artifacts?|mini[- ]?app|check ?list|tick list|treasure hunt|scavenger hunt|interactive page|web (page|app)|html (page|game)|small game|calculator|simulator|converter|visuali[sz]ation|dashboard|quiz|stopwatch|html|svg|mermaid|flow ?chart|diagram|timeline|mind ?map|landing page)\b'''
 
 [artifacts]
 untitled = "Artifact"
@@ -300,6 +300,8 @@ created = "Artifact \"$title\" made (version 1, id $id). Do not copy its code: s
 edited = "Version $version of \"$title\" saved ($note). Do not copy its code."
 restored = "\"$title\" is back to version $version (kept as version $now)."
 pages_title = "Published pages"
+checklist_found = "found"
+checklist_all = "All found"
 
 [groups.synthesis]
 label = "Memory synthesis"

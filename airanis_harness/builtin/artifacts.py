@@ -6,6 +6,12 @@ createdAt, updatedAt}. The apps write the same entity: they keep a block of code
 edit, go back to a version. Every change is a new numbered version; the oldest go first past MAX_VERSIONS or
 MAX_TOTAL characters.
 
+A page may keep what the person did in it (boxes ticked, a score…): the apps give it window.airanis, with "state" (what
+was saved last, or null) and "save(object)". They keep that apart from the versions, in the store's "artifact_state"
+entity ({id: the artifact's, state: JSON text, updatedAt}), so a change of the page does not lose it. Outside the apps
+(a published page) window.airanis does not exist. In a shared conversation the state may be common to everyone: the apps
+then call window.airanis.onchange(state), if the page sets it, when someone else changed it (else the page is reloaded).
+
 Publishing: with [extensions.artifacts] publish_dir and publish_url, the person publishes an artifact
 from the apps (never the model): a frozen copy of one version, written as <publish_dir>/site/<address>/index.html,
 which a web server serves at <publish_url>/<address>/, behind its own sign-in and with a sandboxing CSP (see
@@ -40,6 +46,7 @@ from ..entities import entities_for
 from ..extensions import Context, Extension, Host, tool
 from ..texts import T
 from ..widgets import WIDGET_MARK
+from . import checklist_page
 
 KIND = "artifact"
 TYPES = ("html", "svg", "mermaid", "markdown", "code")
@@ -138,7 +145,10 @@ class Artifacts(Extension):
     hint = ("For an interactive page, a small app, a game, a calculator, a visualisation, an SVG picture or a diagram "
             "(Mermaid), call artifacts.create instead of writing the code in your answer. HTML: one self-contained page "
             "(CSS and JS inline; libraries only from cdnjs.cloudflare.com, cdn.jsdelivr.net or unpkg.com; no network "
-            "call, no localStorage), readable on a phone. To change one, call edit with exact replacements rather than "
+            "call, no localStorage), readable on a phone. To keep what the person does in the page, read "
+            "window.airanis?.state when it loads (null the first time) and call window.airanis?.save(object) at each "
+            "change. For things to find, see, visit or do, ticked one by one, call checklist instead of create: you "
+            "give the items, the page is made for you. To change one, call edit with exact replacements rather than "
             "rewriting it. Never copy the code into your answer: say in one or two sentences what you made.")
     profiles = frozenset({"user", "child"})
 
@@ -305,6 +315,19 @@ class Artifacts(Extension):
         except Exception as exc:  # noqa: BLE001 - the store's own message is enough for the model
             return T("artifacts.no_store") + f" ({exc})"
         return card(a, T("artifacts.created", title=a["title"], id=a["id"]))
+
+    @tool
+    async def checklist(self, ctx: Context, title: Annotated[str, "Short title"],
+                        items: Annotated[list[dict], "In order, each {\"title\": what to find or do, \"hint\": where or how to find it, \"explanation\": shown only once ticked, \"group\": place or theme}; only title is required"],
+                        intro: Annotated[str, "One sentence above the list"] = "") -> str:
+        """Makes a small app attached to the conversation: a list to tick (things to find on a visit, steps, a treasure
+        hunt…), each item's explanation appearing once it is ticked. What is ticked is kept."""
+        listed = checklist_page.items_of(items)
+        if not listed:
+            return T("artifacts.empty")
+        title = title.strip()[:120] or T("artifacts.untitled")
+        labels = {"found": T("artifacts.checklist_found"), "all": T("artifacts.checklist_all")}
+        return await self.create(ctx, content=checklist_page.page(title, intro.strip(), listed, labels), title=title)
 
     @tool
     async def edit(self, ctx: Context,
