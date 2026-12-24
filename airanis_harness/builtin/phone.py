@@ -159,10 +159,8 @@ class Phone(Extension):
                           blocks: Annotated[list[dict], "1 to 8 blocks, in order: {type: text, text}; {type: tasks, category?, max?}; {type: calendar, days?, max?}; "
                                             "{type: reminders, max?}; {type: note, note: its title}; {type: weather, place, days?}; {type: countdown, date: YYYY-MM-DD, label}; "
                                             "{type: button, label, action: chat|assistant|tasks|calendar|notes, prompt?: what the chat opens with}"]) -> str:
-        """Makes a widget for the home screen of the Android phone, from ready-made blocks the app keeps up to date. To
+        """Makes a widget for the home screen of the phone, from ready-made blocks the app keeps up to date. To
         change one, give it again whole with the same title. Nothing private in it: others see the screen."""
-        if ctx.provenance.endswith(":ios"):
-            return T("phone.widget_android")
         title = title.strip()[:60]
         try:
             if not title:
@@ -170,7 +168,8 @@ class Phone(Extension):
             checked = widget_blocks(blocks)
         except ValueError as exc:
             return T("phone.widget_bad", reason=str(exc))
-        return self._act(ctx, {"type": "widget", "title": title, "blocks": checked}, T("phone.widget", title=title))
+        return self._act(ctx, {"type": "widget", "title": title, "blocks": checked},
+                         T("phone.widget_ios" if ctx.provenance.endswith(":ios") else "phone.widget", title=title))
 
 
 EXTENSION = Phone()

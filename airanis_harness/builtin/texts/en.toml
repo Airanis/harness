@@ -201,7 +201,7 @@ settings = "Settings panel opened."
 camera = "Camera opened."
 widget = "Widget \"$title\" sent to the phone: Android asks the person to place it on the home screen (one of the same title is changed at once). Say in one sentence what it shows."
 widget_bad = "Widget not made: $reason."
-widget_android = "Home screen widgets are only for the Android app for now."
+widget_ios = "Widget \"$title\" kept in the app: the person adds an Airanis widget to the home screen (long press, +), then chooses this one (one of the same title is changed at once). Say in one sentence what it shows."
 
 [groups.documents]
 label = "Documents"

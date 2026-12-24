@@ -336,7 +336,7 @@ def test_phone_actions_go_to_the_app_and_children_keep_to_the_phone():
     assert device_action(run(r.call("phone", "timer", {"seconds": 60}, web)))[1] is None
 
 
-def test_home_widgets_are_checked_and_only_for_android():
+def test_home_widgets_are_checked_and_only_for_phones():
     from airanis_harness.tools import device_action
     T.configure("en")
     r = Registry()
@@ -361,7 +361,8 @@ def test_home_widgets_are_checked_and_only_for_android():
         text, act = make(bad)
         assert act is None and "not made" in text, bad
     assert make([{"type": "tasks"}], title=" ")[1] is None
-    assert make([{"type": "tasks"}], provenance="android:ios")[1] is None
+    text, act = make([{"type": "tasks"}], provenance="android:ios")
+    assert act["title"] == "My day" and "long press" in text
     assert make([{"type": "tasks"}], provenance="web")[1] is None
     assert make([{"type": "tasks"}], profile="child")[1] is None
 

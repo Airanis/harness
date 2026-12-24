@@ -457,7 +457,7 @@ params.name = "Le prénom de la personne"
 description = "Ouvre une application du téléphone par son nom."
 params.name = "Le nom de l'application, tel qu'il apparaît sur le téléphone"
 [tools.phone.home_widget]
-description = "Crée un widget pour l'écran d'accueil du téléphone Android, avec des blocs prêts que l'app tient à jour. Pour en modifier un, redonne-le entier avec le même titre. Rien de privé dedans : d'autres voient l'écran."
+description = "Crée un widget pour l'écran d'accueil du téléphone, avec des blocs prêts que l'app tient à jour. Pour en modifier un, redonne-le entier avec le même titre. Rien de privé dedans : d'autres voient l'écran."
 params.title = "Un titre court ; le même titre remplace ce widget"
 params.blocks = "1 à 8 blocs, dans l'ordre : {type: text, text} ; {type: tasks, category?, max?} ; {type: calendar, days?, max?} ; {type: reminders, max?} ; {type: note, note: son titre} ; {type: weather, place, days?} ; {type: countdown, date: AAAA-MM-JJ, label} ; {type: button, label, action: chat|assistant|tasks|calendar|notes, prompt?: ce que le chat propose}"
 [tools.phone.timer]
@@ -520,7 +520,7 @@ settings = "Panneau de réglages ouvert."
 camera = "Appareil photo ouvert."
 widget = "Widget « $title » envoyé au téléphone : Android demande à la personne de le placer sur l'écran d'accueil (un widget du même titre est modifié tout de suite). Dis en une phrase ce qu'il montre."
 widget_bad = "Widget non créé : $reason."
-widget_android = "Les widgets de l'écran d'accueil ne sont que dans l'app Android pour le moment."
+widget_ios = "Widget « $title » gardé dans l'app : la personne ajoute un widget Airanis à l'écran d'accueil (appui long, +), puis choisit celui-ci (un widget du même titre est modifié tout de suite). Dis en une phrase ce qu'il montre."
 
 [groups.documents]
 label = "Documents"
