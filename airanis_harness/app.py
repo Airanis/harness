@@ -214,7 +214,7 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
 
     @app.get("/health")
     async def health():
-        return {"ok": True, "model": llm.model, "provider": llm.name, "local": llm.local,
+        return {"ok": True, "version": os.environ.get("AIRANIS_VERSION", ""), "model": llm.model, "provider": llm.name, "local": llm.local,
                 "cloud": {"model": loop.cloud.model, "anonymized": True} if loop.cloud is not None else None,
                 "cloud_from_apps": loop.anonymizer is not None,
                 "tool_groups": len(toolbox.mcp) + len(toolbox.extensions.items)}

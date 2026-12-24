@@ -14,4 +14,7 @@ COPY LICENSE NOTICE ./
 # Mount your harness.toml at /app/harness.toml and your own extensions anywhere listed in [extensions] path.
 ENV AIRANIS_HOST=0.0.0.0
 EXPOSE 8760
+# The version of a published image (its tag), said by /health; empty when built from source.
+ARG AIRANIS_VERSION=""
+ENV AIRANIS_VERSION=$AIRANIS_VERSION
 CMD ["python", "-m", "airanis_harness"]
