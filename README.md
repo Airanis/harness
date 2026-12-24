@@ -386,6 +386,24 @@ is talking. `airanis_harness.builtin.speakers` learns a voice from what was just
 Lina"), lists and forgets them; with `speaker_household` the household shares one base that only admins change.
 Recordings stay in memory for ten minutes, never on disk. The service API is described in `voice.py`.
 
+## Connections
+With `[connections] enabled = true`, a person adds MCP servers from the apps' settings, for themselves only: a public
+address, with a key, open, or behind a sign-in (OAuth with PKCE and dynamic registration, as MCP describes it; an application
+id can be given for services that do not register clients). `public_url` is where the sign-in page comes back: a route of
+the gateway open without sign-in (gateway.example.toml, `[routes.connections]`).
+
+Such a server is not trusted like yours. It only gets the arguments the model writes, never the files of the conversation,
+the person's key or a data grant; what it answers cannot make the apps act nor keep files; children have none. The harness
+calls public addresses only, except for the profiles in `private_addresses`. Tokens are in `file` (0600, not encrypted):
+protect it like your `.env`. What the model writes to it holds the real names, with a third-party model too.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET, POST | `/connections` | The caller's own; add one: `{"url", "label", "token" or "client_id", "client_secret"}` → its state, and `authorize`, the page to open, when it wants a sign-in. |
+| POST | `/connections/{id}/connect` | Try or sign in again. |
+| DELETE | `/connections/{id}` | Forget it and its tokens. |
+| GET | `/connections/callback` | The browser, back from the sign-in. |
+
 ## MCP servers that keep data
 
 A server allowed to (`data = true` in its `[mcp.<name>]`) keeps documents and a memory with no database of its own.

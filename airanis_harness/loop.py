@@ -13,8 +13,10 @@ Events sent to the client, one JSON object per line (NDJSON):
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import logging
+import re
 import time
 from typing import AsyncIterator, Optional
 
@@ -125,6 +127,23 @@ def _plain(text) -> str:
     return " ".join(str(text or "").split())
 
 
+DOCUMENT = re.compile(r'<document name="([^"\n]{1,180})">\n(.*?)\n</document>', re.DOTALL)
+DATA_FILE = re.compile(r"\.(csv|tsv|json|jsonl|txt|md|xml|ya?ml|log)$", re.IGNORECASE)
+
+
+def text_files(messages: list[dict]) -> list[dict]:
+    """The text files people attached: the apps send them as <document> blocks, for the model to read; a tool that
+    works on files (a calculation on a CSV) needs them as files. The last three."""
+    out: dict[str, dict] = {}
+    for m in messages or []:
+        if m.get("role") == "user" and isinstance(m.get("content"), str):
+            for name, text in DOCUMENT.findall(m["content"]):
+                if DATA_FILE.search(name):
+                    out.pop(name, None)
+                    out[name] = {"name": name, "type": "text/plain", "data": base64.b64encode(text.encode()).decode()}
+    return list(out.values())[-3:]
+
+
 def last_user_text(messages: list[dict]) -> str:
     for m in reversed(messages):
         if m.get("role") == "user":
@@ -172,7 +191,7 @@ class ChatLoop:
                                        [g for g in self.toolbox.extensions.autoload(last, ctx) if g in allowed]
                                        + [g for g in mcp_requested(self.toolbox.mcp, last) if g in allowed])))
         if req.files and not req.only_tools:       # documents sent whole: the groups whose tools take them are offered
-            for g in [g for g in allowed if g in self.toolbox.mcp and g not in groups]:
+            for g in [g for g in allowed if g in self.toolbox.mcp and g not in groups and self.toolbox.trusted(g)]:
                 try:
                     if any(takes_files(t.get("parameters")) for t in await self.toolbox.tools(g)):
                         groups.append(g)
@@ -302,6 +321,8 @@ class ChatLoop:
         except ProviderError as exc:
             yield {"done": True, "error": str(exc)}
             return
+        # First in the list: the files sent whole and the ones tools make come after, and count as the latest.
+        ctx.files[:0] = [f for f in text_files(req.messages) if f["name"] not in {x.get("name") for x in ctx.files}]
         messages, groups = await self.prepare(req, ctx)
         schemas = await self.toolbox.schemas(groups) if groups else []
         used: list[str] = []

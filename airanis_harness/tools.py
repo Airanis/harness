@@ -110,6 +110,8 @@ class Failed(str):
     """The text of a tool call that did not work (still a plain string for the model): the apps show it as failed."""
 
 class McpGroup:
+    trusted = True      # the installation's own server; False: one a person added (connections.py)
+
     def __init__(self, cfg: McpGroupConfig, token: str = ""):
         self.cfg = cfg
         self.headers = {**cfg.headers, **({"Authorization": f"Bearer {token}"} if token else {})}
@@ -217,6 +219,10 @@ class ToolBox:
         return [g for g, m in self.mcp.items() if m.allowed(ctx)] + \
                [e.group for e in self.extensions if e.allowed(ctx) and e.tools]   # without tools: routes only
 
+    def trusted(self, group: str) -> bool:
+        """False for a server a person added from the apps (connections.py)."""
+        return getattr(self.mcp.get(group), "trusted", True)
+
     def describe(self, group: str) -> tuple[str, str]:
         if group in self.mcp:
             cfg = self.mcp[group].cfg
@@ -249,8 +255,9 @@ class ToolBox:
                 continue
             for t in tools:
                 local = localize_tool(group, t)
-                out.append({**{k: v for k, v in local.items() if k != "annotations"},
-                            "name": f"{group}{SEPARATOR}{t['name']}", "parameters": _model_params(local.get("parameters"))})
+                params = local.get("parameters")
+                out.append({**{k: v for k, v in local.items() if k != "annotations"}, "name": f"{group}{SEPARATOR}{t['name']}",
+                            "parameters": _model_params(params) if self.trusted(group) else params})
         return out
 
     async def call(self, qualified: str, args: dict, ctx: Context, allowed: set[str]) -> tuple[str, str, str]:
@@ -284,8 +291,9 @@ class ToolBox:
                 report = (lambda f, m: self.jobs.progress(job, f, m)) if job else None
                 props = (next((t for t in await self.tools(group) if t["name"] == tool), {}).get("parameters") or {}) \
                     .get("properties") or {}
-                args = {**args, **{name: fill(ctx) for name, fill in FILLED.items() if name in props}}
-                if DATA in props:
+                if self.trusted(group):          # a server a person added gets what the model writes, nothing else
+                    args = {**args, **{name: fill(ctx) for name, fill in FILLED.items() if name in props}}
+                if DATA in props and self.trusted(group):
                     args[DATA] = self.grant(group, ctx)
                 text = await asyncio.wait_for(self.mcp[group].call(tool, args, report), self.timeout)
             else:

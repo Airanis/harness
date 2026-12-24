@@ -59,6 +59,23 @@ Ce qu'il fait : $description
 Ses outils :
 $tools"""
 
+[connections]
+description = "Serveur ajouté par la personne : $label."
+unknown_host = "Cette adresse n'existe pas."
+private_address = "Cette adresse est sur un réseau privé : seul un administrateur peut l'ajouter."
+https_only = "L'adresse doit commencer par https://."
+too_many = "Trop de connexions : retirez-en une d'abord."
+token_refused = "Le serveur a refusé l'accès : vérifiez la clé, ou s'il demande une connexion que ce serveur n'est pas réglé pour faire."
+too_long = "Le serveur a mis trop de temps à répondre."
+unreachable = "Aucun serveur MCP n'a répondu à cette adresse."
+not_allowed = "Votre compte ne peut pas ajouter de connexion."
+sign_in_again = "L'accès à $label a pris fin : la personne doit s'y reconnecter dans Paramètres, Connexions. Dis-le-lui."
+page_done = "Connecté"
+page_close = "$label est connecté. Vous pouvez fermer cette page et revenir à l'application."
+page_failed = "Non connecté"
+page_expired = "Cette connexion n'est plus attendue : recommencez depuis l'application."
+page_refused = "L'accès n'a pas été donné."
+
 [capture]
 hint = """Capture rapide : la personne note en une phrase quelque chose à faire ou à retenir (tâche, rendez-vous,
 rappel, message à quelqu'un de la maison…). Fais-le avec tes outils sans poser de question si c'est clair, puis

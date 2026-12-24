@@ -54,6 +54,7 @@ from . import voice as voice_mod
 from . import usage as usage_mod
 from . import extract as extract_mod
 from . import mcp_data as mcp_data_mod
+from . import connections as connections_mod
 from .tools import McpGroup, ToolBox
 from .texts import T
 
@@ -121,6 +122,7 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
                 float(cfg.jobs.get("follow_seconds", 15)), float(cfg.jobs.get("follow_hours", 8)),
                 int(cfg.jobs.get("per_user", 100)), cfg.jobs.get("results_pattern") or None)
     toolbox = ToolBox(mcp, registry, cfg.tool_timeout, jobs)
+    connections = connections_mod.Connections(cfg.connections, toolbox.mcp) if cfg.connections.get("enabled") else None
 
     async def job_files(job: dict, result: str) -> str:
         """A long job's files: the person's creations (linked to the conversation that started it)."""
@@ -165,6 +167,8 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
         jobs.resume()
         yield
         jobs.save()
+        if connections is not None:
+            connections.close()
         await registry.stop()
 
     app = FastAPI(title="Airanis Harness", lifespan=lifespan)
@@ -189,6 +193,9 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
     app.include_router(extract_mod.router())
     if toolbox.grants is not None:
         app.include_router(mcp_data_mod.router(toolbox.grants, store, cfg.memory_url, data_servers))
+    if connections is not None:
+        app.include_router(connections_mod.router(connections))
+    app.state.connections = connections
     app.state.cfg, app.state.llm, app.state.toolbox, app.state.loop = cfg, llm, toolbox, loop
 
     @app.middleware("http")
@@ -313,7 +320,7 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
             raise HTTPException(404, "usage log disabled")
         if everyone and request.state.ctx.profile != "admin":
             raise HTTPException(403, "admins only")
-        groups = toolbox.groups(request.state.ctx) if not everyone else list(toolbox.mcp) + list(toolbox.extensions.items)
+        groups = toolbox.groups(request.state.ctx) if not everyone else [g for g in toolbox.mcp if toolbox.trusted(g)] + list(toolbox.extensions.items)
         return loop.usage.summary(None if everyone else user, days, groups)
 
     @app.get("/activity")

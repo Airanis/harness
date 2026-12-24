@@ -60,6 +60,23 @@ What it does: $description
 Its tools:
 $tools"""
 
+[connections]
+description = "Server added by the person: $label."
+unknown_host = "This address does not exist."
+private_address = "This address is on a private network: only an administrator may add it."
+https_only = "The address must start with https://."
+too_many = "Too many connections: remove one first."
+token_refused = "The server refused the access: check the key, or whether it needs a sign-in this server is not set up for."
+too_long = "The server took too long to answer."
+unreachable = "No MCP server answered at this address."
+not_allowed = "Your account may not add connections."
+sign_in_again = "The access to $label has ended: the person must sign in to it again in Settings, Connections. Tell them."
+page_done = "Connected"
+page_close = "$label is connected. You can close this page and go back to the app."
+page_failed = "Not connected"
+page_expired = "This sign-in is no longer waiting: start again from the app."
+page_refused = "The access was not given."
+
 [capture]
 hint = """Quick capture: the person notes in one sentence something to do or to remember (a task, an appointment, a
 reminder, a message to someone of the household…). Do it with your tools without asking when it is clear, then

@@ -132,6 +132,16 @@ description = "Roll dice for board games."
 # url = "http://127.0.0.1:8760"          # this harness, as the MCP servers reach it
 # key_file = "data/mcp-grant.key"
 
+# MCP servers people add from the apps, each for themselves (Settings > Connections; README "Connections").
+# [connections]
+# enabled = true
+# public_url = "https://airanis.example.org/api/connections/callback"   # where a server's sign-in page comes back:
+#                                        # the gateway's [routes.connections]; empty: servers with a key or open only
+# file = "data/connections.json"         # with the tokens: keep it private
+# profiles = ["admin", "user"]           # who may add some (never "child", even listed)
+# private_addresses = ["admin"]          # who may add a server of the home network (http allowed)
+# per_person = 20
+
 # The apps send where the person is with each message (the phone's position, or the place set in its settings);
 # the model is told. Coordinates get a name from a Nominatim-compatible server, when there is one (2 s at most).
 # [location]
