@@ -1,0 +1,2 @@
+# Known vulnerabilities accepted by the audit: identifier, then why. To be removed once a fixed version exists.
+CVE-2026-137940 Pillow, ImageMath only: never used here. No fixed version.
