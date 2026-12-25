@@ -59,6 +59,11 @@ results = 5
 url = ""                                 # Airanis Store, e.g. "http://127.0.0.1:8770": documents of each account
 token_env = "AIRANIS_STORE_TOKEN"        # used by the built-in tasks and calendar
 
+# Tools people call themselves with "/" in the apps, without the model (README "Commands").
+[commands]
+profiles = ["admin", "user"]
+# hidden = ["phone", "geo.midpoint"]     # groups or tools left out of the list
+
 [jobs]                                   # work in progress: every tool call, and long MCP jobs (start_job)
 file = "data/jobs.json"
 keep_hours = 24                          # finished jobs kept this long

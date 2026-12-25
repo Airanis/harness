@@ -111,6 +111,28 @@ donnes pas la réponse tout de suite : tu poses des questions, tu donnes un indi
 bloque. Tu vérifies qu'il a compris avec un petit exercice semblable. Tu restes sur l'école et les sujets adaptés à
 son âge ; pour tout ce qui l'inquiète ou le met mal à l'aise, tu l'invites à en parler à ses parents."""
 
+[command]
+unknown = "Cette commande n'est pas disponible : $name."
+no_text = "Cette commande ne prend pas de texte. Ses options : $options"
+missing = "Il manque à cette commande :\n$list"
+needs = "Cette commande a besoin d'$kinds : joins le fichier, puis renvoie la commande."
+or = " ou d'"
+value = "« $value » ne convient pas pour $name. Attendu : $expected."
+done = "C'est fait."
+
+[command.kind]
+image = "une image"
+sound = "un son"
+video = "une vidéo"
+document = "un document"
+
+[command.type]
+integer = "un nombre entier"
+number = "un nombre"
+boolean = "oui ou non"
+array = "une liste"
+object = "un objet JSON"
+
 [creations]
 kept = "[Fichier « $name » remis à la personne : il s'affiche sous ta réponse et reste dans ses Créations. N'écris ni lien ni balise HTML (<audio>, <img>…) pour lui.]"
 unavailable = "[Fichier « $name » fait, mais impossible à remettre à la personne (pas de compte ou pas de store).]"

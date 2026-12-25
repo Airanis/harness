@@ -142,7 +142,8 @@ class McpGroup:
                 self._tools = [{"name": t.name, "description": t.description or "",
                                 "parameters": t.inputSchema or {"type": "object", "properties": {}},
                                 **({"annotations": t.annotations.model_dump(exclude_none=True)}
-                                   if getattr(t, "annotations", None) else {})}
+                                   if getattr(t, "annotations", None) else {}),
+                                **({"input": t.meta["airanis/input"]} if (getattr(t, "meta", None) or {}).get("airanis/input") else {})}
                                for t in result.tools if t.name not in INTERNAL_TOOLS]
                 self._loaded_at = time.monotonic()
         return self._tools
@@ -256,7 +257,7 @@ class ToolBox:
             for t in tools:
                 local = localize_tool(group, t)
                 params = local.get("parameters")
-                out.append({**{k: v for k, v in local.items() if k != "annotations"}, "name": f"{group}{SEPARATOR}{t['name']}",
+                out.append({**{k: v for k, v in local.items() if k not in ("annotations", "input")}, "name": f"{group}{SEPARATOR}{t['name']}",
                             "parameters": _model_params(params) if self.trusted(group) else params})
         return out
 

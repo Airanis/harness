@@ -46,6 +46,7 @@ from . import compress as compress_mod
 from . import research as research_mod
 from . import routing as routing_mod
 from . import personas as personas_mod
+from . import commands as commands_mod
 from . import creations as creations_mod
 from . import widgets
 from . import ask as ask_mod
@@ -189,6 +190,7 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
     loop.consider = cfg.memory_consider
     loop.priority = Priority(cfg.calm_seconds, tuple(cfg.background))
     loop.research = research_mod.Research(llm, toolbox, cfg.research)
+    loop.commands = commands_mod.Commands(toolbox, cfg.commands)
     if cfg.usage.get("enabled", True):
         loop.usage = usage_mod.Usage(cfg.usage.get("file", "data/usage.db"), int(cfg.usage.get("keep_days", 400)))
         toolbox.usage = loop.usage
@@ -267,6 +269,11 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
                 listed = {"error": type(exc).__name__}
             out[group] = {"label": label, "description": description, "category": toolbox.category(group), "tools": listed}
         return out
+
+    @app.get("/commands")
+    async def list_commands(request: Request):
+        """The tools the caller may run with "/" (commands.py)."""
+        return {"items": await loop.commands.list(request.state.ctx)}
 
     @app.post("/tool_call")
     async def tool_call(body: ToolCall, request: Request):

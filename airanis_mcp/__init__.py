@@ -58,6 +58,11 @@ Widgets: a tool whose result is better seen than read (a table, a chart, a tabla
 self.widget(type, data, title, text): the apps draw it under the answer and in mini-apps' screens; the model reads
 only [text]. Types and their data: airanis_harness/widgets.py.
 
+Commands: people can call a tool themselves with "/" in the apps, without the model. Say what it expects:
+@tool(text="instruction", needs=["image"]) puts what they write in `instruction` and gives the latest picture of the
+conversation (kinds: image, sound, video, document; takes=[...] for those it can do without). Undeclared, it is guessed from
+the parameters.
+
 Device: a tool that needs a picture, a barcode or the phone's position returns self.ask("barcode", "the product"); the app opens the
 scanner after the answer and sends the code in the next message.
 """
@@ -189,7 +194,8 @@ class McpService:
         for tool_name, (method, schema) in marked_tools(self).items():
             hints = schema.get("annotations")
             self.mcp.add_tool(_threaded(method), name=tool_name, description=schema["description"],
-                              annotations=ToolAnnotations(**hints) if hints else None)
+                              annotations=ToolAnnotations(**hints) if hints else None,
+                              meta={"airanis/input": schema["input"]} if schema.get("input") else None)
         self.mcp.add_tool(self.job_status, name="job_status",
                           description="State of a long job started by this server (used by the harness).")
         self.setup()

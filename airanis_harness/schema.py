@@ -78,13 +78,18 @@ async def invoke(fn: Callable, args: dict, **reserved: Any) -> Any:
 
 
 def tool(fn: Callable | None = None, *, name: str | None = None, description: str | None = None,
-         readonly: bool | None = None, confirm: bool | None = None):
+         readonly: bool | None = None, confirm: bool | None = None, text: str | None = None,
+         needs: list[str] | None = None, takes: list[str] | None = None):
     """Mark an Extension method (or an McpService method) as a tool. readonly=True: it only reads (never needs a
     confirmation); confirm=True: it acts outside (sends, deletes, buys…), so the action mode asks first. Both are
-    MCP tool annotations (readOnlyHint, destructiveHint)."""
+    MCP tool annotations (readOnlyHint, destructiveHint).
+
+    For the "/" commands of the apps (commands.py): text: the parameter that receives what the person writes ("": none);
+    needs, takes: the kinds of file it cannot do without, and those it can use (image, sound, video, document)."""
     def mark(f: Callable) -> Callable:
         f.__airanis_tool__ = {"name": name or f.__name__, "description": description, "readonly": readonly,
-                              "confirm": confirm}
+                              "confirm": confirm,
+                              "input": {k: v for k, v in (("text", text), ("needs", needs), ("takes", takes)) if v is not None}}
         return f
     return mark(fn) if fn is not None else mark
 
@@ -111,5 +116,7 @@ def marked_tools(obj: Any) -> dict[str, tuple[Callable, dict]]:
         schema = function_schema(raw, meta["name"], meta["description"])
         if annotations(meta):
             schema["annotations"] = annotations(meta)
+        if meta.get("input"):
+            schema["input"] = meta["input"]
         found[meta["name"]] = (bound, schema)
     return found

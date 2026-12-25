@@ -58,6 +58,7 @@ The container runs without root, as user 10001: the folders mounted for its data
 | GET | `/models` | Models clients may ask for. |
 | GET | `/tools` | Tool groups the caller may use, with their tools. |
 | POST | `/tool_call` | Run one tool directly, without the model (token required): `{"group", "tool", "arguments", "files", "source"}` → `{"text", "widgets"}`; `source` (`"miniapp:<id>"`) counts the call for that mini-app in `/usage`; `files` (`{name, type, data}`, base64, 5 at most) reach the tool as in a chat. |
+| GET | `/commands` | The tools the caller may run with "/" (see [Commands](#commands)): `{"items": [{id, name, title, description, group, text, needs, takes, options}]}`. |
 | POST | `/ask` | One question whose answer is a widget (a block of a mini-app): `{"prompt", "tools", "widget", "title", "source"}` → `{"text", "widgets"}`. |
 | POST | `/miniapps/<id>/night` | The blocks of a mini-app to work out at night for the caller (`{"blocks"}`, settings already put in; none: forgotten) → what was worked out: `{"blocks": {id: {"at", "widgets"}}, "next"}` (extension `miniapps`). |
 | POST | `/miniapps/layout` | The screen of a mini-app composed by the model: `{"app", "label", "prompt", "tools", "settings", "regenerate"}` → `{"config", "key", "edited"}` (extension `miniapps`). |
@@ -428,6 +429,26 @@ protect it like your `.env`. What the model writes to it holds the real names, w
 | POST | `/connections/{id}/connect` | Try or sign in again. |
 | DELETE | `/connections/{id}` | Forget it and its tokens. |
 | GET | `/connections/callback` | The browser, back from the sign-in. |
+
+## Commands
+
+Typing "/" in the apps lists the tools; the one chosen runs at once, without the model:
+
+    /edit-image remove the pole
+    /weather Lyon days=3
+
+The text goes to the tool's main parameter, `option=value` to the others, and the files are those attached to the message, else the
+latest one of the conversation that suits. A tool of your own server says what it expects:
+
+```python
+@tool(text="instruction", needs=["image"])        # kinds: image, sound, video, document; takes=[…]: what it can do without
+def edit_image(self, instruction: str, images_base64: list | None = None) -> str:
+```
+
+(any other MCP server: `_meta` `{"airanis/input": {"text", "needs", "takes"}}` on the tool). Undeclared, it is guessed from the
+parameters. Names and titles can be changed in a texts file: `[tools.<group>.<tool>]` `command`, `title`. Settings:
+`[commands] profiles` (default admin and user: no child profile, whose requests keep going through the model) and `hidden`.
+The apps send `POST /chat` with `command` ("group.tool") and `creations` (ids of the person's files): the same events as an answer.
 
 ## MCP servers that keep data
 

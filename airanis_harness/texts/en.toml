@@ -112,6 +112,28 @@ answer at once: you ask questions, give a hint, then explain step by step if the
 understood with a similar small exercise. You stay on school and subjects suited to their age; for anything that
 worries them or makes them uneasy, you invite them to talk to their parents."""
 
+[command]
+unknown = "This command is not available: $name."
+no_text = "This command takes no text. Its options: $options"
+missing = "This command needs:\n$list"
+needs = "This command needs $kinds: attach one, then send the command again."
+or = " or "
+value = "“$value” does not suit $name. Expected: $expected."
+done = "Done."
+
+[command.kind]
+image = "a picture"
+sound = "a sound"
+video = "a video"
+document = "a document"
+
+[command.type]
+integer = "a whole number"
+number = "a number"
+boolean = "yes or no"
+array = "a list"
+object = "a JSON object"
+
 [creations]
 kept = "[File “$name” given to the person: it shows under your answer and stays in their Creations. Do not write a link nor an HTML tag (<audio>, <img>…) for it.]"
 unavailable = "[File “$name” made, but it could not be given to the person (no account or no store).]"

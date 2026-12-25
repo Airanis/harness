@@ -59,6 +59,7 @@ class Config:
     voice: dict = field(default_factory=dict)  # [voice]: server-side speech (see voice.py)
     assistant: dict = field(default_factory=dict)  # [assistant] file: the assistant's personalities (personas.py)
     help: dict = field(default_factory=dict)   # [help]: file, model (see help.py)
+    commands: dict = field(default_factory=dict)   # [commands]: profiles, hidden (see commands.py)
     routing: dict = field(default_factory=dict)  # [routing]: semantic routing of tool groups (see routing.py)
     research: dict = field(default_factory=dict)  # [research]: deep research (see research.py)
     usage: dict = field(default_factory=dict)  # [usage]: enabled, file, keep_days (see usage.py)
@@ -111,6 +112,7 @@ def load(path: str | None = None, env: dict | None = None) -> Config:
         voice=dict(data.get("voice", {})),
         assistant=dict(data.get("assistant", {})),
         help=dict(data.get("help", {})),
+        commands=dict(data.get("commands", {})),
         routing=dict(data.get("routing", {})),
         research=dict(data.get("research", {})),
         usage=dict(data.get("usage", {})),

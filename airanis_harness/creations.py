@@ -88,6 +88,29 @@ async def cited(text: str, store, ctx: Context) -> tuple[list[str], list[dict], 
             files.append({"name": doc.get("filename") or doc.get("title") or "file", "type": media, "data": b64})
         lines.append(f"{code_of(doc)} = « {doc.get('title') or doc.get('filename')} » ({media})")
     return images, files, lines, missing
+
+
+async def fetch(idents: list[str], store, ctx: Context) -> tuple[list[str], list[dict]]:
+    """The caller's creations with these ids: (images base64, files {name, type, data}); those not found are left out."""
+    if not idents or store is None or ctx.anonymous or not ctx.user_id or not hasattr(store, "read_attachment"):
+        return [], []
+    images, files = [], []
+    try:
+        docs = {str(d.get("id")): d for d in await store.list("creation", ctx.user_id)}
+        for doc in [docs[i] for i in idents[:CITED_MAX] if i in docs]:
+            if not doc.get("attachment") or int(doc.get("size") or 0) > CITED_BYTES:
+                continue
+            data, media = await store.read_attachment(ctx.user_id, doc["attachment"])
+            b64, media = base64.b64encode(data).decode(), doc.get("type") or media
+            if kind_of(media) == "img":
+                images.append(b64)
+            else:
+                files.append({"name": doc.get("filename") or doc.get("title") or "file", "type": media, "data": b64})
+    except Exception as exc:  # noqa: BLE001  the store down must not break the chat
+        logger.warning("creations: cannot read (%s)", type(exc).__name__)
+    return images, files
+
+
 FILE_MARK = "[AIRANIS_FILE]"
 logger = logging.getLogger("airanis.creations")
 

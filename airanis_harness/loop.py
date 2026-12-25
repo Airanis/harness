@@ -26,10 +26,10 @@ from .priority import Priority
 from .extensions import Context, mcp_requested
 from .llm import AnonymizedProvider, Provider, ProviderError, remote as llm_remote
 from .memory import MemoryClient, context_message
-from . import creations, widgets
+from . import commands, creations, widgets
 from . import voice as voice_mod
 from .texts import T
-from .tools import ToolBox, device_action, device_request, takes_files, Failed
+from .tools import FILES, IMAGES, SEPARATOR, ToolBox, device_action, device_request, takes_files, Failed
 
 logger = logging.getLogger("airanis.loop")
 
@@ -56,6 +56,8 @@ class ChatRequest(BaseModel):
     only_tools: bool = False       # the groups in tools and no others (a mini-app's chat): no routing, no group added by
                                    # the words of the message or by the files sent
     research: bool = False         # deep research on the last question (research.py) instead of a normal answer
+    command: str = ""              # "group.tool": the person calls this tool with "/", without the model (commands.py)
+    creations: list[str] = []      # with command: ids of the person's creations it works on
     turn: str = ""                 # client's id of this answer: it then survives a lost connection (turns.py)
     memory: str = ""               # "explicit": nothing read from or kept in memory unless the person asks (a mini-app)
     cloud: bool = False            # answer with the third-party model, through the anonymizer ([cloud], llm.AnonymizedProvider)
@@ -130,6 +132,8 @@ def _plain(text) -> str:
 DOCUMENT = re.compile(r'<document name="([^"\n]{1,180})">\n(.*?)\n</document>', re.DOTALL)
 DATA_FILE = re.compile(r"\.(csv|tsv|json|jsonl|txt|md|xml|ya?ml|log)$", re.IGNORECASE)
 
+ATTACHED = re.compile(r"<(document|attachment)\b[^\n]*?>.*?</\1>", re.DOTALL)      # what the apps add under the message
+
 
 def text_files(messages: list[dict]) -> list[dict]:
     """The text files people attached: the apps send them as <document> blocks, for the model to read; a tool that
@@ -172,6 +176,7 @@ class ChatLoop:
         self.cloud_profiles: set[str] = {"admin", "user"}   # [cloud] profiles allowed to use it
         self.anonymizer = None          # anonymize.Anonymizer (local model): for the third-party API an app gives
         self.anonymize_images = "drop"
+        self.commands = None            # commands.Commands: the tools people call with "/"
         self.places = None              # Places: names for the coordinates of req.location ([location] reverse_url)
 
     async def prepare(self, req: ChatRequest, ctx: Context) -> tuple[list[dict], list[str]]:
@@ -285,7 +290,7 @@ class ChatLoop:
                     first = int((time.monotonic() - started) * 1000)   # the first word shown
                 yield event
         finally:
-            if self.usage is not None and not ctx.anonymous:
+            if self.usage is not None and not ctx.anonymous and not req.command:     # a command: counted as a tool call
                 u = last.get("usage") or {}
                 try:
                     llm = self.provider(req, ctx)
@@ -302,7 +307,83 @@ class ChatLoop:
         limit = self.compressor.limit if self.compressor is not None else 0
         return {"tokens": prompt_tokens, "size": size, "compress_at": limit, "compressed": compressed}
 
+    def _label(self, group: str) -> str:
+        return self.toolbox.describe(group)[0] if group in self.toolbox.mcp or group in self.toolbox.extensions else group
+
+    async def _result(self, group: str, tool: str, args: dict, text: str, ctx: Context, out: dict) -> AsyncIterator[dict]:
+        """The events of a tool's answer (a request to the device, files, widgets, the call itself); out["text"]: what is
+        left to read."""
+        ok = not isinstance(text, Failed)
+        text, ask = device_request(text)
+        if ask is not None:                  # the app opens the camera or the scanner after the answer
+            yield {"ask": ask}
+        text, act = device_action(text)
+        if act is not None:                  # the Android app acts on the phone (builtin/phone.py)
+            yield {"device": act}
+        # Files the tool made (an MCP server's map, chart…): the person's creations, shown with the answer.
+        text, made = await creations.extract(text, self.store, ctx, group,
+                                             creations.recipe(group, tool, args, ctx))
+        for doc in made:
+            image = doc.pop("image_base64", None)
+            whole = doc.pop("file_base64", None)
+            if image:                              # the next tool can work on it ("now crop it")
+                ctx.images.append(image)
+            if whole:                              # same for a document ("now add a slide")
+                ctx.files.append({"name": doc.get("filename") or doc.get("name") or "file",
+                                  "type": doc.get("type", ""), "data": whole})
+            yield {"creation": doc}
+        # Widgets (a table, a chart, a tablature…): drawn by the app under the answer.
+        text, shown = widgets.extract(text)
+        for w in shown:
+            yield {"widget": w}
+        # What was called, with what, and what came back: the apps show it under the answer.
+        yield {"tool_call": {"group": group, "label": self._label(group),
+                             "tool": tool, "arguments": json.dumps(args, ensure_ascii=False)[:1500], "ok": ok,
+                             "result": text[:2000]}}
+        out["text"] = text
+
+    async def _command(self, req: ChatRequest, ctx: Context) -> AsyncIterator[dict]:
+        """A tool the person calls with "/": no model, its result is the answer (commands.py)."""
+        said = last_user_text(req.messages)
+        try:
+            group, tool = await self.commands.find(req.command, ctx)
+            for images, files in (await creations.fetch(req.creations, self.store, ctx), (await creations.cited(said, self.store, ctx))[:2]):
+                ctx.images.extend(images)
+                ctx.files.extend(files)
+            sent = text_files(req.messages[-1:]) or ([] if ctx.images or ctx.files else text_files(req.messages))
+            ctx.files[:0] = [f for f in sent if f["name"] not in {x.get("name") for x in ctx.files}]
+            props = (tool.get("parameters") or {}).get("properties") or {}
+            if FILES in props and IMAGES not in props:           # it only reads files: the pictures come as such
+                ctx.files += [{"name": f"picture-{i}.{e}", "type": f"image/{e}", "data": b} for i, b in enumerate(ctx.images, 1)
+                              for e in ["png" if b.startswith("iVBOR") else "webp" if b.startswith("UklGR") else "jpeg"]]
+            kinds = {commands.kind(str(f.get("type") or "")) for f in ctx.files} | ({"image"} if ctx.images else set())
+            # The names of the files cited are not part of the text.
+            words = creations.CODE_RE.sub("", ATTACHED.sub("", said)).strip()
+            if FILES not in props and " " not in words and "\n" not in words:        # "/name" with a text file: its text is the text
+                words += " " + "\n\n".join(t for _, t in DOCUMENT.findall(said))
+            args, text = self.commands.arguments(group, tool, words, kinds)
+        except commands.Misused as exc:
+            yield {"message": {"content": str(exc)}, "done": False}
+            yield {"done": True, "tools_used": [], "usage": {}}
+            return
+        ctx.said = text
+        yield {"status": "tool", "text": req.command}
+        _, _, text = await self.toolbox.call(f"{group}{SEPARATOR}{tool['name']}", args, ctx, {group})
+        result, seen = {}, set()
+        async for event in self._result(group, tool["name"], args, text, ctx, result):
+            seen |= set(event)
+            yield event
+        # A widget's text only says to the model what the person sees.
+        text = "" if "widget" in seen else commands.readable(result["text"]) or ("" if "creation" in seen else T("command.done"))
+        if text:
+            yield {"message": {"content": text}, "done": False}
+        yield {"done": True, "tools_used": [group], "usage": {}}
+
     async def _run(self, req: ChatRequest, ctx: Context) -> AsyncIterator[dict]:
+        if req.command and self.commands is not None:
+            async for event in self._command(req, ctx):
+                yield event
+            return
         compressed = 0
         if self.compressor is not None and not req.capture:
             if self.compressor.needs_work(req.messages):
@@ -394,34 +475,11 @@ class ChatLoop:
                         except ValueError:
                             args = {}
                     group, tool, text = await self.toolbox.call(call["name"], args, ctx, set(groups))
-                    ok = not isinstance(text, Failed)
                     yield {"status": "tool", "text": f"{group}.{tool}"}
-                    text, ask = device_request(text)
-                    if ask is not None:                  # the app opens the camera or the scanner after the answer
-                        yield {"ask": ask}
-                    text, act = device_action(text)
-                    if act is not None:                  # the Android app acts on the phone (builtin/phone.py)
-                        yield {"device": act}
-                    # Files the tool made (an MCP server's map, chart…): the person's creations, shown with the answer.
-                    text, made = await creations.extract(text, self.store, ctx, group,
-                                                         creations.recipe(group, tool, args, ctx))
-                    for doc in made:
-                        image = doc.pop("image_base64", None)
-                        whole = doc.pop("file_base64", None)
-                        if image:                              # the next tool can work on it ("now crop it")
-                            ctx.images.append(image)
-                        if whole:                              # same for a document ("now add a slide")
-                            ctx.files.append({"name": doc.get("filename") or doc.get("name") or "file",
-                                              "type": doc.get("type", ""), "data": whole})
-                        yield {"creation": doc}
-                    # Widgets (a table, a chart, a tablature…): drawn by the app under the answer.
-                    text, shown = widgets.extract(text)
-                    for w in shown:
-                        yield {"widget": w}
-                    # What was called, with what, and what came back: the apps show it under the answer.
-                    yield {"tool_call": {"group": group, "label": self.toolbox.describe(group)[0] if group in groups else group,
-                                         "tool": tool, "arguments": json.dumps(args, ensure_ascii=False)[:1500], "ok": ok,
-                                         "result": text[:2000]}}
+                    result = {}
+                    async for event in self._result(group, tool, args, text, ctx, result):
+                        yield event
+                    text = result["text"]
                     if group in groups and group not in used:
                         used.append(group)
                     messages.append({"role": "tool", "tool_name": call["name"], "content": text})
