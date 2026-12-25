@@ -28,6 +28,8 @@ from typing import Any
 import httpx
 from fastapi import APIRouter, HTTPException, Request
 
+from .memory import auth_headers
+
 PARAM = "airanis_data"
 KIND = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 ENTITY_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,120}$")
@@ -69,7 +71,7 @@ def memory_name(server: str, user_id: str, group: str = "") -> str:
     return "m" + hashlib.sha256(f"{server}:user:{user_id}".encode()).hexdigest()[:12] + "_" + server
 
 
-def router(grants: Grants, store, memory_url: str, servers: set[str]) -> APIRouter:
+def router(grants: Grants, store, memory_url: str, servers: set[str], memory_token: str = "") -> APIRouter:
     """[servers]: the MCP servers allowed to keep data."""
     api = APIRouter(prefix="/mcp-data")
 
@@ -138,7 +140,7 @@ def router(grants: Grants, store, memory_url: str, servers: set[str]) -> APIRout
         if group and group not in g.get("g", []):
             raise HTTPException(403, "not a member of this group")
         name = memory_name(g["s"], g["u"], group)
-        async with httpx.AsyncClient(timeout=30) as client:
+        async with httpx.AsyncClient(timeout=30, headers=auth_headers(memory_token)) as client:
             r = await client.request(method, f"{memory_url.rstrip('/')}/memories/{name}{path}", json=body)
         if r.status_code >= 400:
             raise HTTPException(r.status_code if r.status_code < 500 else 502, "memory error")

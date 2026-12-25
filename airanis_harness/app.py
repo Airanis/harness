@@ -112,7 +112,10 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
                                       "random value, shared with the gateway, e.g. openssl rand -hex 32")
     T.configure(cfg.lang, cfg.texts_dirs)
     llm = llm or llm_mod.make(cfg.llm_provider, cfg.llm_url, cfg.llm_model, cfg.llm_options, cfg.llm_models)
-    memory = MemoryClient(cfg.memory_url, cfg.memory_results) if cfg.memory_url else None
+    memory = MemoryClient(cfg.memory_url, cfg.memory_results, cfg.memory_token) if cfg.memory_url else None
+    if memory and not cfg.memory_token:
+        logger.warning("[memory] has no token: set AIRANIS_MEMORY_TOKEN (or the variable named by token_env), which the "
+                       "memory service requires")
     store = HttpEntities(cfg.store_url, cfg.store_token, cfg.store_user_header) if cfg.store_url else None
     registry = registry or Registry()
     if memory and "memory" not in registry:
@@ -195,7 +198,7 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
     app.include_router(ask_mod.router(loop))
     app.include_router(extract_mod.router())
     if toolbox.grants is not None:
-        app.include_router(mcp_data_mod.router(toolbox.grants, store, cfg.memory_url, data_servers))
+        app.include_router(mcp_data_mod.router(toolbox.grants, store, cfg.memory_url, data_servers, cfg.memory_token))
     if connections is not None:
         app.include_router(connections_mod.router(connections))
     settings = None

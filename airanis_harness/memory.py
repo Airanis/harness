@@ -17,14 +17,20 @@ from .texts import T
 logger = logging.getLogger("airanis.memory")
 
 
+def auth_headers(token: str) -> dict:
+    """The memory service's own token ([memory] token_env)."""
+    return {"Authorization": f"Bearer {token}"} if token else {}
+
+
 class MemoryClient:
-    def __init__(self, url: str, results: int = 5):
+    def __init__(self, url: str, results: int = 5, token: str = ""):
         self.url = url.rstrip("/")
+        self.headers = auth_headers(token)
         self.results = results
 
     async def search(self, names: list[str], query: str, n: int | None = None) -> list[str]:
         found: list[str] = []
-        async with httpx.AsyncClient(timeout=20) as client:
+        async with httpx.AsyncClient(timeout=20, headers=self.headers) as client:
             for name in names:
                 try:
                     r = await client.post(f"{self.url}/memories/{name}/search",
@@ -38,13 +44,13 @@ class MemoryClient:
     async def consider(self, name: str, text: str, conversation: str = "") -> None:
         """Gives an exchange to the memory service, which decides by itself whether something in it is worth
         remembering (POST /memories/{name}/consider: queued there, never blocks the answer)."""
-        async with httpx.AsyncClient(timeout=20) as client:
+        async with httpx.AsyncClient(timeout=20, headers=self.headers) as client:
             r = await client.post(f"{self.url}/memories/{name}/consider",
                                   json={"text": text, **({"source_conversation_id": conversation} if conversation else {})})
             r.raise_for_status()
 
     async def store(self, name: str, text: str) -> None:
-        async with httpx.AsyncClient(timeout=30) as client:
+        async with httpx.AsyncClient(timeout=30, headers=self.headers) as client:
             r = await client.post(f"{self.url}/memories/{name}/store", json={"text": text, "kind": "fact"})
             r.raise_for_status()
 
@@ -53,7 +59,7 @@ class MemoryClient:
 
     async def store_document(self, name: str, *, text: str, data_b64: str, mime: str, title: str, file_name: str,
                              fields: dict, conversation: str = "") -> str:
-        async with httpx.AsyncClient(timeout=120) as client:
+        async with httpx.AsyncClient(timeout=120, headers=self.headers) as client:
             r = await client.post(f"{self.url}/memories/{name}/documents", json={
                 "text": text, "file_base64": data_b64, "mime": mime, "title": title, "file_name": file_name,
                 "fields": fields, **({"source_conversation_id": conversation} if conversation else {})})
@@ -63,7 +69,7 @@ class MemoryClient:
     async def matches(self, names: list[str], query: str, n: int = 12) -> list[dict]:
         """Search results with their details ({id, text, kind, distance, title, …, memory}), closest first."""
         found: list[dict] = []
-        async with httpx.AsyncClient(timeout=30) as client:
+        async with httpx.AsyncClient(timeout=30, headers=self.headers) as client:
             for name in names:
                 try:
                     r = await client.post(f"{self.url}/memories/{name}/search", json={"query": query, "n": n})
@@ -75,7 +81,7 @@ class MemoryClient:
 
     async def items(self, names: list[str]) -> list[dict]:
         found: list[dict] = []
-        async with httpx.AsyncClient(timeout=30) as client:
+        async with httpx.AsyncClient(timeout=30, headers=self.headers) as client:
             for name in names:
                 try:
                     r = await client.get(f"{self.url}/memories/{name}/items")
@@ -88,7 +94,7 @@ class MemoryClient:
     async def all_items(self, name: str, kinds: str = "") -> list[dict]:
         """Every item of one memory, page by page (kinds: "llm,fact" to list only those)."""
         found: list[dict] = []
-        async with httpx.AsyncClient(timeout=60) as client:
+        async with httpx.AsyncClient(timeout=60, headers=self.headers) as client:
             while True:
                 r = await client.get(f"{self.url}/memories/{name}/items",
                                      params={"limit": 1000, "offset": len(found), **({"kinds": kinds} if kinds else {})})
@@ -100,12 +106,12 @@ class MemoryClient:
 
     async def store_meta(self, name: str, text: str, kind: str, meta: dict) -> None:
         """A memory with its own kind and a few metadata (the synthesis of the projects)."""
-        async with httpx.AsyncClient(timeout=30) as client:
+        async with httpx.AsyncClient(timeout=30, headers=self.headers) as client:
             r = await client.post(f"{self.url}/memories/{name}/store", json={"text": text, "kind": kind, "meta": meta})
             r.raise_for_status()
 
     async def delete(self, name: str, item_id: str) -> None:
-        async with httpx.AsyncClient(timeout=30) as client:
+        async with httpx.AsyncClient(timeout=30, headers=self.headers) as client:
             r = await client.delete(f"{self.url}/memories/{name}/items/{item_id}")
             r.raise_for_status()
 

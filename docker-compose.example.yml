@@ -7,6 +7,7 @@ services:
       - "127.0.0.1:8760:8760"
     environment:
       - AIRANIS_TOKEN=${AIRANIS_TOKEN:?set a long random token, shared with the gateway}
+      # - AIRANIS_MEMORY_TOKEN=${AIRANIS_MEMORY_TOKEN}   # with [memory]: the memory service's token
       # Ollama running on the host.
       - AIRANIS_LLM_URL=http://host.docker.internal:11434
     extra_hosts:

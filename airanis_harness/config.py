@@ -49,6 +49,7 @@ class Config:
     calm_seconds: float = 20.0
     tool_timeout: float = 120.0
     memory_url: str = ""                 # Airanis Memory; empty = no memory
+    memory_token: str = ""               # its service token
     memory_results: int = 5
     memory_consider: bool = False        # after each answer, the memory service decides what to remember (/consider)
     store_url: str = ""                  # Airanis Store, for the built-in tasks and calendar; empty = none
@@ -103,6 +104,7 @@ def load(path: str | None = None, env: dict | None = None) -> Config:
         calm_seconds=float(chat.get("calm_seconds", 20.0)),
         tool_timeout=float(chat.get("tool_timeout", Config.tool_timeout)),
         memory_url=memory.get("url", ""),
+        memory_token=env.get(memory.get("token_env", "AIRANIS_MEMORY_TOKEN"), "").strip(),
         memory_results=int(memory.get("results", Config.memory_results)),
         memory_consider=bool(memory.get("consider", False)),
         jobs=dict(data.get("jobs", {})),

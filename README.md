@@ -355,6 +355,8 @@ back, text when it cannot be): with `/tool_call`, what a mini-app described with
   after a lost connection the client reads `GET /chat/turns/{id}` (`done`, `text`, `creations`, `widgets`, `sources`).
 - **Memory decisions**: with `[memory] consider = true`, each exchange of a conversation that reads a memory goes to
   the memory service's `/consider`, which decides by itself whether something is worth remembering.
+- **Memory token**: the memory service refuses calls without its token; give the harness the same `AIRANIS_MEMORY_TOKEN`
+  (or the variable named by `[memory] token_env`).
 
 ## Semantic routing
 

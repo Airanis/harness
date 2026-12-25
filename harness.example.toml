@@ -47,6 +47,7 @@ lang = "en"                              # texts sent to the model: airanis_harn
 
 [memory]
 url = ""                                 # Airanis Memory, e.g. "http://127.0.0.1:8750"; empty = no memory
+token_env = "AIRANIS_MEMORY_TOKEN"       # variable holding the memory service's token, the same on both sides
 results = 5
 
 [usage]                                  # one line per answer, metadata only (GET /usage)
