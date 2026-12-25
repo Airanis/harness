@@ -45,7 +45,7 @@ The clock group was not requested: its extension activates itself when the user 
 No model yet? [docs/local-model.md](docs/local-model.md) shows the minimum: which model for which hardware,
 installing Ollama, the settings.
 
-With Docker: the ready-made image `ghcr.io/airanis/harness:0.2` (amd64, arm64), or your own build,
+With Docker: the ready-made image `ghcr.io/airanis/harness:0.3` (amd64, arm64), or your own build,
 `docker compose -f docker-compose.example.yml up --build` (see the file for Ollama on the host).
 The container runs without root, as user 10001: the folders mounted for its data must belong to it
 (`sudo chown -R 10001:10001 data`), also once when coming from an image that ran as root (0.2 and before).
@@ -542,6 +542,10 @@ pytest
 ```
 
 See [ROADMAP.md](ROADMAP.md) for what comes next in the whole of Airanis.
+
+## Changelog
+
+What changed in each version of the server: [CHANGELOG.md](CHANGELOG.md).
 
 ## Disclaimer
 

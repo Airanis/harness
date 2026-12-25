@@ -2,4 +2,4 @@
 from .extensions import Context, Extension, Host, tool
 
 __all__ = ["Context", "Extension", "Host", "tool"]
-__version__ = "0.2.0"
+__version__ = "0.3.0"

@@ -1,0 +1,38 @@
+# Changelog: the server
+
+The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` carry the same version.
+
+## 0.3.0
+
+### To do when updating from 0.2
+
+Update the services together, after a copy of the data. [Step by step](https://airanis.org/install-server.html#care)
+([en français](https://airanis.org/fr/installer-serveur.html#care)):
+
+1. The containers run without root: `sudo chown -R 10001:10001` on the data folders, once, the services stopped.
+2. The memory service needs `AIRANIS_MEMORY_TOKEN` (24 characters at least), the same for the gateway and the harness.
+3. The web app needs `[web_session] url` in `gateway.toml`, and its own new version.
+
+### Tools
+- Commands: a tool called with "/", without the model; the built-in tools have French names too (harness, mcp).
+- Connections: MCP servers a person adds for themselves, with a key or an OAuth sign-in; off by default (harness).
+- Code server: Python in a sandbox without network. Not started by default; the sandbox is to be built from the
+  repository (mcp).
+
+### Administration
+- Default model, models offered, downloads, who may use each tool, MCP servers for everyone: set from the apps, without a
+  restart (harness).
+- Limits set from the apps (gateway).
+- Cut someone's access at once on all their devices, and give it back (gateway, store).
+
+### Apps
+- Sessions of the web app kept by the gateway: no token in the browser (gateway).
+- Notifications for the iOS app, sealed for the device, and its home screen widgets; the app is not published yet (store,
+  harness).
+
+### Security
+- The gateway, harness, store and memory containers run without root, as user 10001.
+- The memory service refuses every call without its token, and does not start on an open address unless told to (memory).
+- No telemetry from onnxruntime (memory).
+- Packages and base images pinned by hash; GitHub checks vulnerabilities and secrets; each image comes with the list of
+  its components.
