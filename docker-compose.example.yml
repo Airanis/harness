@@ -14,4 +14,5 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - ./harness.toml:/app/harness.toml:ro
+      # - ./data:/app/data   # jobs, settings, connections; first: mkdir -p data && sudo chown -R 10001:10001 data
       # - ./my-extensions:/app/my-extensions:ro   # then: [extensions] path = ["my-extensions"]

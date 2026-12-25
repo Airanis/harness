@@ -47,6 +47,8 @@ installing Ollama, the settings.
 
 With Docker: the ready-made image `ghcr.io/airanis/harness:0.2` (amd64, arm64), or your own build,
 `docker compose -f docker-compose.example.yml up --build` (see the file for Ollama on the host).
+The container runs without root, as user 10001: the folders mounted for its data must belong to it
+(`sudo chown -R 10001:10001 data`), also once when coming from an image that ran as root (0.2 and before).
 
 ## API
 
@@ -501,6 +503,8 @@ RUN pip install --no-cache-dir -r harness-requirements.txt
 COPY --from=harness airanis_harness ./airanis_harness
 COPY --from=harness airanis_mcp ./airanis_mcp
 COPY myservers ./myservers
+RUN useradd --system airanis
+USER airanis
 CMD ["python", "-m", "myservers.audio"]
 ```
 
