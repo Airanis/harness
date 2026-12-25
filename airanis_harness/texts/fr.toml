@@ -33,11 +33,13 @@ description = "Retenir quelque chose pour plus tard, ou retrouver ce qui a été
 hint = "Ne retiens que ce que l'utilisateur voudrait voir retenu ; jamais de secret."
 
 [tools.memory.remember]
+command = "retenir-souvenir"
 description = "Enregistre un fait dans la mémoire de l'utilisateur, ou dans celle que partage son groupe."
 params.text = "Le fait à retenir, en une phrase courte"
 params.shared = "Vrai seulement si l'utilisateur demande de le retenir pour tout le groupe (famille, équipe…), pas seulement pour lui"
 
 [tools.memory.recall]
+command = "chercher-souvenir"
 description = "Cherche dans la mémoire de l'utilisateur et dans celles que partagent ses groupes."
 params.query = "Ce qu'il faut chercher"
 

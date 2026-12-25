@@ -17,11 +17,13 @@ Ma liste de choses à faire pour cette semaine
 """
 
 [tools.tasks.tasks_list]
+command = "taches"
 description = "Les tâches de l'utilisateur, celles à faire d'abord, avec leur catégorie et leur description, et les catégories utilisées."
 params.include_done = "Montrer aussi les tâches terminées"
 params.category = "Seulement cette catégorie"
 
 [tools.tasks.tasks_add]
+command = "ajouter-tache"
 description = "Ajoute des tâches à la liste. Range-les dans une catégorie existante (voir tasks_list) ou nouvelle."
 params.titles = "Une ou plusieurs tâches, un titre court chacune, sans les détails (ils vont dans details)"
 params.category = "Catégorie de ces tâches : une déjà utilisée ou une nouvelle"
@@ -29,11 +31,13 @@ params.details = "Détails de la tâche (quantité, précisions, lieu…), quand
 params.when = "Jour ou moment dit par l'utilisateur (« samedi », « avant vendredi »…), tel quel ; vide sinon"
 
 [tools.tasks.tasks_done]
+command = "tache-faite"
 description = "Coche une tâche (ou la décoche)."
 params.task = "Id de la tâche, ou son titre"
 params.done = "false pour la remettre à faire"
 
 [tools.tasks.tasks_edit]
+command = "modifier-tache"
 description = "Change le titre, la catégorie ou la description d'une tâche."
 params.task = "Id de la tâche, ou son titre"
 params.title = "Nouveau titre (vide : inchangé)"
@@ -41,10 +45,12 @@ params.category = "Nouvelle catégorie (\"\" la retire ; absent : inchangée)"
 params.details = "Nouveaux détails (\"\" les retire ; absent : inchangés)"
 
 [tools.tasks.tasks_delete]
+command = "supprimer-tache"
 description = "Retire une tâche de la liste (une tâche finie peut simplement être cochée)."
 params.task = "Id de la tâche, ou son titre"
 
 [tools.tasks.tasks_clear_done]
+command = "vider-taches-faites"
 description = "Retire toutes les tâches terminées."
 
 [tasks]
@@ -69,20 +75,24 @@ Supprime la note sur le wifi
 """
 
 [tools.notes.notes_list]
+command = "notes"
 description = "Les notes de l'utilisateur, les plus récemment modifiées d'abord : titre et début du texte. Avec query : une recherche dans les titres et les textes."
 params.query = "Seulement les notes dont le titre ou le texte contiennent ces mots"
 params.limit = "Au plus ce nombre de notes"
 
 [tools.notes.notes_read]
+command = "lire-note"
 description = "Une note, avec tout son texte."
 params.note = "Id de la note, ou son titre"
 
 [tools.notes.notes_add]
+command = "ajouter-note"
 description = "Écrit une nouvelle note."
 params.text = "Le texte de la note, tel que l'utilisateur l'a donné (Markdown permis)"
 params.title = "Un titre court ; vide : la première ligne du texte sert de titre"
 
 [tools.notes.notes_edit]
+command = "modifier-note"
 description = "Modifie une note : son titre, tout son texte, ou du texte ajouté à la fin."
 params.note = "Id de la note, ou son titre"
 params.title = "Nouveau titre (\"\" le retire ; absent : inchangé)"
@@ -90,6 +100,7 @@ params.text = "Nouveau texte complet, qui remplace l'ancien (absent : inchangé)
 params.append = "Texte ajouté à la fin, sur une nouvelle ligne (garde le reste)"
 
 [tools.notes.notes_delete]
+command = "supprimer-note"
 description = "Retire une note."
 params.note = "Id de la note, ou son titre"
 
@@ -121,29 +132,35 @@ Quand est mon prochain rendez-vous ?
 """
 
 [tools.calendar.calendar_events]
+command = "agenda"
 description = "Les événements entre deux dates, séries développées, du plus proche au plus lointain."
 params.start = "AAAA-MM-JJ ou AAAA-MM-JJTHH:MM ; vide : aujourd'hui"
 params.end = "Fin exclusive, même format ; vide : 7 jours après le début"
 params.query = "Seulement les événements dont le titre, les notes ou le lieu contiennent ceci"
 
 [tools.calendar.calendar_search]
+command = "chercher-agenda"
 description = "Cherche un événement par mot-clé autour d'aujourd'hui."
 params.query = "Mots du titre, des notes ou du lieu"
 
 [tools.calendar.calendar_person_events]
+command = "agenda-personne"
 description = "Les événements d'une personne : ceux dont le titre commence par [Prénom]."
 params.person = "Prénom, tel qu'écrit dans les titres [Prénom]"
 
 [tools.calendar.calendar_check_availability]
+command = "disponibilite-agenda"
 description = "L'utilisateur est-il libre ? Liste les événements qui chevauchent un créneau."
 params.start = "AAAA-MM-JJTHH:MM"
 params.end = "Par défaut : une heure après le début"
 
 [tools.calendar.calendar_free_slots]
+command = "creneaux-libres"
 description = "Créneaux libres d'une journée ; les événements « journée entière » ne bloquent pas."
 params.day = "AAAA-MM-JJ, today ou tomorrow"
 
 [tools.calendar.calendar_add_event]
+command = "ajouter-evenement"
 description = "Ajoute un événement. Pour une série, start et end sont ceux de la PREMIÈRE occurrence (même jour), jamais la date de la suivante ni celle de fin de série. Signale les conflits."
 params.start = "AAAA-MM-JJTHH:MM (heure locale), ou AAAA-MM-JJ pour une journée entière"
 params.end = "Par défaut : une heure plus tard ; pour des journées entières, le dernier jour (inclus)"
@@ -155,6 +172,7 @@ params.recurrence_count = "Nombre d'occurrences (à la place de until)"
 params.person = "Pour qui est l'événement : préfixe le titre par [Prénom] ; vide pour personne"
 
 [tools.calendar.calendar_update_event]
+command = "modifier-evenement"
 description = "Modifie un événement de l'utilisateur (toute la série d'un coup). Seuls les champs fournis changent."
 params.start = "Nouveau début, même format que calendar_add_event"
 params.end = "Nouvelle fin"
@@ -163,9 +181,11 @@ params.location = "Nouveau lieu (texte vide : l'efface)"
 params.recurrence = "none, daily, weekly, monthly ou yearly"
 
 [tools.calendar.calendar_delete_event]
+command = "supprimer-evenement"
 description = "Supprime un événement de l'utilisateur (toute la série d'un coup)."
 
 [tools.calendar.calendar_sync_status]
+command = "etat-agenda"
 description = "État des imports de calendriers externes dans ce compte."
 params.refresh = "Relancer l'import tout de suite"
 
@@ -203,6 +223,7 @@ Arrête le résumé quotidien
 """
 
 [tools.schedule.schedule_task]
+command = "planifier-tache"
 description = "Crée une tâche planifiée."
 params.title = "Nom court"
 params.prompt = "La consigne à exécuter à chaque fois, écrite comme une demande"
@@ -212,14 +233,17 @@ params.day = "once : le jour, AAAA-MM-JJ (par défaut aujourd'hui, ou demain si 
 params.weekdays = "weekly : les jours, par ex. [\"lundi\", \"vendredi\"]"
 
 [tools.schedule.schedule_list]
+command = "taches-planifiees"
 description = "Les tâches planifiées de l'utilisateur."
 
 [tools.schedule.schedule_pause]
+command = "suspendre-tache-planifiee"
 description = "Met en pause (ou reprend) une tâche planifiée."
 params.task = "Id ou titre de la tâche"
 params.enabled = "true pour la reprendre"
 
 [tools.schedule.schedule_cancel]
+command = "annuler-tache-planifiee"
 description = "Supprime une tâche planifiée (ses résultats passés restent dans sa conversation)."
 params.task = "Id ou titre de la tâche"
 
@@ -289,14 +313,17 @@ Préviens la famille que j'arrive dans dix minutes
 """
 
 [tools.messages.messages_contacts]
+command = "contacts"
 description = "Les personnes et groupes à qui l'utilisateur peut écrire."
 
 [tools.messages.messages_send]
+command = "envoyer-message"
 description = "Envoie un message à des personnes ou des groupes de la maison."
 params.to = "Noms des personnes ou des groupes (voir messages_contacts)"
 params.text = "Le message, tel que l'utilisateur veut le dire"
 
 [tools.messages.messages_read]
+command = "lire-messages"
 description = "Les messages reçus par l'utilisateur (les plus récents d'abord) ; les marque comme lus."
 params.unread_only = "Seulement les messages pas encore lus"
 params.limit = "Combien, les plus récents d'abord"
@@ -327,16 +354,19 @@ N'oublie pas de me rappeler le rendez-vous vendredi à 14 h
 """
 
 [tools.reminders.reminders_list]
+command = "rappels"
 description = "Les rappels de l'utilisateur, le prochain d'abord."
 params.include_done = "Montrer aussi les rappels déjà passés"
 
 [tools.reminders.reminders_add]
+command = "ajouter-rappel"
 description = "Programme un rappel : à l'heure dite, le téléphone l'affiche (ou sonne, pour une alarme)."
 params.text = "Ce qu'il faut rappeler, court, comme l'utilisateur le lira"
 params.at = "Quand : AAAA-MM-JJTHH:MM, heure locale"
 params.alarm = "true : une alarme qui sonne jusqu'à l'arrêt (se réveiller, ne pas manquer) ; false : une notification"
 
 [tools.reminders.reminders_cancel]
+command = "annuler-rappel"
 description = "Annule un rappel qui n'a pas encore sonné."
 params.reminder = "Id du rappel, ou son texte"
 
@@ -366,9 +396,11 @@ Où est-ce que je peux envoyer ça ?
 """
 
 [tools.connectors.connectors_list]
+command = "appareils"
 description = "Où envoyer : imprimante, autres appareils de la personne et leurs connecteurs, écran partagé…"
 
 [tools.connectors.send_to]
+command = "envoyer-vers"
 description = "Envoie quelque chose vers une imprimante, un appareil, un écran ou un autre connecteur."
 params.target = "La destination, par son identifiant ou son nom (connectors_list)"
 params.text = "Texte à envoyer (une liste, une recette, un message à afficher ou à lire)"
@@ -385,17 +417,21 @@ une section à jour, append pour une note datée) : jamais la conversation elle-
 réécrire, garde ce qui est établi, et dis en une phrase ce que tu as noté."""
 
 [tools.workdoc.read]
+command = "lire-document-travail"
 description = "Lit le document de travail du projet, ou une de ses sections."
 params.section = "Titre d'une section (sans ##) ; vide = tout"
 [tools.workdoc.write_section]
+command = "ecrire-section"
 description = "Écrit une section du document de travail : la remplace si son titre existe, sinon l'ajoute à la fin."
 params.title = "Titre de la section (sans ##)"
 params.content = "Contenu Markdown complet de la section, sans son titre"
 [tools.workdoc.append]
+command = "ajouter-document-travail"
 description = "Ajoute une note datée à une section (créée si besoin), sans toucher au reste."
 params.text = "Markdown de la note"
 params.section = "Titre de section ; vide = le journal"
 [tools.workdoc.replace_all]
+command = "remplacer-document-travail"
 description = "Réécrit tout le document de travail (l'ancien reste dans l'historique). Seulement sur demande, ou pour le réorganiser."
 params.content = "Le nouveau document complet, en Markdown"
 
@@ -445,48 +481,61 @@ Tu sais qui je suis à ma voix ?
 """
 
 [tools.speakers.learn_voice]
+command = "apprendre-voix"
 description = "Apprend la voix d'une personne à partir de ce qui vient d'être dit à la voix du serveur (un extrait de plus à chaque fois)."
 params.name = "Le prénom de la personne"
 [tools.speakers.known_voices]
+command = "voix-reconnues"
 description = "Les voix que l'assistant reconnaît."
 [tools.speakers.forget_voice]
+command = "oublier-voix"
 description = "Oublie la voix d'une personne."
 params.name = "Le prénom de la personne"
 
 [tools.phone.open_app]
+command = "ouvrir-application"
 description = "Ouvre une application du téléphone par son nom."
 params.name = "Le nom de l'application, tel qu'il apparaît sur le téléphone"
 [tools.phone.home_widget]
+command = "widget-accueil"
 description = "Crée un widget pour l'écran d'accueil du téléphone, avec des blocs prêts que l'app tient à jour. Pour en modifier un, redonne-le entier avec le même titre. Rien de privé dedans : d'autres voient l'écran."
 params.title = "Un titre court ; le même titre remplace ce widget"
 params.blocks = "1 à 8 blocs, dans l'ordre : {type: text, text} ; {type: tasks, category?, max?} ; {type: calendar, days?, max?} ; {type: reminders, max?} ; {type: note, note: son titre} ; {type: weather, place, days?} ; {type: countdown, date: AAAA-MM-JJ, label} ; {type: button, label, action: chat|assistant|tasks|calendar|notes, prompt?: ce que le chat propose}"
 [tools.phone.timer]
+command = "minuteur"
 description = "Lance un minuteur dans l'horloge du téléphone."
 params.seconds = "Durée en secondes"
 params.label = "À quoi il sert"
 [tools.phone.flashlight]
+command = "lampe"
 description = "Allume ou éteint la lampe torche."
 params.on = "true : allumer, false : éteindre"
 [tools.phone.volume]
+command = "volume"
 description = "Règle le volume des médias."
 params.level = "0 à 100, ou up (plus fort), down (moins fort), mute (muet)"
 [tools.phone.call]
+command = "appeler"
 description = "Prépare un appel : le numéro est composé, la personne appuie sur appeler."
 params.contact = "Le nom d'un contact, cherché sur le téléphone"
 params.number = "Ou un numéro"
 [tools.phone.text_message]
+command = "sms"
 description = "Prépare un SMS : la personne le relit et l'envoie."
 params.text = "Le message"
 params.contact = "Le nom d'un contact, cherché sur le téléphone"
 params.number = "Ou un numéro"
 [tools.phone.directions]
+command = "itineraire"
 description = "Ouvre l'itinéraire vers un lieu dans l'app de cartes du téléphone."
 params.destination = "Adresse ou lieu"
 params.mode = "Comment y aller : driving (voiture), walking (à pied), cycling (vélo), transit (transports)"
 [tools.phone.settings_panel]
+command = "reglages-telephone"
 description = "Ouvre un panneau de réglages pour que la personne le change (Android ne laisse aucune app basculer le Wi-Fi ou le Bluetooth elle-même)."
 params.panel = "Quel panneau"
 [tools.phone.camera]
+command = "appareil-photo"
 description = "Ouvre l'appareil photo."
 params.mode = "photo, video ou selfie"
 
@@ -539,17 +588,21 @@ Retrouve la notice de la chaudière
 """
 
 [tools.documents.keep_document]
+command = "garder-document"
 description = "Garde la photo ou le PDF qui vient d'être envoyé (plan, licence, carte, notice, facture, contrat…) pour le retrouver et l'afficher plus tard. Seulement si la personne demande de le garder. Le fichier est lu tout seul : ne recopie rien."
 params.title = "Un titre court si la personne en donne un"
 params.notes = "Ce que la personne dit du document (à qui, à quoi il sert)"
 params.source = "photo : la dernière image envoyée ; pdf : le dernier PDF envoyé"
 [tools.documents.show_document]
+command = "voir-document"
 description = "Retrouve des documents gardés en mémoire et les affiche (« ma carte de bibliothèque », « le plan du garage »)."
 params.query = "Ce que la personne cherche, en quelques mots"
 params.count = "Combien en afficher (1 à 4)"
 [tools.documents.list_documents]
+command = "documents"
 description = "Liste les documents gardés en mémoire (titre, date, id)."
 [tools.documents.forget_document]
+command = "oublier-document"
 description = "Supprime un document gardé (le fichier et ce qui a été lu), seulement si la personne le demande."
 params.id = "L'id du document (list_documents, show_document)"
 
@@ -602,8 +655,10 @@ Ouvre Lectures
 """
 
 [tools.miniapps.list_mini_apps]
+command = "mini-apps"
 description = "Les mini-apps que la personne peut ouvrir."
 [tools.miniapps.open_mini_app]
+command = "ouvrir-mini-app"
 description = "Ouvre une mini-app sur le téléphone."
 params.name = "Le nom ou l'identifiant de la mini-app (par exemple le nom d'un jeu)"
 
@@ -657,29 +712,35 @@ recopie jamais le code dans ta réponse : dis en une ou deux phrases ce que tu a
 request = '''\b(artefacts?|mini[- ]?app(li(cation)?)?|[àa] cocher|checklist|chasse au tr[ée]sor|page (web )?interactive|application (web|html)|petit jeu|jeu (en )?html|calculatrice|simulateur|convertisseur|visualisation|tableau de bord|dashboard|quiz|minuteur|chronom[èe]tre|html|svg|mermaid|organigramme|diagramme|sch[ée]ma|frise|carte mentale|landing page)\b'''
 
 [tools.artifacts.create]
+command = "creer-artefact"
 description = "Crée un artefact (page interactive, petite app, jeu, visualisation, image SVG, diagramme Mermaid, document Markdown) que la personne ouvre depuis la conversation."
 params.content = "Le code complet : page HTML autonome, SVG, Mermaid ou Markdown"
 params.title = "Titre court"
 params.type = "html (par défaut), svg, mermaid ou markdown"
 [tools.artifacts.checklist]
+command = "liste-a-cocher"
 description = "Crée une petite app attachée à la conversation : une liste à cocher (choses à trouver pendant une visite, étapes, chasse au trésor…), l'explication de chaque élément apparaissant une fois coché. Ce qui est coché est gardé."
 params.title = "Titre court"
 params.items = "Dans l'ordre, chacun {\"title\": ce qu'il faut trouver ou faire, \"hint\": où ou comment le trouver, \"explanation\": montrée seulement une fois coché, \"group\": lieu ou thème} ; seul title est obligatoire"
 params.intro = "Une phrase au-dessus de la liste"
 [tools.artifacts.edit]
+command = "modifier-artefact"
 description = "Modifie un artefact par remplacements ciblés (nouvelle version numérotée)."
 params.replacements = "Les changements, chacun {\"find\": extrait exact et unique du code actuel, \"replace\": nouveau texte}"
 params.content = "Tout le nouveau code (seulement pour une refonte) ; sinon des remplacements"
 params.note = "Ce qui change, en quelques mots"
 params.id = "Identifiant de l'artefact ; vide = le dernier de la conversation"
 [tools.artifacts.read]
+command = "lire-artefact"
 description = "Renvoie le code actuel d'un artefact, pour préparer une modification."
 params.id = "Identifiant de l'artefact ; vide = le dernier de la conversation"
 [tools.artifacts.restore]
+command = "restaurer-artefact"
 description = "Revient à une version précédente d'un artefact (gardée comme nouvelle version, identique)."
 params.version = "La version à reprendre"
 params.id = "Identifiant de l'artefact ; vide = le dernier de la conversation"
 [tools.artifacts.list_artifacts]
+command = "artefacts"
 description = "Les artefacts de la personne, du plus récent au plus ancien (identifiant, titre, type, version)."
 
 [artifacts]
@@ -711,6 +772,7 @@ description = "Remonte dans la mémoire principale ce qu'il est utile de savoir 
 hint = "Quand la personne demande de mettre à jour sa mémoire principale à partir de ses projets, utilise synthesize_projects."
 
 [tools.synthesis.synthesize_projects]
+command = "synthese-projets"
 description = "Met à jour maintenant la mémoire principale avec ce qu'il est utile de savoir partout, depuis la mémoire de chaque projet."
 
 [synthesis]
