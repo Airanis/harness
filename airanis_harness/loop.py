@@ -33,6 +33,8 @@ from .tools import FILES, IMAGES, SEPARATOR, ToolBox, device_action, device_requ
 
 logger = logging.getLogger("airanis.loop")
 
+CLAIM_MAX = 1500       # characters: a longer answer is not read as the announcement of some work (claims_work)
+
 
 class ChatRequest(BaseModel):
     messages: list[dict]
@@ -146,6 +148,21 @@ def text_files(messages: list[dict]) -> list[dict]:
                     out.pop(name, None)
                     out[name] = {"name": name, "type": "text/plain", "data": base64.b64encode(text.encode()).decode()}
     return list(out.values())[-3:]
+
+
+def claims_work(text: str) -> bool:
+    """Whether an answer says some work was started ("I have started the training"), by the patterns of the texts file
+    (loop.claims). Code, quotes and long texts (a story, an explanation) are left out."""
+    pattern = T.get("loop.claims")
+    text = re.sub(r"```.*?(```|$)|`[^`\n]*`|^\s*>.*$|«[^»]*»|\"[^\"\n]*\"|“[^”]*”", " ", text or "", flags=re.S | re.M)
+    if not pattern or len(text) > CLAIM_MAX:
+        return False
+    try:
+        return any(re.search(pattern, s, re.IGNORECASE) for s in re.findall(r"[^.!?\n]+[.!?\n]?", text.replace("’", "'").replace("*", ""))
+                   if not s.endswith("?"))
+    except re.error:
+        logger.warning("loop.claims is not a valid pattern")
+        return False
 
 
 def last_user_text(messages: list[dict]) -> str:
@@ -415,6 +432,7 @@ class ChatLoop:
         earlier = {_plain(m.get("content")) for m in req.messages if m.get("role") == "assistant"
                    and len(_plain(m.get("content"))) >= 40} if schemas else set()
         retried = False
+        worked = False                   # a tool ran for this answer, and did not fail
         try:
             background = self.priority.is_background(ctx.provenance)
             for _ in range(self.max_rounds):
@@ -464,6 +482,11 @@ class ChatLoop:
                     if tags.dropped and not content.strip():     # only a made-up <audio src="…">: no file was made
                         content = T("loop.no_file_made")
                         yield {"message": {"content": content}, "done": False}
+                    elif schemas and not worked and claims_work(content):
+                        # "I have started the training" while nothing was called: said to the person, not remembered
+                        logger.info("answer announcing work no tool started")
+                        yield {"message": {"content": "\n\n" + T("loop.not_started")}, "done": False}
+                        content = ""
                     break
                 messages.append({"role": "assistant", "content": content, "tool_calls": [
                     {"function": {"name": c["name"], "arguments": c["arguments"]}} for c in calls]})
@@ -478,6 +501,7 @@ class ChatLoop:
                     yield {"status": "tool", "text": f"{group}.{tool}"}
                     result = {}
                     async for event in self._result(group, tool, args, text, ctx, result):
+                        worked = worked or bool((event.get("tool_call") or {}).get("ok"))
                         yield event
                     text = result["text"]
                     if group in groups and group not in used:

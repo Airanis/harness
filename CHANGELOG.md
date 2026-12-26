@@ -10,6 +10,10 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
   brings back what was deleted or lost, here or on another server, and never replaces something newer. Update the gateway,
   the store and the memory together. The HTTPS proxy in front must accept large uploads on `/auth/backup`.
 
+### Answers
+- When the model says it started some work (a training, a video, a search…) while no tool ran, the answer says that nothing was
+  started. Words recognised: `loop.claims` in the texts file; empty = off.
+
 ### Assistants
 - The store shares assistants between people, as it does chats and projects. If your `store.toml` has `[sharing] kinds`, add
   `"assistant"` to it. `GET /shared` gives them only to the apps that ask (`kinds`).
