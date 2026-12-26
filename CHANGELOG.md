@@ -4,6 +4,12 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
 
 ## Not released yet
 
+### Your data
+- Each person backs up their own account from the apps: one file, encrypted with a password only they know (gateway
+  `/auth/backup`), with chats, projects, tasks, notes, files, memories and the vault, which keeps its own code. Restoring
+  brings back what was deleted or lost, here or on another server, and never replaces something newer. Update the gateway,
+  the store and the memory together. The HTTPS proxy in front must accept large uploads on `/auth/backup`.
+
 ### Tools
 - `discreet = true` on an MCP server: what its tools make is hidden in the apps' Creations until the person asks to see it
   (harness).
