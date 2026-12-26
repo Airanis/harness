@@ -29,6 +29,8 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
 - A place to run Python code safely: the image `ghcr.io/airanis/sandbox`, published with the tools (mcp 0.3.1).
 - `collections = "Albums"` on an MCP server that keeps sets of pictures: one more tab in the apps' library, where any
   picture can be put, with a caption, and the server's own buttons (`airanis_harness/collections.py`).
+- Closed collections may say what opens them (`unlock`): a passphrase, which the apps send to another route of the gateway,
+  never here.
 - `discreet = true` on an MCP server: what its tools make is hidden in the apps' Creations until the person asks to see it
   (harness).
 

@@ -18,7 +18,10 @@ are for is the server's business, nothing of it is written here nor in the apps.
 
 The server has these tools; each answers a JSON object, {"error": "…"} when it cannot (the person reads it):
 
-    collection_list()                        {ready, message, items: [{name, count}]}; ready false: closed, message says why
+    collection_list()                        {ready, message, items: [{name, count}], unlock}; ready false: closed, message says why
+                                             unlock {path, label}, when a passphrase opens it: the apps ask for it (label) and
+                                             POST {"secret"} to that path of the gateway, one of its other routes: a
+                                             passphrase never comes through here. 403: wrong; 2xx: open, they look again
     collection_show(name)                    {items: [{id, caption}], actions: [action], jobs: [job]}
     collection_file(name, id, small)         {type, data (base64)}
     collection_add(name, create, files)      {name, count, message}; name: the one kept (it may be tidied up)
