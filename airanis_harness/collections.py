@@ -25,10 +25,11 @@ The server has these tools; each answers a JSON object, {"error": "…"} when it
     collection_caption(name, id, text)       {}
     collection_describe(name, id)            {text}
     collection_remove(name, ids)             {}
-    collection_action(name, action, values)  {message}
+    collection_action(name, action, values)  {message, name}; name, only when it changed: the collection to show now (renamed,
+                                             copied), "" when it is no more
     collection_stop(name, job)               {message}
 
-    action: {id, label, hint, button, fields: [{id, label, type: text | number | bool | choice, value, hint, options: [{id, label}]}]}
+    action: {id, label, hint, button, danger: shown in red, fields: [{id, label, type: text | number | bool | choice, value, hint, options: [{id, label}]}]}
     job:    {id, label, state: running | done | failed | stopped, detail, progress (0 to 100, or null), stop: may be stopped}
 
 They are not offered to the model, nor listed among the tools: only these routes call them.
