@@ -17,11 +17,13 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
 ### Care of the server
 - `airanis.sh backup`, `check` and `restore`: the whole installation in one encrypted file, read back after it is made
   ([guide](https://airanis.org/install-server.html#backup)).
+- `airanis.sh update [version]`: downloads the new images, copies the data aside, starts, and checks that every service
+  answers; if not, puts the version before and its data back.
 - The state of the server for administrators, in the apps: services, disk, last backup, HTTPS certificates, new versions
   (gateway `/admin/state`). Nothing leaves the server for it.
 
 ### Tools
-- `create` (mcp): pictures, texts read aloud, sounds and music, made by the models you already run (ComfyUI, Stable
+- `create` (mcp): pictures, texts read aloud, sounds, music and short videos, made by the models you already run (ComfyUI, Stable
   Diffusion web UI, LocalAI, Kokoro…). Off until you name it and give an address
   ([README](https://github.com/Airanis/mcp#pictures-voices-sounds)).
 - A place to run Python code safely: the image `ghcr.io/airanis/sandbox`, published with the tools (mcp 0.3.1).
