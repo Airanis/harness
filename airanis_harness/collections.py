@@ -5,10 +5,15 @@ albums of a frame…) says so in harness.toml: [mcp.<name>] collections = "Album
 to put any picture in one of them, and draw the server's own buttons (actions) and its work in progress (jobs): what they
 are for is the server's business, nothing of it is written here nor in the apps.
 
-    GET  /collections                                       {items: [{group, label}]} those the caller may use
+Collections the server fills itself (a catalogue…) say so with collections_fixed = true: they are only looked at. The apps
+then offer to add, caption or take out nothing, open the collection the server names (open) at once with the others one
+touch away, and a touch on a picture opens its page (about). Of the tools below they need list, show, file and about.
+
+    GET  /collections                                       {items: [{group, label, fixed}]} those the caller may use
     GET  /collections/{group}                               collection_list
     GET  /collections/{group}/show?name=                    collection_show
     GET  /collections/{group}/file?name=&id=[&small=1]      collection_file, as the picture itself
+    GET  /collections/{group}/about?name=&id=               collection_about
     POST /collections/{group}/add        file, name, create collection_add
     POST /collections/{group}/caption    {name, id, text}   collection_caption
     POST /collections/{group}/describe   {name, id}         collection_describe: a caption proposed, not kept
@@ -18,11 +23,15 @@ are for is the server's business, nothing of it is written here nor in the apps.
 
 The server has these tools; each answers a JSON object, {"error": "…"} when it cannot (the person reads it):
 
-    collection_list()                        {ready, message, items: [{name, count}], unlock}; ready false: closed, message says why
+    collection_list()                        {ready, message, items: [{name, count}], unlock, open}; ready false: closed, message says why
                                              unlock {path, label}, when a passphrase opens it: the apps ask for it (label) and
                                              POST {"secret"} to that path of the gateway, one of its other routes: a
                                              passphrase never comes through here. 403: wrong; 2xx: open, they look again
-    collection_show(name)                    {items: [{id, caption}], actions: [action], jobs: [job]}
+                                             open: the name of the one shown first (fixed ones)
+    collection_show(name)                    {items: [{id, caption}], actions: [action], jobs: [job], message}
+                                             message: said instead of "no picture" when there is none
+    collection_about(name, id)               {title, text (Markdown), link, link_label, items: [{id, caption}]}
+                                             items: its pictures, by collection_file too; link: https only
     collection_file(name, id, small)         {type, data (base64)}
     collection_add(name, create, files)      {name, count, message}; name: the one kept (it may be tidied up)
     collection_caption(name, id, text)       {}
@@ -88,6 +97,8 @@ def router(toolbox) -> APIRouter:
         server = mine(request).get(group)
         if server is None:
             raise HTTPException(404, f"no collections in {group!r}")
+        if server.cfg.collections_fixed and tool in ("add", "caption", "describe", "remove"):
+            raise HTTPException(405, "these collections are only looked at")
         from .tools import Failed                         # here: tools leaves these tools out by our PREFIX
         try:
             text = await asyncio.wait_for(server.call(PREFIX + tool, args), toolbox.timeout)
@@ -106,7 +117,7 @@ def router(toolbox) -> APIRouter:
     @r.get("")
     async def groups(request: Request) -> dict:
         from .texts import group_text
-        return {"items": [{"group": g, "label": group_text(g, "collections", s.cfg.collections)} for g, s in mine(request).items()]}
+        return {"items": [{"group": g, "label": group_text(g, "collections", s.cfg.collections), "fixed": s.cfg.collections_fixed} for g, s in mine(request).items()]}
 
     @r.get("/{group}")
     async def names(group: str, request: Request) -> dict:
@@ -124,6 +135,10 @@ def router(toolbox) -> APIRouter:
             raise HTTPException(502, "not a picture")
         return Response(base64.b64decode(d.get("data") or ""), media_type=kind,
                         headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+    @r.get("/{group}/about")
+    async def about(group: str, name: str, id: str, request: Request) -> dict:
+        return await call(request, group, "about", name=name, id=id)
 
     @r.post("/{group}/add")
     async def add(group: str, request: Request, file: UploadFile = File(...), name: str = Form(...), create: bool = Form(False)) -> dict:

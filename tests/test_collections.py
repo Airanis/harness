@@ -37,7 +37,7 @@ def client(server, profile="admin", user="u"):
 
 def test_only_declared_servers_for_those_who_may():
     s = Server({}, collections="Albums")
-    assert client(s).get("/collections").json() == {"items": [{"group": "frames", "label": "Albums"}]}
+    assert client(s).get("/collections").json() == {"items": [{"group": "frames", "label": "Albums", "fixed": False}]}
     assert client(s, profile="user").get("/collections").json() == {"items": []}
     assert client(s, profile="user").get("/collections/frames").status_code == 404
     assert client(s).get("/collections/other").status_code == 404
@@ -67,6 +67,19 @@ def test_a_refusal_is_told_and_a_failure_too():
     assert s.asked[0] == ("collection_action", {"name": "sea", "action": "go", "values": {"n": 1}})
     assert c.get("/collections/frames").status_code == 502
     assert c.get("/collections/frames/show", params={"name": "sea"}).status_code == 502
+
+
+def test_fixed_ones_are_only_looked_at():
+    s = Server({"collection_about": {"title": "A"}, "collection_show": {"items": []}}, collections="Models", collections_fixed=True)
+    c = client(s)
+    assert c.get("/collections").json()["items"][0]["fixed"] is True
+    assert c.get("/collections/frames/about", params={"name": "sea", "id": "x"}).json() == {"title": "A"}
+    assert c.get("/collections/frames/show", params={"name": "sea"}).status_code == 200
+    asked = len(s.asked)
+    assert c.post("/collections/frames/add", files={"file": ("a.png", b"png", "image/png")}, data={"name": "sea"}).status_code == 405
+    for what, body in (("caption", {"name": "sea", "id": "x"}), ("describe", {"name": "sea", "id": "x"}), ("remove", {"name": "sea", "ids": ["x"]})):
+        assert c.post(f"/collections/frames/{what}", json=body).status_code == 405
+    assert len(s.asked) == asked
 
 
 def test_the_model_never_sees_these_tools(monkeypatch):

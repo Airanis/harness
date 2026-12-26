@@ -119,6 +119,7 @@ description = "Roll dice for board games."
 # discreet = false                       # true: what its tools make is hidden in the apps' Creations until asked for
 # collections = "Albums"                 # it keeps collections of pictures: one more tab in the apps' library, with this name
 #                                        (the tools it must have: airanis_harness/collections.py)
+# collections_fixed = false              # true: they are only looked at, a touch on a picture opens its page
 
 # [extensions.calendar]
 # timezone = "Europe/Paris"

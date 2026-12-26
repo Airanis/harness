@@ -56,6 +56,8 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
   picture can be put, with a caption, and the server's own buttons (`airanis_harness/collections.py`).
 - Closed collections may say what opens them (`unlock`): a passphrase, which the apps send to another route of the gateway,
   never here.
+- `collections_fixed = true`: collections the server fills itself (a catalogue), only looked at; a touch on a picture opens its
+  page.
 - `discreet = true` on an MCP server: what its tools make is hidden in the apps' Creations until the person asks to see it
   (harness).
 

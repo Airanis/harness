@@ -26,6 +26,7 @@ class McpGroupConfig:
     examples: list = field(default_factory=list)   # sentences to try, shown in the apps' help (see help.py)
     discreet: bool = False               # what it makes stays hidden in the apps' Creations until asked for (creations.py)
     collections: str = ""                # keeps collections of pictures: the name of their tab in the apps (collections.py)
+    collections_fixed: bool = False      # its own ones, only looked at: the apps put nothing in them, take nothing out
     data: bool = False                   # may keep documents and a memory, under its name, for the caller (mcp_data.py)
 
 
