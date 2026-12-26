@@ -10,7 +10,14 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
   brings back what was deleted or lost, here or on another server, and never replaces something newer. Update the gateway,
   the store and the memory together. The HTTPS proxy in front must accept large uploads on `/auth/backup`.
 
+### Care of the server
+- `airanis.sh backup`, `check` and `restore`: the whole installation in one encrypted file, read back after it is made
+  ([guide](https://airanis.org/install-server.html#backup)).
+- The state of the server for administrators, in the apps: services, disk, last backup, HTTPS certificates, new versions
+  (gateway `/admin/state`). Nothing leaves the server for it.
+
 ### Tools
+- A place to run Python code safely: the image `ghcr.io/airanis/sandbox`, published with the tools (mcp 0.3.1).
 - `discreet = true` on an MCP server: what its tools make is hidden in the apps' Creations until the person asks to see it
   (harness).
 
