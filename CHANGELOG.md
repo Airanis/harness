@@ -2,6 +2,12 @@
 
 The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` carry the same version.
 
+## Not released yet
+
+### Tools
+- `discreet = true` on an MCP server: what its tools make is hidden in the apps' Creations until the person asks to see it
+  (harness).
+
 ## 0.3.0
 
 ### To do when updating from 0.2

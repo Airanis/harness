@@ -77,3 +77,17 @@ def test_creation_codes_are_cited_back():
     assert len(lines) == 2 and lines[0].startswith("#audio-voix-4f2a")
     assert missing == ["#video-…-0000"]
     assert asyncio.run(creations.cited("#audio-voix-4f2a", Store(), Context(user_id="u1", anonymous=True))) == ([], [], [], [])
+
+
+def test_discreet_groups_are_named_for_the_apps():
+    from types import SimpleNamespace as NS
+
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from airanis_harness.config import McpGroupConfig
+    servers = {n: NS(cfg=McpGroupConfig(name=n, url="http://x/sse", discreet=d)) for n, d in (("studio", True), ("maps", False))}
+    app = FastAPI()
+    app.include_router(creations.router(None, NS(mcp=servers)))
+    with TestClient(app) as c:
+        assert c.get("/creations/discreet").json() == {"groups": ["studio"]}

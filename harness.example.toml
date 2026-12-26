@@ -116,6 +116,7 @@ description = "Roll dice for board games."
 # token_env = "DICE_MCP_TOKEN"           # bearer token sent to the server
 # profiles = ["user", "child"]           # who may use it (X-Airanis-Profile: admin, user, child…); default: ["user"]
 # anonymous = false                      # usable without a harness token
+# discreet = false                       # true: what its tools make is hidden in the apps' Creations until asked for
 
 # [extensions.calendar]
 # timezone = "Europe/Paris"

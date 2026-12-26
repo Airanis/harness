@@ -15,6 +15,10 @@ recipe: how a tool made it, so the apps can make it again ("Redo"): {"group", "t
 model or the mini-app gave, without what the harness fills), "said" (the person's message that asked for it),
 "files": true when it worked on pictures or files of the request, which are not kept}.
 
+Discreet groups ([mcp.<name>] discreet = true): what their tools made is hidden in the apps' Creations until the person
+asks to see it. GET /creations/discreet gives their names; the apps compare them with recipe.group (or source), so files
+made before the setting are hidden too. It hides, it does not protect: the vault does.
+
 References: every creation has a short code, "#<kind>-<word>-<4 first characters of its id>" (kind: img,
 audio, video, doc; word: from its title), e.g. #audio-c3po-4f2a; the apps copy it (long press). A message citing codes
 gets the files back (`cited`): pictures as the message's images, the others as its files, for the tools. Only the
@@ -245,8 +249,13 @@ class MediaTags:
         return rest
 
 
-def router(store) -> APIRouter:
+def router(store, toolbox=None) -> APIRouter:
     r = APIRouter()
+
+    @r.get("/creations/discreet")
+    async def discreet() -> dict:
+        return {"groups": sorted(name for name, server in (toolbox.mcp if toolbox else {}).items()
+                                 if getattr(server.cfg, "discreet", False))}
 
     @r.post("/creations")
     async def create(request: Request, file: UploadFile = File(...), title: str = Form(""), conversation: str = Form(""),
