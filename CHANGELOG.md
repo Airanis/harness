@@ -25,6 +25,10 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
 - The store shares assistants between people, as it does chats and projects. If your `store.toml` has `[sharing] kinds`, add
   `"assistant"` to it. `GET /shared` gives them only to the apps that ask (`kinds`).
 
+### People
+- Optional: invite someone from the apps, as an adult or a child, when the sign-in provider speaks SCIM 2.0 (gateway `[scim]`,
+  off by default). The account is made there and never as an administrator's; an invitation can be taken back for 30 days.
+
 ### Care of the server
 - `airanis.sh backup`, `check` and `restore`: the whole installation in one encrypted file, read back after it is made
   ([guide](https://airanis.org/install-server.html#backup)).
