@@ -21,6 +21,9 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
   (gateway `/admin/state`). Nothing leaves the server for it.
 
 ### Tools
+- `create` (mcp): pictures, texts read aloud, sounds and music, made by the models you already run (ComfyUI, Stable
+  Diffusion web UI, LocalAI, Kokoro…). Off until you name it and give an address
+  ([README](https://github.com/Airanis/mcp#pictures-voices-sounds)).
 - A place to run Python code safely: the image `ghcr.io/airanis/sandbox`, published with the tools (mcp 0.3.1).
 - `discreet = true` on an MCP server: what its tools make is hidden in the apps' Creations until the person asks to see it
   (harness).
