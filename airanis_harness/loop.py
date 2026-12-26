@@ -33,6 +33,7 @@ from .tools import FILES, IMAGES, SEPARATOR, ToolBox, device_action, device_requ
 
 logger = logging.getLogger("airanis.loop")
 
+LIVE_MAX = 6           # pictures of a camera or a screen a question may come with (ChatRequest.live)
 CLAIM_MAX = 1500       # characters: a longer answer is not read as the announcement of some work (claims_work)
 
 
@@ -43,6 +44,9 @@ class ChatRequest(BaseModel):
     memories: list[str] = []       # memories the request may read (and the memory group write)
     shared: list[str] = []         # memories a group shares (the gateway checks membership): read, and written on request
     images: list[str] = []         # base64 images attached to the last user message
+    # "camera" or "screen": images are the last moments of what the person is showing while they talk, oldest first. Seen
+    # by this server's own model for this answer only: never by a third-party one, given to a tool nor kept.
+    live: str = ""
     # Files of the conversation a tool may need whole (an Office document to edit): {name, type, data (base64)}.
     # Never shown to the model; given to MCP tools with a "files" parameter.
     files: list[dict] = []
@@ -200,6 +204,8 @@ class ChatLoop:
         """Messages for the model and the tool groups it may use."""
         allowed = set(self.toolbox.groups(ctx))
         last = last_user_text(req.messages)
+        if req.live:
+            req.images = req.images[-LIVE_MAX:]
         # Creations cited by their code (#audio-c3po-4f2a): their files come with the message, for the tools.
         images, files, cited, missing = await creations.cited(last, self.store, ctx)
         if images or files:
@@ -245,6 +251,8 @@ class ChatLoop:
         speaker = voice_mod.SPEAKERS.speaker_of(ctx.user_id, last) if voice_mod.SPEAKERS and ctx.user_id else ""
         if speaker:
             system.append(T("voice.speaker", name=speaker))
+        if req.live and req.images:
+            system.append(T("live.screen" if req.live == "screen" else "live.camera", n=len(req.images)))
         if req.assistant.strip():
             system.append(T("voice.hint", name=req.assistant.strip()[:40]))
         if cited:
@@ -272,6 +280,8 @@ class ChatLoop:
         """The local model, or the third-party one behind the anonymizer when the request asks and may."""
         if ctx.profile == "child" and (req.cloud or not self.llm.local):
             raise ProviderError(403, T("anonymize.child"))         # whatever the configuration says
+        if req.live and (req.cloud or not self.llm.local):
+            raise ProviderError(403, T("live.local_only"))         # a picture cannot be anonymized
         if not req.cloud:
             return self.llm
         if ctx.anonymous or ctx.profile not in self.cloud_profiles:

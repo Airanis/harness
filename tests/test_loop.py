@@ -216,3 +216,23 @@ def test_what_counts_as_announcing_work():
             assert not claims_work(no), no
     finally:
         T.texts["loop.claims"] = before
+
+
+def test_live_pictures_stay_with_the_servers_own_model():
+    """The camera or the screen shown while talking: the last pictures only, seen by the local model, given to no tool."""
+    loop, llm = make([[{"type": "content", "text": "A red screw."}]] * 3)
+    ctx = Context(user_id="v", anonymous=False)
+
+    def ask(**kw):
+        return ChatRequest(messages=[{"role": "user", "content": "And this one?"}], images=[f"p{i}" for i in range(9)], **kw)
+    out = events(loop, ask(live="camera"), ctx)
+    assert "".join(e["message"]["content"] for e in out if "message" in e) == "A red screw."
+    sent = llm.seen[0]["messages"]
+    assert sent[-1]["images"] == ["p3", "p4", "p5", "p6", "p7", "p8"]
+    assert "camera" in sent[0]["content"] and "The 6 pictures" in sent[0]["content"]
+    events(loop, ask(live="screen"), ctx)
+    assert "sharing their screen" in llm.seen[1]["messages"][0]["content"]
+    assert events(loop, ask(live="camera", cloud=True), ctx)[-1]["error"]          # a picture cannot be anonymized
+    llm.local = False
+    assert "cannot be anonymized" in events(loop, ask(live="camera"), ctx)[-1]["error"]
+    assert len(llm.seen) == 2

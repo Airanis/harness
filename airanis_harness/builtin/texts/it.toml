@@ -1,0 +1,646 @@
+# Texts of the built-in extensions (tasks, calendar), sent to the model. Override any of them in your [texts] dirs. (translation of en.toml, which fills what is missing here.)
+
+[notes]
+no_store = "Le note non sono disponibili: nessun archivio configurato."
+not_found = "Nessuna nota corrisponde a “$note”."
+ambiguous = "Più note corrispondono a “$note”: $titles. Indica l'id."
+nothing = "Niente da scrivere: indica un testo."
+
+[tasks]
+no_store = "Le attività non sono disponibili: nessun archivio configurato."
+not_found = "Nessuna attività corrisponde a “$task”."
+ambiguous = "Più attività corrispondono a “$task”: $titles. Indica l'id."
+nothing = "Niente da aggiungere: indica un titolo."
+no_list = "Nessun elenco chiamato “$list”. Elenchi: $lists."
+
+[calendar]
+today = "Adesso: $now."
+weekdays = "lunedì,martedì,mercoledì,giovedì,venerdì,sabato,domenica"
+no_store = "Il calendario non è disponibile: nessun archivio configurato."
+not_found = "Nessun evento ha l'id $id."
+read_only = "Questo evento proviene da $source: qui è di sola lettura, modificalo in quel calendario."
+no_person = "Indica il nome della persona."
+bad_date = "Le date sono YYYY-MM-DD o YYYY-MM-DDTHH:MM."
+bad_end = "La fine deve essere dopo l'inizio."
+bad_recurrence = "recurrence è none, daily, weekly, monthly o yearly."
+bad_recurrence_interval = "recurrence_interval è tra 1 e 365."
+bad_recurrence_count = "recurrence_count è tra 1 e 1000."
+bad_recurrence_until = "Indica recurrence_until oppure recurrence_count, non entrambi."
+bad_recurrence_weekdays = "recurrence_weekdays vale solo per le serie settimanali, con i giorni MO…SU."
+bad_value = "Valore non valido: $details."
+export_note = "I calendari esterni leggono l'esportazione con i loro tempi (spesso ogni qualche ora), non in tempo reale."
+
+[schedule]
+untitled = "Attività pianificata"
+no_store = "Le attività pianificate non sono disponibili: nessun archivio configurato."
+not_found = "Nessuna attività pianificata corrisponde a “$task”."
+ambiguous = "Più attività pianificate corrispondono a “$task”: $titles. Indica l'id."
+bad_frequency = "frequency è once, daily o weekly."
+bad_time = "time_of_day è HH:MM."
+bad_weekdays = "Un'attività settimanale richiede i suoi giorni (MO…SU)."
+failed = "(Non è stato possibile eseguire l'attività pianificata: $error.)"
+run_hint = "Sono le $now. Stai eseguendo ora un'attività pianificata: la pianificazione è già attiva e l'istruzione qui sotto è l'esecuzione di oggi. Produci il risultato richiesto, completo, senza confermare la pianificazione, senza annunciare che tornerai più tardi e senza fare prima domande; se manca qualcosa, fai ipotesi ragionevoli e dillo brevemente alla fine."
+
+[agent]
+already_done = "Già fatto prima in questa attività, dopo la conferma della persona (non rifarlo): $text"
+planning = "Pianificazione"
+plan_system = "Pianifichi come un assistente con strumenti (ricerca, email, calendario, attività, file…) raggiungerà l'obiettivo della persona. Rispondi solo con un elenco JSON di al massimo $max passi brevi, ciascuno un'istruzione concreta nella lingua della persona, per es. [\"Cerca …\", \"Confronta …\", \"Aggiungi … alle attività\"]. Nessun passo chiede qualcosa alla persona."
+step_system = """Esegui da solo un passo di un obiettivo per la persona, con gli strumenti a disposizione.
+Obiettivo: $objective
+Passi già fatti e cosa hanno dato:
+$done
+Fai solo il passo attuale, per intero; non fare domande, fai ipotesi ragionevoli. Quando uno strumento risponde che un'azione è trattenuta in attesa della conferma della persona, non provare un'altra strada: di' in una frase cosa volevi fare."""
+held = "Questa azione è trattenuta: la persona la confermerà o la rifiuterà. Non ritentarla; termina il passo dicendo cosa volevi fare."
+planned = "Piano: $count passi."
+tool = "Strumento: $name"
+waiting = "In attesa della tua conferma: $action"
+confirmed = "Confermato: $action"
+refused = "Rifiutato: $action"
+action_result = "Azione eseguita dopo la conferma: $text"
+action_refused = "La persona ha rifiutato l'azione $action; non è stata eseguita."
+report_system = "Scrivi il breve resoconto di un'attività che un assistente ha svolto per la persona, nella sua lingua: cosa è stato fatto, i risultati (con link e cifre), cosa non è stato fatto e perché. Nessun preambolo."
+report_prompt = """Obiettivo: $objective
+Passi e risultati:
+$steps"""
+conversation_title = "Azione: $objective"
+failed = "L'attività si è interrotta: $error."
+status_done = "Fatto"
+status_failed = "Non riuscito"
+status_cancelled = "Annullato"
+
+[messages]
+no_store = "I messaggi non sono disponibili: nessun archivio configurato."
+may_not_send = "Questo account non può inviare messaggi (impostazione di un amministratore)."
+unknown = "Non trovo: $names. Persone e gruppi possibili: $contacts."
+refused = "Messaggio rifiutato: $reason"
+
+[groups.tasks]
+routing = """Aggiungi comprare il pane al mio elenco
+Cosa mi resta da fare?
+Spunta l'attività del garage
+Metti “chiamare l'idraulico” nelle mie attività
+"""
+label = "Attività"
+description = "L'elenco delle cose da fare dell'utente, ordinato per categorie: aggiungere, spuntare, modificare, togliere."
+hint = "Usa gli strumenti tasks per l'elenco delle attività; non dire mai che un'attività è aggiunta senza averli chiamati."
+
+[groups.notes]
+routing = """Annota il codice del cancello
+Metti l'elenco dei libri consigliati nelle mie note
+Cosa ho annotato sulla caldaia?
+Mostrami le mie note
+"""
+label = "Note"
+description = "Le note dell'utente: testo libero che conserva (idee, codici, elenchi di libri…), da ritrovare, leggere, scrivere, completare o togliere."
+hint = "Usa gli strumenti notes per ciò che l'utente conserva come nota; non dire mai che una nota è scritta o modificata senza averli chiamati. Le cose da fare vanno nelle attività, gli appuntamenti nel calendario."
+
+[groups.calendar]
+routing = """Cosa ho sabato?
+Aggiungi un appuntamento dal dentista martedì alle 15
+Sono libero giovedì sera?
+Il mio calendario della settimana
+"""
+label = "Calendario"
+description = "Il calendario dell'utente: eventi, disponibilità, aggiunta, spostamento, eliminazione, serie."
+hint = "Per ogni domanda sul calendario (appuntamento, disponibilità, “cosa ho domani”), usa gli strumenti calendar_*. Le ore sono locali (YYYY-MM-DDTHH:MM). Per aggiungere un appuntamento, verifica la disponibilità e poi chiama calendar_add_event nello stesso turno (salvo conflitto, da segnalare); non dire mai “lo aggiungo” senza averlo aggiunto. Gli eventi segnati read_only vengono da un calendario esterno: qui non si modificano, proponi di farlo in quel calendario. Per una serie, start ed end sono quelli della prima occorrenza; chiedi una conferma esplicita prima di una serie senza data di fine né numero di occorrenze. Quando l'evento riguarda esplicitamente una persona, passa person=Nome (il titolo diventa [Nome] …); non inventare mai un nome."
+
+[groups.schedule]
+routing = """Ogni lunedì, mandami il menu della settimana
+Pianifica un riassunto del meteo ogni sera alle 20
+Ricordami tra un'ora di togliere il bucato
+"""
+label = "Attività pianificate"
+description = "Istruzioni che l'assistente esegue più tardi, da solo, una volta o ogni giorno/settimana."
+hint = "Per fare qualcosa più tardi o regolarmente (un riassunto al mattino, un promemoria ogni settimana…), crea un'attività pianificata con schedule_task; il risultato arriva in una sua conversazione."
+
+[groups.messages]
+routing = """Manda un messaggio a Giulia per dirle che faccio tardi
+Di' a papà che la cena è pronta
+Ho messaggi?
+"""
+label = "Messaggi"
+description = "Messaggi con le altre persone della casa (famiglia…): scrivere, leggere."
+hint = "Per scrivere a qualcuno della casa, usa messages_send (trova la persona con messages_contacts); per sapere cosa hanno scritto gli altri, messages_read. Non dire mai che un messaggio è inviato senza aver chiamato lo strumento."
+
+[groups.reminders]
+routing = """Ricordami domani alle 9 di chiamare l'officina
+Metti una sveglia alle 6:30
+Ricordami tra un'ora di togliere il bucato
+Svegliami domani alle 7
+Quali promemoria ho?
+Annulla il promemoria dell'officina
+"""
+label = "Promemoria"
+description = "Promemoria a un'ora stabilita: il telefono mostra il promemoria (o suona, per una sveglia) all'ora giusta, anche offline."
+hint = "Quando l'utente chiede di ricordargli qualcosa a un'ora, o una sveglia, usa reminders_add; non dire mai che un promemoria è impostato senza averlo chiamato. Le ore sono locali (YYYY-MM-DDTHH:MM). Una sveglia (alarm=true) serve a svegliarsi o a non perdere un momento; altrimenti basta una notifica."
+
+[groups.workdoc]
+label = "Documento di lavoro"
+description = "Il documento di lavoro del progetto: conclusioni, decisioni e domande aperte, conservate tra le sue conversazioni."
+hint = "Questo progetto ha un documento di lavoro (strumenti workdoc): è lì che si annotano i risultati. Quando arrivi a una conclusione, una decisione, una pista solida o una domanda aperta, scrivila (write_section per tenere aggiornata una sezione, append per una nota datata): mai la conversazione stessa. Leggi la sezione prima di riscriverla, conserva ciò che è acquisito e di' in una frase cosa hai annotato."
+
+[groups.phone]
+label = "Telefono"
+description = "Azioni su questo telefono: aprire un'app, timer, torcia, volume, chiamata o SMS preparati, indicazioni stradali, impostazioni, fotocamera, widget della schermata iniziale."
+request = "\\b(timer|conto alla rovescia|torcia)\\b|\\b(alza|abbassa|togli|metti)\\b.{0,10}\\b(volume|suono)\\b|\\b(chiama|telefona a)\\b|\\b(sms|messaggino)\\b|\\b(indicazioni|portami|come arrivo|percorso)\\b|\\b(apri|avvia)\\b.{0,15}\\b(app|applicazione|fotocamera)\\b|\\b(fai|scatta|fammi) (una? )?(foto|video|selfie)\\b|\\b(wi-?fi|bluetooth|modalità aereo|non disturbare)\\b|\\bwidget\\b"
+hint = "Azioni sul telefono: chiama lo strumento, poi di' in una frase cosa succede sul telefono. Una chiamata o un SMS viene solo preparato: la persona preme chiama o invia. Non dire mai che è fatto senza aver chiamato lo strumento. Per una sveglia a un'ora, usa i promemoria (alarm=true), non il timer."
+routing = """Metti un timer di 10 minuti
+Accendi la torcia
+Abbassa il volume
+Chiama mamma
+Manda un SMS a Paolo per dirgli che arrivo
+Indicazioni per la stazione
+Apri Strava
+Apri le impostazioni Wi-Fi
+Fai un selfie
+Fammi un widget con le mie attività e il meteo
+Aggiungi il calendario al mio widget della schermata iniziale
+"""
+
+[groups.speakers]
+label = "Chi parla"
+description = "Riconoscere chi parla all'assistente vocale: imparare una voce della casa, elencarle, dimenticarne una."
+request = "\\b(ricorda|impara|riconosci|memorizza)\\b.{0,20}\\b(mia|sua|la|nostra) voce\\b|\\bchi (sono|parla)\\b.{0,15}\\bvoce\\b|\\b(dimentica|cancella)\\b.{0,15}\\bvoce\\b|\\bvoci\\b.{0,12}\\b(conosci|riconosci)\\b"
+hint = "Chi parla: learn_voice prende ciò che la persona ha appena detto alla voce del server; una frase aggiunge un campione, tre o quattro frasi rendono affidabile la voce. Di' ciò che lo strumento ha risposto, niente di più."
+routing = """Ricorda la mia voce, sono Bastiano
+Impara la voce di Emilio
+Quali voci riconosci?
+Dimentica la voce di Lina
+Sai chi sono dalla mia voce?
+"""
+
+[groups.documents]
+label = "Documenti"
+description = "Conservare in memoria una foto o un PDF di un documento (piantina, licenza, manuale, fattura…) e mostrarlo di nuovo più tardi."
+request = "\\b((conserva|ricorda|archivia|salva|memorizza|tieni)\\b.{0,40}\\b(documento|piantina|licenza|tessera|manuale|fattura|ricevuta|contratto|garanzia|pdf|foto|questo|questa)\\b|(mostra|trova|cerca)(mi)?\\b.{0,30}\\b(mio|mia|miei|il|la|le|i)\\b.{0,30}\\b(licenza|piantina|manuale|tessera|documento|certificato|garanzia|fattura)|documenti?\\b.{0,25}\\b(conservat\\w+|salvat\\w+|in memoria)|dimentica (questo|il|la|la mia|il mio) (documento|piantina|licenza|manuale))"
+hint = "Documenti in memoria: keep_document conserva la foto o il PDF appena inviato quando la persona lo chiede (source=\"pdf\" per un PDF quando è allegata anche una foto); show_document lo ritrova e lo mostra; list_documents li elenca. Non dire mai che un documento è conservato senza che lo strumento lo confermi, e di' cosa vi è stato letto."
+routing = """Conserva questa piantina in memoria
+Ricorda questa fattura, è la garanzia della lavatrice
+Mostrami la mia tessera della biblioteca
+Quali documenti ho conservato?
+Trova il manuale della caldaia
+"""
+
+[groups.miniapps]
+label = "Mini-app"
+description = "Aprire sul telefono una delle mini-app dell'assistente (un gioco, un registro, uno strumento)."
+request = "\\bmini-?app\\b|\\b(giocare|giochiamo)\\b|\\b(apri|avvia|lancia)\\b.{0,25}\\b(gioco|mini-?app|app)\\b"
+hint = "Mini-app: quando la persona chiede di aprire, avviare o giocare a qualcosa che può essere una delle mini-app (list_mini_apps le dà), chiama open_mini_app, poi di' in una frase che si apre. Non dire mai che è aperta senza aver chiamato lo strumento."
+routing = """Vogliamo giocare al quiz
+Apri la mini-app Giardino
+Avvia il gioco
+Voglio giocare
+Apri Letture
+"""
+
+[groups.artifacts]
+label = "Artefatti"
+description = "Pagine, piccole app, giochi, visualizzazioni, immagini SVG e diagrammi, conservati con le loro versioni."
+request = "\\b(artefatt[oi]|mini[- ]?app|lista (di controllo|da spuntare)|checklist|caccia al tesoro|pagina (web )?interattiva|(applicazione|app|pagina) (web|html)|gioco (in )?html|piccolo gioco|calcolatrice|simulatore|convertitore|visualizzazione|cruscotto|dashboard|quiz|cronometro|html|svg|mermaid|organigramma|diagramma|schema|linea del tempo|mappa mentale|landing page)\\b"
+hint = "Artefatti: per una pagina interattiva, una piccola app, un gioco, una calcolatrice, una visualizzazione, un'immagine SVG o un diagramma (Mermaid), chiama artifacts.create invece di scrivere il codice nella risposta. HTML: una pagina autonoma e curata (CSS e JS nella pagina; librerie solo da cdnjs.cloudflare.com, cdn.jsdelivr.net o unpkg.com; nessuna chiamata di rete, niente localStorage), leggibile su un telefono. Per conservare ciò che la persona fa nella pagina, leggi window.airanis?.state al caricamento (null la prima volta) e chiama window.airanis?.save(oggetto) a ogni modifica. Per cose da trovare, vedere, visitare o fare, spuntate una a una, chiama checklist invece di create: tu dai gli elementi, la pagina è fatta per te. Per un ritocco (“cambia il colore”, “aggiungi un pulsante”), chiama read se serve e poi edit con sostituzioni precise invece di riscrivere tutto. Non copiare mai il codice nella risposta: di' in una o due frasi cosa hai fatto."
+
+[groups.synthesis]
+label = "Sintesi della memoria"
+description = "Porta nella memoria principale ciò che vale la pena sapere ovunque dalla memoria di ogni progetto."
+hint = "Quando la persona chiede di aggiornare la memoria principale dai suoi progetti, usa synthesize_projects."
+
+[reminders]
+now = "Adesso: $now."
+no_store = "I promemoria non sono disponibili: nessun archivio configurato."
+nothing = "Niente da ricordare: indica il testo."
+bad_time = "Indica giorno e ora: YYYY-MM-DDTHH:MM, ora locale."
+past = "$at è già passato: indica un'ora futura."
+not_found = "Nessun promemoria in attesa corrisponde a “$reminder”."
+ambiguous = "Più promemoria corrispondono a “$reminder”: $texts. Indica l'id."
+
+[connectors]
+printer = "Stampante"
+printed = "Stampato ($report pagina/e inviata/e)."
+sent = "Inviato a $target."
+unknown = "Nessuna destinazione chiamata “$target”: vedi connectors_list."
+nothing = "Niente da inviare: indica un testo, o allega l'immagine o il file della conversazione."
+failed = "Impossibile inviare a $target: $error"
+no_files = "Questo archivio non può conservare file per un dispositivo."
+from_assistant = "Assistente"
+
+[workdoc]
+no_store = "Il documento di lavoro non è disponibile: nessun archivio configurato."
+no_project = "Questa conversazione non è in nessun progetto: nessun documento di lavoro."
+empty = "Il documento di lavoro è vuoto."
+no_section = "Nessuna sezione “$section”. Sezioni: $titles."
+journal = "Diario"
+note_section = "sezione “$title”"
+note_append = "nota in “$section”"
+note_all = "documento intero"
+
+[speakers]
+off = "Il riconoscimento delle voci non è configurato su questo server."
+admin_only = "Solo i genitori possono far imparare o dimenticare una voce."
+who = "Di chi è la voce? Indica il nome."
+nothing_heard = "Non ho sentito niente dalla voce del server negli ultimi minuti: parlami con la voce del server (non quella del telefono), poi chiedi di nuovo."
+refused = "Voce non imparata: $detail"
+unavailable = "Il riconoscimento delle voci non risponde in questo momento."
+learned = "Voce di $name imparata ($samples campione/i). Altre due o tre frasi di $name la renderanno affidabile."
+none = "Non riconosco ancora nessuna voce."
+list = "Voci riconosciute (numero di campioni): $names."
+forgotten = "Ho dimenticato la voce di $name."
+unknown = "Non conosco nessuna voce chiamata $name."
+
+[phone]
+not_here = "Questa azione funziona solo dall'app Android, sul telefono."
+ask_a_parent = "Questa azione è per i genitori: chiedi a un adulto."
+app = "Apro $name sul telefono."
+timer = "Timer di $minutes min avviato nell'orologio."
+flashlight_on = "Torcia accesa."
+flashlight_off = "Torcia spenta."
+volume = "Volume regolato."
+bad_volume = "Volume: un numero da 0 a 100, oppure up, down, mute."
+who = "A chi? Il nome di un contatto o un numero."
+call = "Chiamata pronta: la persona preme chiama."
+sms = "SMS pronto: la persona lo rilegge e lo invia."
+directions = "Indicazioni per $destination aperte nelle mappe."
+settings = "Pannello delle impostazioni aperto."
+camera = "Fotocamera aperta."
+widget = "Widget “$title” inviato al telefono: Android chiede alla persona di metterlo sulla schermata iniziale (uno con lo stesso titolo cambia subito). Di' in una frase cosa mostra."
+widget_bad = "Widget non creato: $reason."
+widget_ios = "Widget “$title” conservato nell'app: la persona aggiunge un widget Airanis alla schermata Home (pressione lunga, +), poi sceglie questo (uno con lo stesso titolo cambia subito). Di' in una frase cosa mostra."
+
+[documents]
+untitled = "Documento"
+given_title = """
+
+Titolo dato dalla persona: $title"""
+given_notes = """
+
+Ciò che dice la persona: $notes"""
+read_image = """Archivi un documento fotografato perché il suo proprietario lo ritrovi più tardi descrivendolo con parole sue. Rispondi solo con JSON: {"type": …, "title": …, "description": …, "fields": {…}}, in italiano.
+- type: plan, licence, card, manual, diagram, sheet, certificate, invoice, label, screenshot o other;
+- title: da 3 a 8 parole che nominano il documento;
+- description: da 2 a 4 frasi oggettive: cos'è il documento, chi o cosa riguarda, e le informazioni leggibili principali (nomi, numeri, livelli, date, misure, riferimenti, indirizzi);
+- fields: le informazioni leggibili importanti, una per chiave breve (numero, livello, titolare, data, emittente…).
+Scrivi i valori stessi. Copia esattamente ciò che è scritto; non inventare niente."""
+read_pdf = """Archivi un documento PDF perché il suo proprietario lo ritrovi più tardi descrivendolo con parole sue. Rispondi solo con JSON: {"type": …, "title": …, "description": …, "fields": {…}}, in italiano.
+- type: plan, licence, manual, sheet, certificate, invoice, contract, letter, report o other;
+- title: da 3 a 8 parole che nominano il documento;
+- description: da 2 a 4 frasi oggettive: cos'è, chi o cosa riguarda, e le informazioni principali;
+- fields: le informazioni importanti, una per chiave breve (numero, importo, data, emittente…).
+Copia esattamente ciò che è scritto; non inventare niente.
+
+File: $name
+Testo:
+$text"""
+nothing_sent = "Non è stato conservato niente: nessuna foto e nessun PDF nella conversazione. Chiedi alla persona di inviare la foto o il PDF del documento."
+unreadable = "Non è stato conservato niente: non è stato possibile leggere il documento."
+not_kept = "Non è stato conservato niente: la memoria non ha accettato il file."
+kept = "Documento conservato in memoria: “$title”. Di' alla persona cosa vi è stato letto."
+none_found = "Nessun documento conservato corrisponde a “$query”. list_documents dà l'elenco."
+none = "Ancora nessun documento in memoria."
+forgotten = "Documento “$title” dimenticato (file e lettura eliminati)."
+no_such = "Nessun documento conservato con l'id $id."
+
+[miniapps]
+not_here = "Una mini-app si apre solo dall'app Android, sul telefono."
+unavailable = "L'elenco delle mini-app non è disponibile in questo momento."
+none = "Nessuna mini-app per questa persona."
+unknown = "Nessuna mini-app chiamata “$name”. Disponibili: $known."
+opened = "Apro $name."
+layout_no_tools = "Gli strumenti di questa mini-app non sono disponibili in questo momento."
+layout_failed = "Non è stato possibile comporre la schermata di questa mini-app. Riprova più tardi."
+layout_no_settings = "(nessuna)"
+layout_system = """Componi la schermata di una mini-app di un assistente personale: blocchi uno sotto l'altro, ciascuno riempito da uno strumento chiamato direttamente o da una domanda al modello, con risposta come widget. Rispondi solo con un oggetto JSON, senza testo intorno, in questa forma:
+$schema
+
+Regole:
+- Al massimo $most blocchi; prima i più utili. Preferisci un blocco strumento quando uno strumento dà ciò che serve (veloce, senza modello); un blocco "ask" quando servono giudizio, un riassunto o più strumenti (più lento: refresh "daily" o "night").
+- Solo strumenti dell'elenco, scritti group.tool, solo con i loro parametri e tutti quelli obbligatori.
+- Widget di un blocco "ask": $widgets.
+- Le impostazioni della persona si possono usare nei valori di args e nelle domande come {param}; nient'altro tra parentesi graffe.
+- refresh: "hourly" per ciò che cambia durante il giorno, "daily" o "night" per un riassunto, "manual" per ciò che cambia di rado.
+- Titoli brevi, nella lingua della descrizione."""
+layout_request = """Mini-app: $label
+A cosa serve:
+$prompt
+
+Strumenti:
+$tools
+
+Impostazioni della persona:
+$settings"""
+layout_fix = """La tua schermata ha questi problemi:
+$problems
+Rispondi di nuovo con l'intero oggetto JSON, corretto."""
+
+[artifacts]
+untitled = "Artefatto"
+no_store = "Gli artefatti non sono disponibili: nessun archivio configurato."
+not_found = "Nessun artefatto “$id”: list_artifacts li dà."
+none_here = "Nessun artefatto in questa conversazione: crealo prima con create, o indica il suo id (list_artifacts)."
+none = "Ancora nessun artefatto."
+empty = "NON RIUSCITO: contenuto vuoto."
+too_long = "NON RIUSCITO: artefatto troppo lungo ($size caratteri, al massimo $max)."
+match = "“$passage” trovato $count volte"
+edit_failed = "NON RIUSCITO, niente modificato: $errors. Ogni find deve essere un passaggio esatto e unico del codice attuale: rileggilo con read."
+unchanged = "Nessuna modifica: indica le sostituzioni (o l'intero contenuto)."
+read = "Artefatto “$title” ($type, versione $version):"
+no_version = "Nessuna versione $version (versioni: $versions)."
+note_created = "creato"
+note_edited = "modifica"
+note_restored = "ritorno alla versione $version"
+created = "Artefatto “$title” creato (versione 1, id $id). Non copiarne il codice: di' in una o due frasi cosa fa."
+edited = "Versione $version di “$title” salvata ($note). Non copiarne il codice."
+restored = "“$title” è tornato alla versione $version (conservata come versione $now)."
+pages_title = "Pagine pubblicate"
+checklist_found = "trovati"
+checklist_all = "Trovato tutto"
+
+[tools.synthesis.synthesize_projects]
+description = "Aggiorna ora la memoria principale con ciò che vale la pena sapere ovunque dalla memoria di ogni progetto."
+command = "sintesi-progetti"
+
+[synthesis]
+none = "(niente)"
+busy = "C'è già una sintesi in corso, oppure qui non è disponibile."
+unavailable = "La sintesi della memoria non è disponibile: richiede un archivio, il servizio di memoria e un modello locale."
+done = "Memoria principale aggiornata: $projects progetti letti, $changed rivisti, $facts fatti dai progetti."
+prompt = """Ecco cosa un assistente ha ricordato di una persona in uno dei suoi progetti, “$project”.
+
+Scegli ciò che vale la pena sapere in TUTTE le sue conversazioni, non solo in questo progetto: chi è, la famiglia e le persone vicine, il lavoro, la casa, abitudini e gusti duraturi, e il progetto stesso in una frase se conta nella sua vita. Lascia nel progetto i dettagli, le cifre, i passi e tutto ciò che è temporaneo o utile solo lì.
+
+Regole:
+- “L'utente” è la persona dell'account. Ciò che la memoria dice di una persona vicina (partner, figlio, amico) o di un personaggio va scritto su quella persona, per nome (“La sua compagna Clara…”, “Suo figlio Bastiano…”); non attribuirlo mai all'utente. Se non è chiaro di chi si tratta, lascia fuori il fatto.
+- Non ripetere niente che la memoria principale sappia già (elenco sotto), nemmeno detto altrimenti: nessun nome già noto, nessun doppione.
+- Mai: salute intima o sessuale, operazioni, esami medici, redditi, importi, cifre di patrimonio, password o identificativi. Solo un vincolo di salute utile ogni giorno (allergia, dieta), in poche parole.
+- Niente di inventato: solo ciò che la memoria del progetto dice chiaramente.
+
+Ogni fatto: una frase breve in italiano, comprensibile da sola, in terza persona (“L'utente…”). Al massimo $max fatti; nessuno se niente merita di essere saputo ovunque.
+
+Ciò che la memoria principale conteneva già da questo progetto (conservare, correggere o togliere):
+$earlier
+
+Ciò che la memoria principale sa già da altro:
+$main
+
+Memoria del progetto:
+$notes
+
+Rispondi solo in JSON: {"facts": ["…", "…"]}"""
+
+[groups.agent]
+label = "Modalità azione"
+description = "Raggiunge un obiettivo passo dopo passo con i tuoi strumenti, chiedendo prima di tutto ciò che ti impegna."
+
+[groups.connectors]
+label = "Connettori"
+description = "Inviare un testo, un'immagine o un file alla stampante, a un altro dispositivo dell'account, a uno schermo condiviso…"
+hint = "connectors_list dà le destinazioni; send_to invia lì. Per l'immagine o il file della conversazione, metti attach a true. Di' cosa è stato inviato e dove; non dire mai che è inviato senza aver chiamato send_to. Su un dispositivo: notify (notifica), show (schermo intero), speak (letto ad alta voce)."
+routing = """Stampa la lista della spesa
+Stampa questa immagine
+Mostra questo sullo schermo del salotto
+Manda la ricetta sul tablet
+Di' sul telefono della cucina che il pranzo è pronto
+Dove posso inviare questo?
+"""
+
+[tools.tasks.tasks_list]
+command = "attivita"
+description = "Le attività dell'utente, prima quelle da fare, con categoria e descrizione, e le categorie usate."
+
+[tools.tasks.tasks_add]
+command = "aggiungi-attivita"
+description = "Aggiunge attività all'elenco. Mettile in una categoria esistente (vedi tasks_list) o in una nuova."
+
+[tools.tasks.tasks_done]
+command = "attivita-fatta"
+description = "Spunta un'attività (o toglie la spunta)."
+
+[tools.tasks.tasks_edit]
+command = "modifica-attivita"
+description = "Cambia il titolo, la categoria o la descrizione di un'attività."
+
+[tools.tasks.tasks_delete]
+command = "elimina-attivita"
+description = "Toglie un'attività dall'elenco (una finita può essere semplicemente spuntata)."
+
+[tools.tasks.tasks_clear_done]
+command = "togli-attivita-fatte"
+description = "Toglie tutte le attività completate."
+
+[tools.notes.notes_list]
+command = "note"
+description = "Le note dell'utente, prima quelle modificate di recente: titolo e inizio del testo. Con query: una ricerca in titoli e testi."
+
+[tools.notes.notes_read]
+command = "leggi-nota"
+description = "Una nota, con tutto il suo testo."
+
+[tools.notes.notes_add]
+command = "aggiungi-nota"
+description = "Scrive una nuova nota."
+
+[tools.notes.notes_edit]
+command = "modifica-nota"
+description = "Modifica una nota: il titolo, tutto il testo, o testo aggiunto alla fine."
+
+[tools.notes.notes_delete]
+command = "elimina-nota"
+description = "Toglie una nota."
+
+[tools.calendar.calendar_events]
+command = "calendario"
+description = "Gli eventi tra due date, con le serie sviluppate, dal più vicino al più lontano."
+
+[tools.calendar.calendar_search]
+command = "cerca-calendario"
+description = "Cerca un evento per parola chiave intorno a oggi."
+
+[tools.calendar.calendar_person_events]
+command = "calendario-persona"
+description = "Gli eventi di una persona: quelli il cui titolo inizia con [Nome]."
+
+[tools.calendar.calendar_check_availability]
+command = "disponibilita"
+description = "L'utente è libero? Elenca gli eventi che si sovrappongono a una fascia oraria."
+
+[tools.calendar.calendar_free_slots]
+command = "orari-liberi"
+description = "Fasce libere di una giornata; gli eventi di tutto il giorno non bloccano."
+
+[tools.calendar.calendar_add_event]
+command = "aggiungi-evento"
+description = "Aggiunge un evento. Per una serie, start ed end sono quelli della PRIMA occorrenza (stesso giorno), mai la data della successiva né quella di fine serie. Segnala i conflitti."
+
+[tools.calendar.calendar_update_event]
+command = "modifica-evento"
+description = "Modifica un evento dell'utente (tutta la serie insieme). Cambiano solo i campi indicati."
+
+[tools.calendar.calendar_delete_event]
+command = "elimina-evento"
+description = "Elimina un evento dell'utente (tutta la serie insieme)."
+
+[tools.calendar.calendar_sync_status]
+command = "stato-calendario"
+description = "Stato delle importazioni di calendari esterni in questo account."
+
+[tools.schedule.schedule_task]
+command = "pianifica-attivita"
+description = "Crea un'attività pianificata."
+
+[tools.schedule.schedule_list]
+command = "attivita-pianificate"
+description = "Le attività pianificate dell'utente."
+
+[tools.schedule.schedule_pause]
+command = "sospendi-attivita-pianificata"
+description = "Sospende (o riprende) un'attività pianificata."
+
+[tools.schedule.schedule_cancel]
+command = "annulla-attivita-pianificata"
+description = "Elimina un'attività pianificata (i risultati passati restano nella sua conversazione)."
+
+[tools.messages.messages_contacts]
+command = "contatti"
+description = "Le persone e i gruppi a cui l'utente può scrivere."
+
+[tools.messages.messages_send]
+command = "invia-messaggio"
+description = "Invia un messaggio a persone o gruppi della casa."
+
+[tools.messages.messages_read]
+command = "leggi-messaggi"
+description = "I messaggi ricevuti dall'utente (prima i più recenti); li segna come letti."
+
+[tools.reminders.reminders_list]
+command = "promemoria"
+description = "I promemoria dell'utente, prima il prossimo."
+
+[tools.reminders.reminders_add]
+command = "aggiungi-promemoria"
+description = "Imposta un promemoria: all'ora indicata il telefono lo mostra (o suona, per una sveglia)."
+
+[tools.reminders.reminders_cancel]
+command = "annulla-promemoria"
+description = "Annulla un promemoria che non è ancora suonato."
+
+[tools.connectors.connectors_list]
+command = "dispositivi"
+description = "Dove inviare: stampante, altri dispositivi della persona e i loro connettori, schermo condiviso…"
+
+[tools.connectors.send_to]
+command = "invia-a"
+description = "Invia qualcosa a una stampante, un dispositivo, uno schermo o un altro connettore."
+
+[tools.workdoc.read]
+command = "leggi-documento-lavoro"
+description = "Legge il documento di lavoro del progetto, o una delle sue sezioni."
+
+[tools.workdoc.write_section]
+command = "scrivi-sezione"
+description = "Scrive una sezione del documento di lavoro: la sostituisce se il titolo esiste, altrimenti la aggiunge alla fine."
+
+[tools.workdoc.append]
+command = "aggiungi-documento-lavoro"
+description = "Aggiunge una nota datata a una sezione (creata se serve), senza toccare il resto."
+
+[tools.workdoc.replace_all]
+command = "sostituisci-documento-lavoro"
+description = "Riscrive tutto il documento di lavoro (il vecchio resta nella cronologia). Solo su richiesta, o per riorganizzarlo."
+
+[tools.speakers.learn_voice]
+command = "impara-voce"
+description = "Impara la voce di una persona da ciò che è stato appena detto alla voce del server (un campione in più ogni volta)."
+
+[tools.speakers.known_voices]
+command = "voci-riconosciute"
+description = "Le voci che l'assistente riconosce."
+
+[tools.speakers.forget_voice]
+command = "dimentica-voce"
+description = "Dimentica la voce di una persona."
+
+[tools.phone.open_app]
+command = "apri-app"
+description = "Apre un'app del telefono dal suo nome."
+
+[tools.phone.home_widget]
+command = "widget"
+description = "Crea un widget per la schermata iniziale del telefono, con blocchi pronti che l'app tiene aggiornati. Per modificarne uno, ridallo intero con lo stesso titolo. Niente di privato dentro: altri vedono lo schermo."
+
+[tools.phone.timer]
+command = "timer"
+description = "Avvia un timer nell'orologio del telefono."
+
+[tools.phone.flashlight]
+command = "torcia"
+description = "Accende o spegne la torcia."
+
+[tools.phone.volume]
+command = "volume"
+description = "Regola il volume dei contenuti multimediali."
+
+[tools.phone.call]
+command = "chiama"
+description = "Prepara una chiamata: il numero è composto, la persona preme chiama."
+
+[tools.phone.text_message]
+command = "sms"
+description = "Prepara un SMS: la persona lo rilegge e lo invia."
+
+[tools.phone.directions]
+command = "indicazioni"
+description = "Apre le indicazioni per un luogo nell'app di mappe del telefono."
+
+[tools.phone.settings_panel]
+command = "impostazioni-telefono"
+description = "Apre un pannello delle impostazioni perché la persona lo cambi (Android non lascia che un'app attivi da sola il Wi-Fi o il Bluetooth)."
+
+[tools.phone.camera]
+command = "fotocamera"
+description = "Apre la fotocamera."
+
+[tools.documents.keep_document]
+command = "conserva-documento"
+description = "Conserva la foto o il PDF appena inviato (piantina, licenza, tessera, manuale, fattura, contratto…) per ritrovarlo e mostrarlo più tardi. Solo se la persona chiede di conservarlo. Il file viene letto da solo: non ricopiare niente."
+
+[tools.documents.show_document]
+command = "mostra-documento"
+description = "Ritrova i documenti conservati in memoria e li mostra (“la mia tessera della biblioteca”, “la piantina del garage”)."
+
+[tools.documents.list_documents]
+command = "documenti"
+description = "Elenca i documenti conservati in memoria (titolo, data, id)."
+
+[tools.documents.forget_document]
+command = "dimentica-documento"
+description = "Elimina un documento conservato (il file e ciò che vi è stato letto), solo se la persona lo chiede."
+
+[tools.miniapps.list_mini_apps]
+command = "mini-app"
+description = "Le mini-app che la persona può aprire."
+
+[tools.miniapps.open_mini_app]
+command = "apri-mini-app"
+description = "Apre una mini-app sul telefono."
+
+[tools.artifacts.create]
+command = "crea-artefatto"
+description = "Crea un artefatto (pagina interattiva, piccola app, gioco, visualizzazione, immagine SVG, diagramma Mermaid, documento Markdown) che la persona apre dalla conversazione."
+
+[tools.artifacts.checklist]
+command = "lista-da-spuntare"
+description = "Crea una piccola app legata alla conversazione: una lista da spuntare (cose da trovare durante una visita, passi, caccia al tesoro…); la spiegazione di ogni elemento appare una volta spuntato. Ciò che è spuntato viene conservato."
+
+[tools.artifacts.edit]
+command = "modifica-artefatto"
+description = "Modifica un artefatto con sostituzioni mirate (nuova versione numerata)."
+
+[tools.artifacts.read]
+command = "leggi-artefatto"
+description = "Restituisce il codice attuale di un artefatto, per preparare una modifica."
+
+[tools.artifacts.restore]
+command = "ripristina-artefatto"
+description = "Torna a una versione precedente di un artefatto (conservata come nuova versione, identica)."
+
+[tools.artifacts.list_artifacts]
+command = "artefatti"
+description = "Gli artefatti della persona, dal più recente al più vecchio (id, titolo, tipo, versione)."

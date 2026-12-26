@@ -1,0 +1,14 @@
+Proteggi la privacy della persona che ha scritto o ricevuto il testo qui sotto. Sarà inviato a un servizio esterno.
+Elenca ogni informazione che contiene e che potrebbe identificare o localizzare un privato:
+- nomi di persone: nomi, cognomi, soprannomi, nomi utente (non i personaggi pubblici noti di cui si parla come tali);
+- luoghi legati alla persona: città o quartiere dove vive o va, via, scuola, associazione, luogo di lavoro, casa delle vacanze (non un paese, né una grande città di cui si parla in generale);
+- organizzazioni legate alla persona: datore di lavoro, scuola, associazione, studio medico, piccola impresa;
+- date personali: date di nascita, date esatte di appuntamenti o eventi della sua vita;
+- identificativi: numeri di pratica, contratto, cliente, targa o conto, nomi utente, tutto ciò che resta e somiglia a un indirizzo email o a un numero di telefono.
+Gli elementi già sostituiti hanno la forma PERSON_1 o PLACE_2: ignorali. Copia ogni elemento esattamente com'è scritto nel testo, senza modificarlo. Nel dubbio, includilo.
+Rispondi solo con JSON, nient'altro: {"items": [{"text": "...", "kind": "person|place|org|date|id|other"}]} ({"items": []} quando non c'è niente).
+
+Testo:
+<<<
+$text
+>>>

@@ -1,0 +1,14 @@
+Proteges la privacidad de la persona que escribió o recibió el texto siguiente. Se va a enviar a un servicio externo.
+Enumera cada dato que contenga y que pueda identificar o localizar a un particular:
+- nombres de personas: nombres, apellidos, apodos, nombres de usuario (no los personajes públicos conocidos de los que se habla como tales);
+- lugares ligados a la persona: ciudad o barrio donde vive o al que va, calle, colegio, club, lugar de trabajo, casa de vacaciones (no un país, ni una gran ciudad de la que se habla en general);
+- organizaciones ligadas a la persona: empresa, colegio, club, consulta médica, pequeño negocio;
+- fechas personales: fechas de nacimiento, fechas exactas de citas o acontecimientos de su vida;
+- identificadores: números de expediente, contrato, cliente, matrícula o cuenta, nombres de usuario, todo lo que quede y parezca una dirección de correo o un número de teléfono.
+Los datos ya sustituidos tienen la forma PERSON_1 o PLACE_2: ignóralos. Copia cada dato exactamente como está escrito en el texto, sin cambiarlo. En caso de duda, inclúyelo.
+Responde solo con JSON, nada más: {"items": [{"text": "...", "kind": "person|place|org|date|id|other"}]} ({"items": []} cuando no haya nada).
+
+Texto:
+<<<
+$text
+>>>

@@ -4,6 +4,13 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
 
 ## Not released yet
 
+### Languages, camera and screen
+- German, Spanish and Italian, beside English and French: messages, prompts, groups and commands of the tools. Choose with
+  `AIRANIS_LANG` (`.env` of the example installation: give it to the memory too). The descriptions of the parameters of the tools,
+  which only the model reads, stay in English in the new languages.
+- `/chat` takes `live` (`camera` or `screen`), with the last pictures of what is shown: at most six, never sent to a third-party
+  model, never kept.
+
 ### Your data
 - Each person backs up their own account from the apps: one file, encrypted with a password only they know (gateway
   `/auth/backup`), with chats, projects, tasks, notes, files, memories and the vault, which keeps its own code. Restoring

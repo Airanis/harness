@@ -314,7 +314,7 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
         ctx = Context(user_id=base.user_id, profile=base.profile, anonymous=base.anonymous, groups=base.groups,
                       provenance=req.provenance or base.provenance, memories=[] if base.anonymous else req.memories,
                       shared=[] if base.anonymous else req.shared[:10],
-                      conversation=req.conversation[:80], project=req.project[:80], images=list(req.images),
+                      conversation=req.conversation[:80], project=req.project[:80], images=[] if req.live else list(req.images),
                       files=[f for f in req.files if isinstance(f, dict) and f.get("data")], said=last_said(req.messages))
 
         async def stream():

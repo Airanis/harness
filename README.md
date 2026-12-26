@@ -200,7 +200,7 @@ printer = true                    # look for a printer on the local network (the
 
 Nothing the model reads is written in the code: the system prompt, the memory preamble, error messages for
 tools, and the label, description, hint, refusal and trigger expression of every tool group live in
-`airanis_harness/texts/<lang>.toml` (English and French ship). Choose the language with `[texts] lang` (or
+`airanis_harness/texts/<lang>.toml` (English, French, German, Spanish and Italian ship). Choose the language with `[texts] lang` (or
 `AIRANIS_LANG`), and put your own files in `[texts] dirs` to change any of them without forking:
 
 ```toml
