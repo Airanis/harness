@@ -9,6 +9,13 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
   `/auth/backup`), with chats, projects, tasks, notes, files, memories and the vault, which keeps its own code. Restoring
   brings back what was deleted or lost, here or on another server, and never replaces something newer. Update the gateway,
   the store and the memory together. The HTTPS proxy in front must accept large uploads on `/auth/backup`.
+- Sealed things: what a person encrypts on their device, with a key the server never has; the store keeps it without being
+  able to read it. Backups made before may still hold the clear copy.
+
+### Notifications
+- Each person chooses, for each device, which kinds it receives and whether they show their content (store `/push/devices`).
+- A live channel for the desktop app and browsers without a push service (store `/push/live`); reminders reach them too.
+  The HTTPS proxy in front must not buffer this answer.
 
 ### Answers
 - When the model says it started some work (a training, a video, a search…) while no tool ran, the answer says that nothing was
@@ -25,6 +32,9 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
   answers; if not, puts the version before and its data back.
 - The state of the server for administrators, in the apps: services, disk, last backup, HTTPS certificates, new versions
   (gateway `/admin/state`). Nothing leaves the server for it.
+- Administrators are notified when something goes wrong; `[state] alerts = false` turns it off (gateway).
+- `sudo ./airanis.sh care on`: a backup every night, and backup and update buttons in the apps. The services cannot ask
+  the machine for anything else.
 
 ### Tools
 - `create` (mcp): pictures, texts read aloud, sounds, music and short videos, made by the models you already run (ComfyUI, Stable
