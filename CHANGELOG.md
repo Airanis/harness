@@ -10,6 +10,10 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
   brings back what was deleted or lost, here or on another server, and never replaces something newer. Update the gateway,
   the store and the memory together. The HTTPS proxy in front must accept large uploads on `/auth/backup`.
 
+### Assistants
+- The store shares assistants between people, as it does chats and projects. If your `store.toml` has `[sharing] kinds`, add
+  `"assistant"` to it. `GET /shared` gives them only to the apps that ask (`kinds`).
+
 ### Care of the server
 - `airanis.sh backup`, `check` and `restore`: the whole installation in one encrypted file, read back after it is made
   ([guide](https://airanis.org/install-server.html#backup)).
