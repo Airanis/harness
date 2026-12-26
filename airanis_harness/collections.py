@@ -1,0 +1,152 @@
+"""Collections of pictures kept by a tool server, shown by the apps as one more tab of the library.
+
+An MCP server of the installation that keeps named sets of pictures with a caption each (the datasets of a trainer, the
+albums of a frame…) says so in harness.toml: [mcp.<name>] collections = "Albums", the name of the tab. The apps then offer
+to put any picture in one of them, and draw the server's own buttons (actions) and its work in progress (jobs): what they
+are for is the server's business, nothing of it is written here nor in the apps.
+
+    GET  /collections                                       {items: [{group, label}]} those the caller may use
+    GET  /collections/{group}                               collection_list
+    GET  /collections/{group}/show?name=                    collection_show
+    GET  /collections/{group}/file?name=&id=[&small=1]      collection_file, as the picture itself
+    POST /collections/{group}/add        file, name, create collection_add
+    POST /collections/{group}/caption    {name, id, text}   collection_caption
+    POST /collections/{group}/describe   {name, id}         collection_describe: a caption proposed, not kept
+    POST /collections/{group}/remove     {name, ids}        collection_remove
+    POST /collections/{group}/action     {name, action, values}   collection_action
+    POST /collections/{group}/stop       {name, job}        collection_stop
+
+The server has these tools; each answers a JSON object, {"error": "…"} when it cannot (the person reads it):
+
+    collection_list()                        {ready, message, items: [{name, count}]}; ready false: closed, message says why
+    collection_show(name)                    {items: [{id, caption}], actions: [action], jobs: [job]}
+    collection_file(name, id, small)         {type, data (base64)}
+    collection_add(name, create, files)      {name, count, message}; name: the one kept (it may be tidied up)
+    collection_caption(name, id, text)       {}
+    collection_describe(name, id)            {text}
+    collection_remove(name, ids)             {}
+    collection_action(name, action, values)  {message}
+    collection_stop(name, job)               {message}
+
+    action: {id, label, hint, button, fields: [{id, label, type: text | number | bool | choice, value, hint, options: [{id, label}]}]}
+    job:    {id, label, state: running | done | failed | stopped, detail, progress (0 to 100, or null), stop: may be stopped}
+
+They are not offered to the model, nor listed among the tools: only these routes call them.
+"""
+from __future__ import annotations
+
+import asyncio
+import base64
+import json
+import logging
+
+from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
+from pydantic import BaseModel
+
+logger = logging.getLogger("airanis.collections")
+PREFIX = "collection_"
+MAX_BYTES = 25 * 1024 * 1024
+PICTURES = ("image/jpeg", "image/png", "image/webp", "image/gif")     # never a page the browser would open as ours
+
+
+class Caption(BaseModel):
+    name: str
+    id: str
+    text: str = ""
+
+
+class Remove(BaseModel):
+    name: str
+    ids: list[str]
+
+
+class Action(BaseModel):
+    name: str
+    action: str
+    values: dict = {}
+
+
+class Stop(BaseModel):
+    name: str
+    job: str
+
+
+def router(toolbox) -> APIRouter:
+    r = APIRouter(prefix="/collections")
+
+    def mine(request: Request) -> dict:
+        ctx = request.state.ctx
+        if ctx.anonymous or not ctx.user_id:
+            raise HTTPException(401, "sign-in required")
+        return {g: s for g, s in toolbox.mcp.items() if getattr(s.cfg, "collections", "") and s.trusted and s.allowed(ctx)}
+
+    async def call(request: Request, group: str, tool: str, **args) -> dict:
+        server = mine(request).get(group)
+        if server is None:
+            raise HTTPException(404, f"no collections in {group!r}")
+        from .tools import Failed                         # here: tools leaves these tools out by our PREFIX
+        try:
+            text = await asyncio.wait_for(server.call(PREFIX + tool, args), toolbox.timeout)
+            answer = None if isinstance(text, Failed) else json.loads(text)
+        except asyncio.TimeoutError:
+            raise HTTPException(504, "the server took too long")
+        except Exception as exc:  # noqa: BLE001  down, or not JSON
+            logger.warning("%s.%s failed: %s", group, tool, type(exc).__name__)
+            answer = None
+        if not isinstance(answer, dict):
+            raise HTTPException(502, "the server did not answer")
+        if answer.get("error"):
+            raise HTTPException(400, str(answer["error"])[:500])
+        return answer
+
+    @r.get("")
+    async def groups(request: Request) -> dict:
+        from .texts import group_text
+        return {"items": [{"group": g, "label": group_text(g, "collections", s.cfg.collections)} for g, s in mine(request).items()]}
+
+    @r.get("/{group}")
+    async def names(group: str, request: Request) -> dict:
+        return await call(request, group, "list")
+
+    @r.get("/{group}/show")
+    async def show(group: str, name: str, request: Request) -> dict:
+        return await call(request, group, "show", name=name)
+
+    @r.get("/{group}/file")
+    async def file(group: str, name: str, id: str, request: Request, small: bool = False) -> Response:
+        d = await call(request, group, "file", name=name, id=id, small=small)
+        kind = str(d.get("type") or "")
+        if kind not in PICTURES:
+            raise HTTPException(502, "not a picture")
+        return Response(base64.b64decode(d.get("data") or ""), media_type=kind,
+                        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+    @r.post("/{group}/add")
+    async def add(group: str, request: Request, file: UploadFile = File(...), name: str = Form(...), create: bool = Form(False)) -> dict:
+        data = await file.read()
+        if len(data) > MAX_BYTES:
+            raise HTTPException(413, "file too large")
+        sent = {"name": (file.filename or "picture")[:180], "type": file.content_type or "", "data": base64.b64encode(data).decode()}
+        return await call(request, group, "add", name=name, create=create, files=[sent])
+
+    @r.post("/{group}/caption")
+    async def caption(group: str, body: Caption, request: Request) -> dict:
+        return await call(request, group, "caption", name=body.name, id=body.id, text=body.text)
+
+    @r.post("/{group}/describe")
+    async def describe(group: str, body: Caption, request: Request) -> dict:
+        return await call(request, group, "describe", name=body.name, id=body.id)
+
+    @r.post("/{group}/remove")
+    async def remove(group: str, body: Remove, request: Request) -> dict:
+        return await call(request, group, "remove", name=body.name, ids=body.ids)
+
+    @r.post("/{group}/action")
+    async def action(group: str, body: Action, request: Request) -> dict:
+        return await call(request, group, "action", name=body.name, action=body.action, values=body.values)
+
+    @r.post("/{group}/stop")
+    async def stop(group: str, body: Stop, request: Request) -> dict:
+        return await call(request, group, "stop", name=body.name, job=body.job)
+
+    return r

@@ -117,6 +117,8 @@ description = "Roll dice for board games."
 # profiles = ["user", "child"]           # who may use it (X-Airanis-Profile: admin, user, child…); default: ["user"]
 # anonymous = false                      # usable without a harness token
 # discreet = false                       # true: what its tools make is hidden in the apps' Creations until asked for
+# collections = "Albums"                 # it keeps collections of pictures: one more tab in the apps' library, with this name
+#                                        (the tools it must have: airanis_harness/collections.py)
 
 # [extensions.calendar]
 # timezone = "Europe/Paris"

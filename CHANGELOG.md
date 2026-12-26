@@ -27,6 +27,8 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
   Diffusion web UI, LocalAI, Kokoro…). Off until you name it and give an address
   ([README](https://github.com/Airanis/mcp#pictures-voices-sounds)).
 - A place to run Python code safely: the image `ghcr.io/airanis/sandbox`, published with the tools (mcp 0.3.1).
+- `collections = "Albums"` on an MCP server that keeps sets of pictures: one more tab in the apps' library, where any
+  picture can be put, with a caption, and the server's own buttons (`airanis_harness/collections.py`).
 - `discreet = true` on an MCP server: what its tools make is hidden in the apps' Creations until the person asks to see it
   (harness).
 

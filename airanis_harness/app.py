@@ -47,7 +47,7 @@ from . import research as research_mod
 from . import routing as routing_mod
 from . import personas as personas_mod
 from . import commands as commands_mod
-from . import creations as creations_mod
+from . import collections as collections_mod, creations as creations_mod
 from . import widgets
 from . import ask as ask_mod
 from . import interpret as interpret_mod
@@ -197,6 +197,7 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
     loop.router = routing_mod.Router(toolbox, helper, cfg.routing, cfg.llm_url) if cfg.routing.get("enabled") else None
     app.include_router(personas_mod.router(personas, store))
     app.include_router(creations_mod.router(store, toolbox))
+    app.include_router(collections_mod.router(toolbox))
     app.include_router(ask_mod.router(loop))
     app.include_router(extract_mod.router())
     if toolbox.grants is not None:
