@@ -47,7 +47,8 @@ The server has these tools; each answers a JSON object, {"error": "…"} when it
     action: {id, label, hint, button, icon, danger: shown in red, fields: [{id, label, type: text | number | bool | choice, value, hint, options: [{id, label}]}]}
             the apps ask first, with the hint, when there is a hint, a field or a danger; else a touch runs it at once
             icon, on a page only: pin, delete, copy, download, share, lock or refresh; else three dots
-    job:    {id, label, state: running | done | failed | stopped, detail, progress (0 to 100, or null), stop: may be stopped}
+    job:    {id, label, state: running | done | failed | stopped, detail, progress (0 to 100, or null), stop: may be stopped};
+            the apps look again every few seconds while one is running, and show the collection anew when it is over
 
 They are not offered to the model, nor listed among the tools: only these routes call them.
 """
