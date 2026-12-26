@@ -5,7 +5,7 @@ albums of a frame…) says so in harness.toml: [mcp.<name>] collections = "Album
 to put any picture in one of them, and draw the server's own buttons (actions) and its work in progress (jobs): what they
 are for is the server's business, nothing of it is written here nor in the apps.
 
-Collections the server fills itself (a catalogue…) say so with collections_fixed = true: they are only looked at. The apps
+Collections the server fills itself (a catalogue…) say so with collections_fixed = true: the apps
 then offer to add, caption or take out nothing, open the collection the server names (open) at once with the others one
 touch away, and a touch on a picture opens its page (about). Of the tools below they need list, show, file and about.
 
@@ -30,18 +30,23 @@ The server has these tools; each answers a JSON object, {"error": "…"} when it
                                              open: the name of the one shown first (fixed ones)
     collection_show(name)                    {items: [{id, caption}], actions: [action], jobs: [job], message}
                                              message: said instead of "no picture" when there is none
-    collection_about(name, id)               {title, text (Markdown), link, link_label, items: [{id, caption}]}
-                                             items: its pictures, by collection_file too; link: https only
+    collection_about(name, id)               {title, text (Markdown), link, link_label, items: [{id, caption}],
+                                              items_label, actions: [action]}
+                                             items: its pictures, by collection_file too, under the title items_label if any;
+                                             link: https only; actions: buttons at the top of the page, whose id says on
+                                             which picture they act (delete:lamp)
     collection_file(name, id, small)         {type, data (base64)}
     collection_add(name, create, files)      {name, count, message}; name: the one kept (it may be tidied up)
     collection_caption(name, id, text)       {}
     collection_describe(name, id)            {text}
     collection_remove(name, ids)             {}
     collection_action(name, action, values)  {message, name}; name, only when it changed: the collection to show now (renamed,
-                                             copied), "" when it is no more
+                                             copied), "" when it is no more, or when the picture of the page is no more
     collection_stop(name, job)               {message}
 
-    action: {id, label, hint, button, danger: shown in red, fields: [{id, label, type: text | number | bool | choice, value, hint, options: [{id, label}]}]}
+    action: {id, label, hint, button, icon, danger: shown in red, fields: [{id, label, type: text | number | bool | choice, value, hint, options: [{id, label}]}]}
+            the apps ask first, with the hint, when there is a hint, a field or a danger; else a touch runs it at once
+            icon, on a page only: pin, delete, copy, download, share, lock or refresh; else three dots
     job:    {id, label, state: running | done | failed | stopped, detail, progress (0 to 100, or null), stop: may be stopped}
 
 They are not offered to the model, nor listed among the tools: only these routes call them.
