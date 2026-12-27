@@ -7,6 +7,8 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
 ### Fixed
 - "The image is generated", "your picture is ready"… said while no tool was called: seen as work announced without a tool, in the
   five languages, and the model is asked once to call it.
+- A message that names a tool's work for sure (`groups.<group>.request` in the texts) and gets only words: the model is asked once to
+  call the tool, whatever its answer says.
 - Photos, sounds and documents over about 3 MB never reached the tools, which seemed to work for minutes: MCP servers made with
   `airanis_mcp` now take calls up to 160 MB (`<NAME>_MCP_MAX_MB`).
 

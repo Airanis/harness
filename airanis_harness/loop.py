@@ -463,6 +463,8 @@ class ChatLoop:
         messages, groups = await self.prepare(req, ctx)
         schemas = await self.toolbox.schemas(groups) if groups else []
         offered = len(groups)
+        # What the message asks for sure (groups.<g>.request): a tool is expected, whatever the answer says
+        expected = [g for g in mcp_requested(self.toolbox.mcp, last_user_text(req.messages)) if g in groups]
         used: list[str] = []
         usage = {"prompt": 0, "output": 0}
         last_prompt = 0
@@ -473,6 +475,7 @@ class ChatLoop:
                    and len(_plain(m.get("content"))) >= 40} if schemas else set()
         retried = False
         called = False                   # a tool was called for this answer, whatever came of it
+        pushed = False                   # asked again, once, because no tool was called
         announced = False                # it said some work was started while none was: asked again, once
         worked = False                   # a tool ran for this answer, and did not fail
         try:
@@ -521,22 +524,26 @@ class ChatLoop:
                     if held:
                         yield {"message": {"content": held}, "done": False}
                 if not calls:
+                    claims = claims_work(content)
+                    if schemas and not called:           # to look into it without reading what was said
+                        logger.info("no tool called: %d characters, question=%s, claims=%s, expected=%s, asked again=%s", len(content),
+                                    content.rstrip().endswith("?"), claims, ",".join(expected), pushed)
                     if tags.dropped and not content.strip():     # only a made-up <audio src="…">: no file was made
                         content = T("loop.no_file_made")
                         yield {"message": {"content": content}, "done": False}
-                    elif not called and not announced and claims_work(content) \
-                            and (missed := await self._missed(req, ctx, groups, schemas) or schemas):
+                    elif not called and not pushed and (claims or expected and not content.rstrip().endswith("?")) \
+                            and (missed := (await self._missed(req, ctx, groups, schemas) if claims else []) or schemas):
                         # "I have started the training" while nothing was called: asked again, once, with the closest group
-                        # it was not given (the routing may have left out the very tool the message needs)
+                        # it was not given; or the message names a tool's work for sure and got only words (the routing may have left out the very tool the message needs)
                         schemas = missed
-                        logger.info("answer announcing work no tool started: asked again")
-                        announced = True
+                        logger.info("no tool called for the work %s: asked again", "announced" if claims else "expected")
+                        pushed, announced = True, claims
                         messages.append({"role": "assistant", "content": content})
                         hint = self.toolbox.hint(groups[-1], ctx) if len(groups) > offered else ""
-                        messages.append({"role": "system", "content": "\n\n".join(x for x in (hint, T("loop.act")) if x)})
+                        messages.append({"role": "system", "content": "\n\n".join(x for x in (hint, T("loop.act" if claims else "loop.expected")) if x)})
                         yield {"message": {"content": "\n\n"}, "done": False}
                         continue
-                    elif schemas and not worked and (announced or claims_work(content)):
+                    elif schemas and not worked and (announced or claims):
                         # Still nothing: said to the person, not remembered
                         logger.info("answer announcing work no tool started")
                         yield {"message": {"content": "\n\n" + T("loop.not_started")}, "done": False}

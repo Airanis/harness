@@ -202,6 +202,25 @@ def test_work_announced_without_a_tool_is_denied():
     assert "nothing was started" in said([failed, [{"type": "content", "text": CLAIM}]], tools=["clock"])
 
 
+
+def test_work_asked_for_sure_and_no_tool_called(monkeypatch):
+    """Whatever the words of the answer: a message that matches groups.<g>.request expects a tool, asked for once more."""
+    from airanis_harness import loop as module
+    monkeypatch.setattr(module, "mcp_requested", lambda servers, text: ["clock"] if "#clock" in text else [])
+    ran = [{"type": "tool_calls", "calls": [{"name": "clock__now", "arguments": {"timezone": "UTC"}}]}]
+    words = lambda t: [{"type": "content", "text": t}]
+
+    def go(turns, text="#clock now"):
+        loop, llm = make(turns)
+        out = events(loop, ChatRequest(messages=[{"role": "user", "content": text}], tools=["clock"]), Context())
+        return "".join(e["message"]["content"] for e in out if "message" in e), len(llm.seen)
+    assert go([words("A lovely clock."), ran, words("Done.")]) == ("A lovely clock.\n\nDone.", 3)
+    assert go([words("A lovely clock."), words("There.")]) == ("A lovely clock.\n\nThere.", 2)       # once only, no warning
+    assert "nothing was started" in go([words("A lovely clock."), words(CLAIM)])[0]
+    assert go([words("Which town?")]) == ("Which town?", 1)                                         # a question: the person answers
+    assert go([words("A lovely clock.")], "hello") == ("A lovely clock.", 1)
+
+
 class Near:
     """A routing that finds nothing, then names the closest group."""
     def __init__(self, group):
