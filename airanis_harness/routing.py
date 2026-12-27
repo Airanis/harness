@@ -90,12 +90,13 @@ class Router:
         self._vectors[group] = (digest, vectors)
         return vectors
 
-    async def route(self, messages: list[dict], candidates: list[str]) -> list[str]:
-        """The candidate groups the last user message needs, best first; [] when off or on error."""
+    async def scores(self, messages: list[dict], candidates: list[str]) -> tuple[dict[str, float], float]:
+        """How close the last user message is to each candidate group, best first, and to the sentences that need no tool;
+        ({}, 0) when off or on error."""
         candidates = [g for g in candidates if g not in self.exclude]
         users = [str(m.get("content") or "") for m in messages if m.get("role") == "user"]
         if not (self.enabled and candidates and users and users[-1].strip()):
-            return []
+            return {}, 0.0
         text = users[-1]
         if len(text) < FOLLOW_UP and len(users) > 1:
             text = f"{users[-2][-500:]}\n{text}"
@@ -105,11 +106,25 @@ class Router:
             query = (await self.embed([text[-1000:]]))[0]
         except Exception as exc:
             logger.warning("routing unavailable: %s", type(exc).__name__)
-            return []
+            return {}, 0.0
         scores = {g: score(query, v) for g, v in table.items() if v}
         none = scores.pop(NONE, 0.0)
-        chosen = [g for g, s in sorted(scores.items(), key=lambda x: -x[1])
-                  if s >= self.threshold and s >= none + self.margin]
-        logger.info("routing: %s (none %.2f; best %s)", chosen, none,
-                    ", ".join(f"{g} {s:.2f}" for g, s in sorted(scores.items(), key=lambda x: -x[1])[:3]))
+        return dict(sorted(scores.items(), key=lambda x: -x[1])), none
+
+    async def route(self, messages: list[dict], candidates: list[str]) -> list[str]:
+        """The candidate groups the last user message needs, best first; [] when off or on error."""
+        scores, none = await self.scores(messages, candidates)
+        if not scores:
+            return []
+        chosen = [g for g, s in scores.items() if s >= self.threshold and s >= none + self.margin]
+        logger.info("routing: %s (none %.2f; best %s)", chosen, none, ", ".join(f"{g} {s:.2f}" for g, s in list(scores.items())[:3]))
         return chosen[:3]
+
+    async def nearest(self, messages: list[dict], candidates: list[str]) -> str:
+        """The closest candidate group, even under the threshold: for an answer that announced work without the tool to do it.
+        "" when no tool is closer than the sentences that need none."""
+        scores, none = await self.scores(messages, candidates)
+        group, best = next(iter(scores.items()), ("", 0.0))
+        found = group if best >= none + self.margin else ""
+        logger.info("routing: nearest %s (none %.2f; best %s %.2f)", found or "-", none, group or "-", best)
+        return found

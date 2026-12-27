@@ -9,8 +9,9 @@ Collections the server fills itself (a catalogue…) say so with collections_fix
 then offer to add, caption or take out nothing, open the collection the server names (open) at once with the others one
 touch away, and a touch on a picture opens its page (about). Of the tools below they need list, show, file and about.
 
-    GET  /collections                                       {items: [{group, label, fixed}]} those the caller may use
+    GET  /collections                                       {items: [{group, label, fixed, mention}]} those the caller may use
     GET  /collections/{group}                               collection_list
+    GET  /collections/{group}/mentions                      collection_mentions
     GET  /collections/{group}/show?name=                    collection_show
     GET  /collections/{group}/file?name=&id=[&small=1]      collection_file, as the picture itself
     GET  /collections/{group}/about?name=&id=               collection_about
@@ -32,6 +33,10 @@ The server has these tools; each answers a JSON object, {"error": "…"} when it
                                              section, of a fixed one, if any: the title it is folded under, with how many there
                                              are; titles come in the order of the items, all folded at first
                                              message: said instead of "no picture" when there is none
+    collection_mentions()                    {items: [{text, text_more, title, detail, words}]}: what "#<mention>:" and two letters
+                                             may mean while a message is typed, when collections_mention names the server's word;
+                                             the one chosen is written "#<mention>:<text>" (text_more, if any, when the message
+                                             has one already); words: also searched, not shown. No space in text
     collection_about(name, id)               {title, text (Markdown), link, link_label, items: [{id, caption}],
                                               items_label, actions: [action]}
                                              items: its pictures, by collection_file too, under the title items_label if any;
@@ -125,11 +130,16 @@ def router(toolbox) -> APIRouter:
     @r.get("")
     async def groups(request: Request) -> dict:
         from .texts import group_text
-        return {"items": [{"group": g, "label": group_text(g, "collections", s.cfg.collections), "fixed": s.cfg.collections_fixed} for g, s in mine(request).items()]}
+        return {"items": [{"group": g, "label": group_text(g, "collections", s.cfg.collections), "fixed": s.cfg.collections_fixed,
+                           **({"mention": s.cfg.collections_mention} if s.cfg.collections_mention else {})} for g, s in mine(request).items()]}
 
     @r.get("/{group}")
     async def names(group: str, request: Request) -> dict:
         return await call(request, group, "list")
+
+    @r.get("/{group}/mentions")
+    async def mentions(group: str, request: Request) -> dict:
+        return await call(request, group, "mentions")
 
     @r.get("/{group}/show")
     async def show(group: str, name: str, request: Request) -> dict:

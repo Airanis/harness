@@ -24,9 +24,14 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
 - A live channel for the desktop app and browsers without a push service (store `/push/live`); reminders reach them too.
   The HTTPS proxy in front must not buffer this answer.
 
+### Tool servers
+- A server that keeps collections may have its things named in a message: `collections_mention = "album"`, then `#album:` and two
+  letters list them in the apps (tool `collection_mentions`).
+
 ### Answers
 - When the model says it started some work (a training, a video, a search…) while no tool ran, it is asked once to call the tool;
-  if it still does not, the answer says that nothing was started. Words recognised: `loop.claims` in the texts file; empty = off.
+  if it still does not, the answer says that nothing was started. With routing on, the closest tool group the message was not
+  given is offered with that question, even under the threshold. Words recognised: `loop.claims` in the texts file; empty = off.
 
 ### Assistants
 - The store shares assistants between people, as it does chats and projects. If your `store.toml` has `[sharing] kinds`, add

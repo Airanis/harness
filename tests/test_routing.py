@@ -49,6 +49,14 @@ def test_routes_by_meaning(monkeypatch):
     assert asyncio.run(r2.route([{"role": "user", "content": "rain temperature"}], ["weather"])) == []
 
 
+def test_nearest_goes_under_the_threshold_but_not_under_plain_talk(monkeypatch):
+    monkeypatch.setattr(routing.T, "get", lambda key, **_: "tell me a joke\nwrite a poem" if key == "routing.none" else None)
+    r = make(threshold=0.99)
+    near = lambda text: asyncio.run(r.nearest([{"role": "user", "content": text}], ["weather", "tasks"]))
+    assert asyncio.run(r.route([{"role": "user", "content": "rain?"}], ["weather", "tasks"])) == []
+    assert near("rain?") == "weather" and near("Tell me a joke") == ""
+
+
 def test_off_or_failing_is_silent():
     r = routing.Router(Box(), Help(), {"enabled": False})
     assert asyncio.run(r.route([{"role": "user", "content": "rain"}], ["weather"])) == []

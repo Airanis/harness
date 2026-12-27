@@ -297,6 +297,18 @@ class ChatLoop:
             raise ProviderError(403, T("anonymize.unavailable"))
         return self.cloud
 
+    async def _missed(self, req: ChatRequest, ctx: Context, groups: list[str], schemas: list[dict]) -> list[dict]:
+        """The tools to offer once more after an announcement without a tool: those already there and the closest group
+        this person may use, added to `groups`. [] when there is none to add."""
+        if self.router is None or not req.routing or req.capture or req.only_tools:
+            return []
+        group = await self.router.nearest(req.messages, [g for g in self.toolbox.groups(ctx) if g not in groups])
+        added = await self.toolbox.schemas([group]) if group else []
+        if not added:
+            return []
+        groups.append(group)
+        return [*schemas, *added]
+
     async def _stream(self, background: bool, *args, llm: Provider | None = None, **kwargs) -> AsyncIterator[dict]:
         llm = llm or self.llm
         if background:
@@ -450,6 +462,7 @@ class ChatLoop:
         ctx.files[:0] = [f for f in text_files(req.messages) if f["name"] not in {x.get("name") for x in ctx.files}]
         messages, groups = await self.prepare(req, ctx)
         schemas = await self.toolbox.schemas(groups) if groups else []
+        offered = len(groups)
         used: list[str] = []
         usage = {"prompt": 0, "output": 0}
         last_prompt = 0
@@ -511,12 +524,16 @@ class ChatLoop:
                     if tags.dropped and not content.strip():     # only a made-up <audio src="…">: no file was made
                         content = T("loop.no_file_made")
                         yield {"message": {"content": content}, "done": False}
-                    elif schemas and not called and not announced and claims_work(content):
-                        # "I have started the training" while nothing was called: asked again, once
+                    elif not called and not announced and claims_work(content) \
+                            and (missed := await self._missed(req, ctx, groups, schemas) or schemas):
+                        # "I have started the training" while nothing was called: asked again, once, with the closest group
+                        # it was not given (the routing may have left out the very tool the message needs)
+                        schemas = missed
                         logger.info("answer announcing work no tool started: asked again")
                         announced = True
                         messages.append({"role": "assistant", "content": content})
-                        messages.append({"role": "system", "content": T("loop.act")})
+                        hint = self.toolbox.hint(groups[-1], ctx) if len(groups) > offered else ""
+                        messages.append({"role": "system", "content": "\n\n".join(x for x in (hint, T("loop.act")) if x)})
                         yield {"message": {"content": "\n\n"}, "done": False}
                         continue
                     elif schemas and not worked and (announced or claims_work(content)):

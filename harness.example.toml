@@ -133,6 +133,7 @@ description = "Roll dice for board games."
 # collections = "Albums"                 # it keeps collections of pictures: one more tab in the apps' library, with this name
 #                                        (the tools it must have: airanis_harness/collections.py)
 # collections_fixed = false              # true: they are only looked at, a touch on a picture opens its page
+# collections_mention = "album"          # "#album:" and two letters list its things while a message is typed (collection_mentions)
 
 # [extensions.calendar]
 # timezone = "Europe/Paris"

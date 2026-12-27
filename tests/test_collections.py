@@ -96,3 +96,11 @@ def test_the_model_never_sees_these_tools(monkeypatch):
         return [t["name"] for t in asyncio.run(s.tools())]
     assert tools(collections="Albums") == ["learn"]
     assert tools() == ["learn", "collection_add"]            # another server's own tool of that name stays
+
+
+def test_what_a_message_may_name():
+    s = Server({"collection_mentions": {"items": [{"text": "sea:0.8"}]}}, collections="Albums", collections_mention="album")
+    c = client(s)
+    assert c.get("/collections").json()["items"][0]["mention"] == "album"
+    assert c.get("/collections/frames/mentions").json() == {"items": [{"text": "sea:0.8"}]} and s.asked == [("collection_mentions", {})]
+    assert client(s, profile="user").get("/collections/frames/mentions").status_code == 404
