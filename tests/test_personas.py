@@ -48,7 +48,7 @@ def test_quick_capture_adds_its_hint_and_presets_are_served(tmp_path):
     app = FastAPI()
     app.include_router(router(Personas(str(tmp_path / "b.json"))))
     presets = TestClient(app).get("/assistant/presets").json()["presets"]
-    assert [p["id"] for p in presets] == ["personal", "family", "homework"] and presets[1]["label"] == "Famille"
+    assert [p["id"] for p in presets] == ["personal", "family", "homework", "meals", "travel", "writing", "study"] and presets[1]["label"] == "Famille"
     T.configure("en")
 
 
