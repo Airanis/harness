@@ -202,6 +202,40 @@ def test_work_announced_without_a_tool_is_denied():
     assert "nothing was started" in said([failed, [{"type": "content", "text": CLAIM}]], tools=["clock"])
 
 
+class Near:
+    """A routing that finds nothing, then names the closest group."""
+    def __init__(self, group):
+        self.group, self.asked = group, []
+
+    async def route(self, messages, candidates):
+        return []
+
+    async def nearest(self, messages, candidates):
+        self.asked.append(candidates)
+        return self.group if self.group in candidates else ""
+
+
+def test_work_announced_without_the_right_tool_gets_the_closest_one():
+    claim, ran = [{"type": "content", "text": CLAIM}], [{"type": "tool_calls", "calls": [{"name": "clock__now", "arguments": {"timezone": "UTC"}}]}]
+
+    def go(turns, near, **req):
+        loop, llm = make(turns)
+        loop.router = Near(near)
+        out = events(loop, ChatRequest(messages=[{"role": "user", "content": "go"}], **req), Context())
+        return "".join(e["message"]["content"] for e in out if "message" in e), llm, out, loop.router
+    text, llm, out, _ = go([claim, ran, [{"type": "content", "text": "Done."}]], "clock")
+    assert not llm.seen[0]["tools"] and "clock__now" in str(llm.seen[1]["tools"])
+    assert text == CLAIM + "\n\nDone." and {"status": "tool", "text": "clock.now"} in out and out[-1]["tools_used"] == ["clock"]
+    assert "nothing was started" in go([claim, claim], "clock")[0]
+    text, llm, _, _ = go([claim], "")                                    # no tool near: a plain chat
+    assert text == CLAIM and len(llm.seen) == 1
+    text, llm, _, _ = go([claim], "forbidden")                           # a group this person may not use
+    assert text == CLAIM and len(llm.seen) == 1
+    text, llm, _, near = go([claim], "clock", routing=False)             # routing turned off by the client
+    assert text == CLAIM and len(llm.seen) == 1 and near.asked == []
+    assert go([[{"type": "content", "text": "Hello."}]], "clock")[3].asked == []
+
+
 def test_what_counts_as_announcing_work():
     import re
     from airanis_harness.loop import claims_work
