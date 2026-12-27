@@ -158,7 +158,9 @@ Two extensions ship with the harness and keep their data in Airanis Store (`[sto
   saving changes), availability and free slots, tools `calendar_*`. It can **import** an external calendar from
   its iCalendar link (Proton, Google, Nextcloud…: read-only events, refreshed every few minutes) and **export**
   the account's own events as a feed that external calendars subscribe to (`/calendar/export/<token>.ics`, to make
-  public in the gateway). The apps read `/calendar/occurrences?start=&end=` for series already expanded.
+  public in the gateway). An opt-in `[[extensions.calendar.caldav]]` calendar collection also receives creates,
+  changes and deletes made in Airanis (use an app password kept in environment variables); a remote failure leaves
+  the local event intact. The apps read `/calendar/occurrences?start=&end=` for series already expanded.
 
 - `airanis_harness.builtin.reminders`: reminders at a time ("remind me tomorrow at 8…"), a notification or an alarm
   that rings until stopped, tools `reminders_*`. They are "reminder" documents: the apps set a phone alarm for each,

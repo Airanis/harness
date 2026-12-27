@@ -22,6 +22,16 @@ Settings ([extensions.calendar] in harness.toml):
     token_env = "ALICE_CALENDAR_TOKEN"    # at least 32 characters
     name = "Airanis"
 
+    # Write the account's own changes to a chosen CalDAV calendar too (Nextcloud, a CalDAV bridge…). The URL is the
+    # calendar collection, not the server root. Use an app password in the environment. This complements an incoming
+    # iCalendar feed: changes made in Airanis then return to the calendar of origin.
+    [[extensions.calendar.caldav]]
+    user = "oidc:alice"
+    name = "nextcloud"
+    url_env = "ALICE_CALDAV_URL"
+    username_env = "ALICE_CALDAV_USER"
+    password_env = "ALICE_CALDAV_PASSWORD"
+
 Routes: GET /calendar/occurrences?start=YYYY-MM-DD&end=YYYY-MM-DD (the caller's events, series expanded, for the
 apps), GET /calendar/feeds (state of the caller's imports), GET /calendar/export/<token>.ics.
 """
@@ -114,6 +124,7 @@ class Calendar(Extension):
         self.store = None
         self.feeds: list[dict] = []
         self.exports: list[dict] = []
+        self.caldav: list[dict] = []
         self.status: dict[str, dict] = {}
 
     # Setup -------------------------------------------------------------------------------------------------------
@@ -148,6 +159,22 @@ class Calendar(Extension):
                 self.exports.append({"user": x["user"], "token": token, "name": x.get("name") or "Airanis"})
             elif x.get("user"):
                 logger.warning("calendar export for %s ignored: token missing or shorter than 32", x.get("user"))
+        self.caldav = []
+        for raw in config.get("caldav", []):
+            name, user = str(raw.get("name") or ""), str(raw.get("user") or "")
+            url = str(raw.get("url") or os.environ.get(str(raw.get("url_env") or ""), "")).rstrip("/")
+            username = str(raw.get("username") or os.environ.get(str(raw.get("username_env") or ""), ""))
+            password = str(raw.get("password") or os.environ.get(str(raw.get("password_env") or ""), ""))
+            if not (re.fullmatch(r"[a-z0-9_-]{1,40}", name) and user):
+                raise ValueError(f"calendar caldav {name!r}: name [a-z0-9_-] and user are required")
+            if url:
+                _HIDE.links.add(url)
+                for logger_name in ("httpx", "httpcore"):
+                    if _HIDE not in logging.getLogger(logger_name).filters:
+                        logging.getLogger(logger_name).addFilter(_HIDE)
+            self.caldav.append({"name": name, "user": user, "url": url, "username": username, "password": password})
+            self.status[f"caldav:{name}"] = {"label": raw.get("label") or name, "configured": bool(url and username and password),
+                                                "last_success": None, "last_error": None}
 
     def background(self):
         return [lambda f=f: self._import_loop(f) for f in self.feeds if f["url"]]
@@ -204,6 +231,41 @@ class Calendar(Extension):
                         str(e.get("source", "")).removeprefix("feed:"), {}).get("label") or e.get("source", ""))
                 return e, ""
         return None, T("calendar.not_found", id=event_id)
+
+    async def _caldav_write(self, event: dict, owner: str, remove: bool = False) -> dict:
+        """Mirrors one of the account's events to its explicitly configured CalDAV calendars.
+
+        Each endpoint is an opt-in personal calendar.  A failed remote write never deletes the local event; status
+        exposes the failure so a transient network outage cannot silently lose a person's appointment.
+        """
+        report: dict[str, str] = {}
+        links = dict(event.get("caldav") or {})
+        for target in (x for x in self.caldav if x["user"] == owner and x["url"] and x["username"] and x["password"]):
+            name, state = target["name"], self.status[f"caldav:{target['name']}"]
+            href = links.get(name) or f"{target['url']}/{event['id']}.ics"
+            try:
+                async with httpx.AsyncClient(timeout=30, follow_redirects=False, auth=(target["username"], target["password"])) as client:
+                    if remove:
+                        response = await client.delete(href)
+                        if response.status_code not in (200, 202, 204, 404):
+                            response.raise_for_status()
+                    else:
+                        response = await client.put(href, content=ical.to_ics([event], "Airanis", self.tz),
+                                                    headers={"Content-Type": "text/calendar; charset=utf-8", "If-None-Match": "*"})
+                        if response.status_code == 412:  # it already exists: overwrite that stable UID
+                            response = await client.put(href, content=ical.to_ics([event], "Airanis", self.tz),
+                                                        headers={"Content-Type": "text/calendar; charset=utf-8"})
+                        response.raise_for_status()
+                        links[name] = href
+                state.update(last_success=datetime.now(self.tz).isoformat(timespec="seconds"), last_error=None)
+                report[name] = "deleted" if remove else "saved"
+            except Exception as exc:
+                state["last_error"] = f"{type(exc).__name__}: {str(exc)[:180]}"
+                logger.warning("calendar CalDAV %s failed: %s", name, state["last_error"])
+                report[name] = "failed"
+        if not remove and links:
+            event["caldav"] = links
+        return report
 
     def _person_title(self, title: str, person: str) -> str:
         clean, who = title.strip(), (person or "").strip().strip("[]")
@@ -320,6 +382,8 @@ class Calendar(Extension):
                                location, rule)
         added = ical.occurrences([event], begin, finish + timedelta(days=1), self.tz)[:1]
         result = {"added": self._describe(added[0]) if added else {"id": event["id"], "title": event["title"]}}
+        if event.get("caldav"):
+            result["caldav"] = "saved"
         if rule:
             result["recurrence"] = rule
         if conflicts:
@@ -371,6 +435,8 @@ class Calendar(Extension):
             event["location"] = location.strip()[:300]
         event["updatedAt"] = _now_ms()
         await self.store.save(KIND, event["id"], event, ctx.user_id)
+        await self._caldav_write(event, ctx.user_id)
+        await self.store.save(KIND, event["id"], event, ctx.user_id)
         b, _ = ical.span(event, self.tz)
         shown = ical.occurrences([event], b, b + timedelta(days=2), self.tz)[:1]
         return _out({"updated": self._describe(shown[0]) if shown else {"id": event["id"], "title": event["title"]}})
@@ -381,6 +447,7 @@ class Calendar(Extension):
         event, error = await self._editable(ctx, event_id)
         if event is None:
             return error
+        await self._caldav_write(event, ctx.user_id, remove=True)
         await self.store.delete(KIND, event["id"], ctx.user_id)
         b, _ = ical.span(event, self.tz)
         return _out({"deleted": {"id": event["id"], "title": event.get("title", ""),
@@ -408,6 +475,8 @@ class Calendar(Extension):
                  "start": ical.to_ms(begin), "end": ical.to_ms(finish) - (1 if all_day else 0), "allDay": all_day,
                  "notes": (notes or "").strip()[:4000], "location": (location or "").strip()[:300], "rrule": rule,
                  "source": "", "readOnly": False, "createdAt": now, "updatedAt": now}
+        await self.store.save(KIND, event["id"], event, owner)
+        await self._caldav_write(event, owner)
         await self.store.save(KIND, event["id"], event, owner)
         return event
 

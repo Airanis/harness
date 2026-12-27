@@ -132,6 +132,12 @@ description = "Roll dice for board games."
 # [[extensions.calendar.exports]]        # feed an external calendar subscribes to: /calendar/export/<token>.ics
 # user = "oidc:alice"
 # token_env = "ALICE_CALENDAR_TOKEN"     # 32 characters or more
+# [[extensions.calendar.caldav]]          # write Airanis-created/edited events to this calendar collection
+# user = "oidc:alice"
+# name = "nextcloud"
+# url_env = "ALICE_CALDAV_URL"
+# username_env = "ALICE_CALDAV_USER"
+# password_env = "ALICE_CALDAV_PASSWORD" # app password, never committed in this file
 
 # [mcp.shopping]                         # an MCP server allowed to keep documents and a memory (see README)
 # url = "http://127.0.0.1:8422/sse"
