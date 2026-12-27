@@ -241,7 +241,7 @@ def test_what_counts_as_announcing_work():
     from airanis_harness.loop import claims_work
     from airanis_harness.texts import SHIPPED, T
     import tomllib
-    assert claims_work(CLAIM) and claims_work("The **video** is now in progress.")
+    assert claims_work(CLAIM) and claims_work("The **video** is now in progress.") and claims_work("Your image is ready!")
     for no in ("Shall I say I have started the training?", "I can start the training.", "`I have started the training`",
                "I have not started the training.", CLAIM + " word" * 400):
         assert not claims_work(no), no
@@ -249,10 +249,12 @@ def test_what_counts_as_announcing_work():
     before, T.texts["loop.claims"] = T.texts["loop.claims"], french
     try:
         for yes in ("C'est noté, j'ai lancé l'apprentissage de la lampe (nommé `lampe_512`).", "J’ai bien lancé la génération.",
-                    "La vidéo est en cours, environ 5 min.", "Je viens de lancer la recherche.", "L'apprentissage a été lancé."):
+                    "La vidéo est en cours, environ 5 min.", "Je viens de lancer la recherche.", "L'apprentissage a été lancé.",
+                    "Ton image est prête !", "Voilà ! L'image a été générée avec succès.", "Image générée avec le LoRA lampe."):
             assert claims_work(yes), yes
         for no in ("Je n'ai pas lancé l'apprentissage.", "Veux-tu que je lance la vidéo ?", "Je peux lancer la vidéo.",
-                   "L'apprentissage n'est pas lancé.", "J'ai lancé la balle au chien.", "La vidéo est jolie."):
+                   "L'apprentissage n'est pas lancé.", "J'ai lancé la balle au chien.", "La vidéo est jolie.",
+                   "Dès que l'image est générée, je te préviens.", "L'image n'a pas été générée.", "La photo a été prise en 1950."):
             assert not claims_work(no), no
     finally:
         T.texts["loop.claims"] = before

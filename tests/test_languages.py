@@ -51,4 +51,8 @@ def test_what_the_assistant_may_not_claim(lang):
     not_said = {"fr": "Voici comment lancer une vidéo.", "de": "So startest du ein Video.", "es": "Así se inicia un vídeo.", "it": "Ecco come avviare un video."}[lang]
     shown = {"fr": "Voici ton image !", "de": "Hier ist dein Bild!", "es": "¡Aquí tienes tu imagen!", "it": "Ecco la tua immagine!"}[lang]
     assert re.search(pattern, shown, re.I)
+    done = {"fr": "L'image est générée.", "de": "Das Bild wurde erstellt.", "es": "La imagen ha sido generada.", "it": "L'immagine è stata generata."}[lang]
+    not_yet = {"fr": "L'image n'est pas encore générée.", "de": "Das Bild ist noch nicht erstellt.", "es": "La imagen todavía no está generada.",
+               "it": "L'immagine non è ancora stata generata."}[lang]
+    assert re.search(pattern, done, re.I) and not re.search(pattern, not_yet, re.I)
     assert re.search(pattern, said, re.I) and not re.search(pattern, not_said, re.I)
