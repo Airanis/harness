@@ -188,9 +188,15 @@ def said(turns, **req):
 
 
 def test_work_announced_without_a_tool_is_denied():
-    assert "nothing was started" in said([[{"type": "content", "text": CLAIM}]], tools=["clock"])
+    claim, ran = [{"type": "content", "text": CLAIM}], [{"type": "tool_calls", "calls": [{"name": "clock__now", "arguments": {"timezone": "UTC"}}]}]
+    # Asked again, once: it calls the tool, or the person is told.
+    loop, llm = make([claim, ran, [{"type": "content", "text": "Done."}]])
+    out = events(loop, ChatRequest(messages=[{"role": "user", "content": "go"}], tools=["clock"]), Context())
+    assert "".join(e["message"]["content"] for e in out if "message" in e) == CLAIM + "\n\nDone." and {"status": "tool", "text": "clock.now"} in out
+    assert "called no tool" in llm.seen[1]["messages"][-1]["content"] and llm.seen[1]["messages"][-2]["content"] == CLAIM
+    assert "nothing was started" in said([claim, claim], tools=["clock"])
+    assert "nothing was started" in said([claim, [{"type": "content", "text": "It is on its way."}]], tools=["clock"])
     assert said([[{"type": "content", "text": CLAIM}]]) == CLAIM                       # no tool offered: a plain chat
-    ran = [{"type": "tool_calls", "calls": [{"name": "clock__now", "arguments": {"timezone": "UTC"}}]}]
     assert said([ran, [{"type": "content", "text": CLAIM}]], tools=["clock"]) == CLAIM
     failed = [{"type": "tool_calls", "calls": [{"name": "video__make", "arguments": {}}]}]
     assert "nothing was started" in said([failed, [{"type": "content", "text": CLAIM}]], tools=["clock"])

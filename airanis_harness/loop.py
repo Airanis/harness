@@ -442,6 +442,8 @@ class ChatLoop:
         earlier = {_plain(m.get("content")) for m in req.messages if m.get("role") == "assistant"
                    and len(_plain(m.get("content"))) >= 40} if schemas else set()
         retried = False
+        called = False                   # a tool was called for this answer, whatever came of it
+        announced = False                # it said some work was started while none was: asked again, once
         worked = False                   # a tool ran for this answer, and did not fail
         try:
             background = self.priority.is_background(ctx.provenance)
@@ -492,14 +494,23 @@ class ChatLoop:
                     if tags.dropped and not content.strip():     # only a made-up <audio src="…">: no file was made
                         content = T("loop.no_file_made")
                         yield {"message": {"content": content}, "done": False}
-                    elif schemas and not worked and claims_work(content):
-                        # "I have started the training" while nothing was called: said to the person, not remembered
+                    elif schemas and not called and not announced and claims_work(content):
+                        # "I have started the training" while nothing was called: asked again, once
+                        logger.info("answer announcing work no tool started: asked again")
+                        announced = True
+                        messages.append({"role": "assistant", "content": content})
+                        messages.append({"role": "system", "content": T("loop.act")})
+                        yield {"message": {"content": "\n\n"}, "done": False}
+                        continue
+                    elif schemas and not worked and (announced or claims_work(content)):
+                        # Still nothing: said to the person, not remembered
                         logger.info("answer announcing work no tool started")
                         yield {"message": {"content": "\n\n" + T("loop.not_started")}, "done": False}
                         content = ""
                     break
                 messages.append({"role": "assistant", "content": content, "tool_calls": [
                     {"function": {"name": c["name"], "arguments": c["arguments"]}} for c in calls]})
+                called = True
                 for call in calls:
                     args = call["arguments"]
                     if isinstance(args, str):

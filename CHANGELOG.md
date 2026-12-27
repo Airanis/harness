@@ -25,8 +25,8 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
   The HTTPS proxy in front must not buffer this answer.
 
 ### Answers
-- When the model says it started some work (a training, a video, a search…) while no tool ran, the answer says that nothing was
-  started. Words recognised: `loop.claims` in the texts file; empty = off.
+- When the model says it started some work (a training, a video, a search…) while no tool ran, it is asked once to call the tool;
+  if it still does not, the answer says that nothing was started. Words recognised: `loop.claims` in the texts file; empty = off.
 
 ### Assistants
 - The store shares assistants between people, as it does chats and projects. If your `store.toml` has `[sharing] kinds`, add
