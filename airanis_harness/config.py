@@ -65,7 +65,7 @@ class Config:
     commands: dict = field(default_factory=dict)   # [commands]: profiles, hidden (see commands.py)
     routing: dict = field(default_factory=dict)  # [routing]: semantic routing of tool groups (see routing.py)
     research: dict = field(default_factory=dict)  # [research]: deep research (see research.py)
-    usage: dict = field(default_factory=dict)  # [usage]: enabled, file, keep_days (see usage.py)
+    usage: dict = field(default_factory=dict)  # [usage]: enabled, file, keep_days, prices, limits (see usage.py)
     location: dict = field(default_factory=dict)  # [location]: reverse_url, timeout (see loop.Places)
     cloud: dict = field(default_factory=dict)  # [cloud]: third-party model behind the anonymizer (llm.AnonymizedProvider)
     anonymize: dict = field(default_factory=dict)  # [anonymize]: model, names, passes, fail_closed, images (anonymize/)

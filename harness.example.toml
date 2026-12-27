@@ -54,6 +54,17 @@ results = 5
 # enabled = true
 # file = "data/usage.db"
 # keep_days = 400
+# Estimated prices in your own currency, per million tokens. They appear in GET /usage as cost_micros;
+# leave this absent for local/free models. Values follow provider prices and your contract, so are never built in.
+# [usage.prices."gpt-5"]
+# input_per_million = 1.25
+# output_per_million = 10.00
+# [usage.limits]                         # optional server-side guard for external providers, per person
+# daily = 2000000                        # 2.000000 units of the configured currency
+# monthly = 20000000                     # 20.000000 units
+# max_output_tokens = 4096               # reserved before a request when the app did not set a maximum
+# confirm_above = 100000                 # 0.100000 unit: above it, client sends confirm_cost=true after showing estimate
+# Local models are never limited here.
 
 [store]
 url = ""                                 # Airanis Store, e.g. "http://127.0.0.1:8770": documents of each account

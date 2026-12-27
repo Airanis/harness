@@ -70,6 +70,7 @@ class ChatRequest(BaseModel):
     # The third-party API the app chose (its settings): {"url", "model", "key"}; with cloud=true it replaces [cloud].
     # The key serves this request only: never logged nor kept.
     cloud_api: dict = {}
+    confirm_cost: bool = False        # the caller has shown the estimate for an external API request
     # Where the person is, as the app knows it: {"lat", "lon", "accuracy" (m), "label" (a place's name or address),
     # "source": "phone" (its position now) | "default" (the place set in the app's settings)}. Told to the model.
     location: dict = {}
@@ -429,6 +430,22 @@ class ChatLoop:
         except ProviderError as exc:
             yield {"done": True, "error": str(exc)}
             return
+        if self.usage is not None and not llm.local:
+            # Reserve the requested maximum before the call. Actual usage is recorded at the end; this conservative
+            # check is what prevents a long generation from crossing a personal daily/monthly ceiling unnoticed.
+            cfg = self.usage.prices.get("limits", {}) if isinstance(self.usage.prices, dict) else {}
+            model = llm.pick(req.model or None)
+            try:
+                cap = self.usage.budget(ctx.user_id, model, sum(len(str(m.get("content") or "")) // 4 for m in req.messages),
+                                        req.max_tokens or int(cfg.get("max_output_tokens", 4096)), int(cfg.get("daily", 0)), int(cfg.get("monthly", 0)))
+            except (TypeError, ValueError):
+                cap = {"allowed": True, "estimated": 0}
+            if not cap["allowed"]:
+                yield {"done": True, "error": "external API budget reached", "budget": cap}
+                return
+            if cap["estimated"] >= int(cfg.get("confirm_above", 100000)) and not req.confirm_cost:
+                yield {"done": True, "error": "confirm estimated external API cost", "budget": cap}
+                return
         # First in the list: the files sent whole and the ones tools make come after, and count as the latest.
         ctx.files[:0] = [f for f in text_files(req.messages) if f["name"] not in {x.get("name") for x in ctx.files}]
         messages, groups = await self.prepare(req, ctx)

@@ -192,7 +192,8 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
     loop.research = research_mod.Research(llm, toolbox, cfg.research)
     loop.commands = commands_mod.Commands(toolbox, cfg.commands)
     if cfg.usage.get("enabled", True):
-        loop.usage = usage_mod.Usage(cfg.usage.get("file", "data/usage.db"), int(cfg.usage.get("keep_days", 400)))
+        loop.usage = usage_mod.Usage(cfg.usage.get("file", "data/usage.db"), int(cfg.usage.get("keep_days", 400)),
+                                     prices={**dict(cfg.usage.get("prices", {})), "limits": dict(cfg.usage.get("limits", {}))})
         toolbox.usage = loop.usage
     loop.router = routing_mod.Router(toolbox, helper, cfg.routing, cfg.llm_url) if cfg.routing.get("enabled") else None
     app.include_router(personas_mod.router(personas, store))

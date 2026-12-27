@@ -34,8 +34,12 @@ def _pct(values: list[int], q: float) -> int | None:
 
 
 class Usage:
-    def __init__(self, path: str = "data/usage.db", keep_days: int = 400, enabled: bool = True):
+    def __init__(self, path: str = "data/usage.db", keep_days: int = 400, enabled: bool = True,
+                 prices: dict | None = None):
         self.path, self.keep_days, self.enabled = path, keep_days, enabled
+        # Per-million-token prices, supplied by the administrator.  They are intentionally configuration, rather than
+        # a stale built-in table: providers and personal contracts change often.
+        self.prices = prices or {}
         self._lock = threading.Lock()
         self._conn: sqlite3.Connection | None = None
 
@@ -47,7 +51,7 @@ class Usage:
                 ts REAL NOT NULL, user_id TEXT, provenance TEXT, model TEXT, tools TEXT,
                 prompt_tokens INTEGER, output_tokens INTEGER, ms INTEGER, ok INTEGER)""")
             columns = {r[1] for r in db.execute("PRAGMA table_info(usage)")}
-            for name, kind in (("ttft_ms", "INTEGER"), ("project", "TEXT")):
+            for name, kind in (("ttft_ms", "INTEGER"), ("project", "TEXT"), ("cost_micros", "INTEGER")):
                 if name not in columns:          # logs written before these were kept
                     db.execute(f"ALTER TABLE usage ADD COLUMN {name} {kind}")
             db.execute("CREATE INDEX IF NOT EXISTS usage_user_ts ON usage(user_id, ts)")
@@ -61,6 +65,37 @@ class Usage:
             self._conn = db
         return self._conn
 
+    def cost(self, model: str, prompt_tokens: int, output_tokens: int) -> int:
+        """Estimated cost in millionths of the configured currency (usually EUR or USD); zero if unknown."""
+        spec = self.prices.get(model) or self.prices.get("*") or {}
+        try:
+            inp = float(spec.get("input_per_million", 0))
+            out = float(spec.get("output_per_million", inp))
+            return max(0, round((max(0, int(prompt_tokens)) * inp + max(0, int(output_tokens)) * out)))
+        except (AttributeError, TypeError, ValueError):
+            return 0
+
+    def budget(self, user_id: str, model: str, prompt_tokens: int, max_output_tokens: int,
+               daily_limit: int = 0, monthly_limit: int = 0) -> dict:
+        """Whether the conservative upper bound for a remote request still fits its configured caps.
+
+        Limits and returned amounts are micros of the configured currency.  A price is required: an unknown model is
+        not guessed and therefore remains usable, with an explicit `estimated` value of zero.
+        """
+        estimated = self.cost(model, prompt_tokens, max_output_tokens)
+        if not estimated or not (daily_limit or monthly_limit) or not user_id:
+            return {"allowed": True, "estimated": estimated}
+        now = time.time()
+        day = now - 86400
+        month = now - 31 * 86400
+        with self._lock:
+            db = self._db()
+            daily = db.execute("SELECT COALESCE(SUM(cost_micros), 0) FROM usage WHERE user_id = ? AND ts >= ?", (user_id, day)).fetchone()[0]
+            monthly = db.execute("SELECT COALESCE(SUM(cost_micros), 0) FROM usage WHERE user_id = ? AND ts >= ?", (user_id, month)).fetchone()[0]
+        blocked = (daily_limit and daily + estimated > daily_limit) or (monthly_limit and monthly + estimated > monthly_limit)
+        return {"allowed": not blocked, "estimated": estimated, "daily": daily, "monthly": monthly,
+                "daily_limit": daily_limit, "monthly_limit": monthly_limit}
+
     def record(self, user_id: str, provenance: str, model: str, tools: list[str], prompt_tokens: int,
                output_tokens: int, ms: int, ok: bool, ttft_ms: int | None = None, project: str = "") -> None:
         if not self.enabled or not user_id:
@@ -68,11 +103,12 @@ class Usage:
         try:
             with self._lock:
                 db = self._db()
+                cost = self.cost(model, prompt_tokens, output_tokens)
                 db.execute("INSERT INTO usage (ts, user_id, provenance, model, tools, prompt_tokens, output_tokens, ms, ok, "
-                           "ttft_ms, project) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                           "ttft_ms, project, cost_micros) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                            (time.time(), user_id, provenance[:80], model[:80], ",".join(tools)[:500],
                             int(prompt_tokens), int(output_tokens), int(ms), 1 if ok else 0,
-                            None if ttft_ms is None else int(ttft_ms), (project or "")[:80]))
+                            None if ttft_ms is None else int(ttft_ms), (project or "")[:80], cost))
                 db.commit()
         except sqlite3.Error as exc:
             logger.warning("usage not recorded: %s", exc)
@@ -98,17 +134,18 @@ class Usage:
         with self._lock:
             db = self._db()
             rows = db.execute(f"SELECT ts, user_id, provenance, model, tools, prompt_tokens, output_tokens, ms, ok, ttft_ms, "
-                              f"project FROM usage WHERE {where}", args).fetchall()
+                f"project, cost_micros FROM usage WHERE {where}", args).fetchall()
             calls = db.execute(f"SELECT ts, user_id, provenance, grp, tool, ms, ok FROM tool_calls WHERE {where}",
                                args).fetchall()
 
         def bucket() -> dict:
-            return {"answers": 0, "prompt_tokens": 0, "output_tokens": 0, "seconds": 0.0, "failed": 0}
+            return {"answers": 0, "prompt_tokens": 0, "output_tokens": 0, "cost_micros": 0, "seconds": 0.0, "failed": 0}
 
         def add(b: dict, r) -> None:
             b["answers"] += 1
             b["prompt_tokens"] += r[5] or 0
             b["output_tokens"] += r[6] or 0
+            b["cost_micros"] += r[11] or 0
             b["seconds"] = round(b["seconds"] + (r[7] or 0) / 1000, 1)
             b["failed"] += 0 if r[8] else 1
 
