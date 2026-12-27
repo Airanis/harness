@@ -28,7 +28,9 @@ The server has these tools; each answers a JSON object, {"error": "…"} when it
                                              POST {"secret"} to that path of the gateway, one of its other routes: a
                                              passphrase never comes through here. 403: wrong; 2xx: open, they look again
                                              open: the name of the one shown first (fixed ones)
-    collection_show(name)                    {items: [{id, caption}], actions: [action], jobs: [job], message}
+    collection_show(name)                    {items: [{id, caption, section}], actions: [action], jobs: [job], message}
+                                             section, of a fixed one, if any: the title it is folded under, with how many there
+                                             are; titles come in the order of the items, all folded at first
                                              message: said instead of "no picture" when there is none
     collection_about(name, id)               {title, text (Markdown), link, link_label, items: [{id, caption}],
                                               items_label, actions: [action]}
