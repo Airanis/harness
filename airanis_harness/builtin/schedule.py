@@ -4,7 +4,8 @@ created it (same tools, same profile). Each run is added to the task's conversat
 A task is a document of kind "scheduled_task":
 
     {id, title, prompt, frequency: once|daily|weekly, time: "HH:MM", weekdays: ["MO", …] (weekly),
-     date: "YYYY-MM-DD" (once), enabled, lastRunAt, nextRunAt, conversationId, lastError, createdAt, updatedAt}
+     date: "YYYY-MM-DD" (once), trigger: "calendar.created" (event), enabled, lastRunAt, nextRunAt,
+     conversationId, lastError, createdAt, updatedAt}
 
 The apps create and edit them; the chat too (tools schedule_*). Needs `[store] url` (the store lists the accounts).
 
@@ -53,6 +54,8 @@ def next_run(task: dict, after: datetime, tz: ZoneInfo) -> Optional[datetime]:
     except ValueError:
         return None
     frequency = task.get("frequency") or "once"
+    if frequency == "event":
+        return None
     if frequency == "once":
         try:
             at = datetime.combine(date.fromisoformat(str(task.get("date"))[:10]), datetime.min.time(), tz)
@@ -111,7 +114,7 @@ class Schedule(Extension):
 
     # Running -----------------------------------------------------------------------------------------------------
 
-    async def run(self, task: dict, user: str, profile: str = "user") -> str:
+    async def run(self, task: dict, user: str, profile: str = "user", provenance: str = "scheduler") -> str:
         """Carries the task out now as `user`, adds the exchange to its conversation and returns the answer."""
         from ..loop import ChatRequest   # here: loop imports the extensions module
         key = f"{user}/{task['id']}"
@@ -122,7 +125,7 @@ class Schedule(Extension):
         conversation_id = task.get("conversationId") or str(uuid.uuid4())
         job = self.jobs.start(user, self.group, "run", task.get("title") or T("schedule.untitled"),
                               conversation_id) if self.jobs else None
-        ctx = Context(user_id=user, profile=profile or "user", anonymous=False, provenance="scheduler",
+        ctx = Context(user_id=user, profile=profile or "user", anonymous=False, provenance=provenance,
                       conversation=conversation_id)
         answer, error = "", ""
         try:
@@ -160,6 +163,16 @@ class Schedule(Extension):
             self.jobs.finish(job, not error, answer.strip()[:2000], error)
         self._running.discard(key)
         return answer
+
+    async def trigger(self, event: str, user: str, profile: str = "user") -> int:
+        """Starts the enabled rules for a real in-process event.  Each execution keeps its conversation and result."""
+        if self.store is None or not re.fullmatch(r"[a-z][a-z0-9_.-]{1,60}", event or ""):
+            return 0
+        rules = [t for t in await self.store.list(KIND, user)
+                 if t.get("frequency") == "event" and t.get("trigger") == event and t.get("enabled", True)]
+        for rule in rules:
+            asyncio.create_task(self.run(rule, user, profile, f"automation:{event}"), name=f"automation:{event}")
+        return len(rules)
 
     async def tick(self) -> int:
         """One pass over every account; returns how many tasks ran."""
@@ -203,6 +216,8 @@ class Schedule(Extension):
             out["weekdays"] = t.get("weekdays", [])
         if t.get("frequency", "once") == "once":
             out["date"] = t.get("date", "")
+        if t.get("frequency") == "event":
+            out["trigger"] = t.get("trigger", "")
         nxt = next_run(t, datetime.now(self.tz), self.tz) if t.get("frequency") != "once" else \
             (None if t.get("lastRunAt") else next_run(t, datetime.now(self.tz), self.tz))
         if nxt:
@@ -222,15 +237,16 @@ class Schedule(Extension):
     async def schedule_task(
             self, ctx: Context, title: Annotated[str, "Short name"],
             prompt: Annotated[str, "The instruction to carry out at each run, written as a request"],
-            frequency: Annotated[str, "once, daily or weekly"] = "once",
+            frequency: Annotated[str, "once, daily, weekly or event"] = "once",
             time_of_day: Annotated[str, "HH:MM, local time"] = "08:00",
             day: Annotated[str, "once: the day, YYYY-MM-DD (default today, or tomorrow if the time is past)"] = "",
-            weekdays: Annotated[Optional[list[str]], "weekly: days, e.g. [\"MO\", \"FR\"]"] = None) -> str:
+            weekdays: Annotated[Optional[list[str]], "weekly: days, e.g. [\"MO\", \"FR\"]"] = None,
+            trigger: Annotated[str, "event only: calendar.created or calendar.updated"] = "") -> str:
         """Creates a scheduled task."""
         if self.store is None:
             return T("schedule.no_store")
         frequency = (frequency or "once").strip().lower()
-        if frequency not in ("once", "daily", "weekly"):
+        if frequency not in ("once", "daily", "weekly", "event"):
             return T("schedule.bad_frequency")
         if not re.fullmatch(r"([01]?\d|2[0-3]):[0-5]\d", (time_of_day or "").strip()):
             return T("schedule.bad_time")
@@ -250,9 +266,12 @@ class Schedule(Extension):
             except ValueError:
                 return T("calendar.bad_date")
         now_ms = _ms()
+        trigger = trigger.strip().lower()
+        if frequency == "event" and trigger not in ("calendar.created", "calendar.updated"):
+            return "event trigger must be calendar.created or calendar.updated"
         task = {"id": uuid.uuid4().hex[:12], "title": title.strip()[:120] or T("schedule.untitled"),
                 "prompt": prompt.strip()[:4000], "frequency": frequency, "time": f"{int(hh):02d}:{mm}",
-                "weekdays": days, "date": on_day, "enabled": True, "lastRunAt": 0, "conversationId": "",
+                "weekdays": days, "date": on_day, "trigger": trigger, "enabled": True, "lastRunAt": 0, "conversationId": "",
                 "lastError": "", "createdAt": now_ms, "updatedAt": now_ms}
         nxt = next_run(task, datetime.now(self.tz), self.tz)
         task["nextRunAt"] = ical.to_ms(nxt) if nxt else 0

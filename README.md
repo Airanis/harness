@@ -271,8 +271,9 @@ results by this regular expression). `airanis_harness.jobs.Jobs` can also serve 
 
 ## Scheduled tasks
 
-`airanis_harness.builtin.schedule` lets the assistant carry out an instruction on its own, once, every day or
-every week ("every morning at 7, summarise my unread emails"). Tasks are "scheduled_task" documents in the store
+`airanis_harness.builtin.schedule` lets the assistant carry out an instruction on its own, once, every day, every
+week, or when an event occurs (currently `calendar.created` and `calendar.updated`; for example, create a follow-up
+task after a new appointment). Tasks are "scheduled_task" documents in the store
 (the apps create and edit them too); each run uses all the person's tool groups, its answer is added to a
 conversation (origin `scheduler`) and the run is recorded as a job. Tools `schedule_task`, `schedule_list`,
 `schedule_pause`, `schedule_cancel`; `POST /schedule/run/<id>` runs one now. Settings: `timezone`,

@@ -126,6 +126,7 @@ class Calendar(Extension):
         self.exports: list[dict] = []
         self.caldav: list[dict] = []
         self.status: dict[str, dict] = {}
+        self.schedule = None
 
     # Setup -------------------------------------------------------------------------------------------------------
 
@@ -133,6 +134,7 @@ class Calendar(Extension):
         config = host.config.get("calendar") if isinstance(host.config.get("calendar"), dict) else host.config
         self.tz = ZoneInfo(config.get("timezone") or os.environ.get("AIRANIS_TIMEZONE") or "UTC")
         self.store = entities_for(host)
+        self.schedule = getattr(getattr(host, "registry", None), "items", {}).get("schedule")
         self.days_back = int(config.get("import_days_back", 60))
         self.days_ahead = int(config.get("import_days_ahead", 400))
         self.feeds = []
@@ -380,6 +382,7 @@ class Calendar(Extension):
         conflicts = [] if all_day else [o for o in await self._between(ctx, begin, finish) if not o["allDay"]]
         event = await self.add(ctx.user_id, self._person_title(title, person), begin, finish, all_day, notes,
                                location, rule)
+        await self._trigger("calendar.created", ctx)
         added = ical.occurrences([event], begin, finish + timedelta(days=1), self.tz)[:1]
         result = {"added": self._describe(added[0]) if added else {"id": event["id"], "title": event["title"]}}
         if event.get("caldav"):
@@ -437,9 +440,15 @@ class Calendar(Extension):
         await self.store.save(KIND, event["id"], event, ctx.user_id)
         await self._caldav_write(event, ctx.user_id)
         await self.store.save(KIND, event["id"], event, ctx.user_id)
+        await self._trigger("calendar.updated", ctx)
         b, _ = ical.span(event, self.tz)
         shown = ical.occurrences([event], b, b + timedelta(days=2), self.tz)[:1]
         return _out({"updated": self._describe(shown[0]) if shown else {"id": event["id"], "title": event["title"]}})
+
+    async def _trigger(self, event: str, ctx: Context) -> None:
+        """Calendar-originated automation; automation actions cannot recursively trigger themselves."""
+        if self.schedule is not None and not (ctx.provenance or "").startswith("automation:"):
+            await self.schedule.trigger(event, ctx.user_id, ctx.profile)
 
     @tool(confirm=True)
     async def calendar_delete_event(self, ctx: Context, event_id: str) -> str:

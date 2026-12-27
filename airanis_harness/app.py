@@ -168,7 +168,7 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
             logger.warning("third-party model %s at %s: requests that ask for it leave this machine, anonymized",
                            loop.cloud.model, loop.cloud.url)
         await registry.start(lambda ext: Host(config=cfg.extension_settings.get(ext.group, {}), memory=memory,
-                                              llm=llm, app=app, store=store, jobs=jobs, loop=loop), app)
+                                              llm=llm, app=app, store=store, jobs=jobs, loop=loop, registry=registry), app)
         jobs.resume()
         yield
         jobs.save()

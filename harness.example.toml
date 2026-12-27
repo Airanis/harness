@@ -106,6 +106,8 @@ timezone = "Europe/Paris"
 # [extensions.schedule]                  # scheduled tasks
 # timezone = "Europe/Paris"
 # poll_seconds = 60
+# Event rules are made by schedule_task with frequency="event" and trigger="calendar.created" or
+# "calendar.updated". They keep their own result conversation and never recursively trigger another event rule.
 
 [mcp.dice]
 url = "http://127.0.0.1:8401/sse"        # "/sse" = SSE transport, anything else = streamable HTTP

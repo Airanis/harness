@@ -110,6 +110,7 @@ class Host:
     jobs: Any = None                             # airanis_harness.jobs.Jobs: work in progress shown in the apps
     loop: Any = None                             # airanis_harness.loop.ChatLoop: to run a chat in the background
     app: Any = None                              # the FastAPI application
+    registry: Any = None                         # all loaded extensions, for explicit, in-process event hooks
 
 
 class Extension:
