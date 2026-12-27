@@ -20,7 +20,7 @@ Subclass McpService, mark methods with @tool, run it:
 
 Settings come from the class, then from the environment, prefixed by the service name in capitals:
 DICE_MCP_HOST, DICE_MCP_PORT, DICE_MCP_TRANSPORT ("sse" or "http") and DICE_MCP_TOKEN (bearer token required from
-clients; empty = none, acceptable only when the server listens on 127.0.0.1).
+clients; empty = none, acceptable only when the server listens on 127.0.0.1), DICE_MCP_MAX_MB (largest call accepted).
 
 Every server also answers GET /health.
 
@@ -176,6 +176,9 @@ class McpService:
     host: str = "127.0.0.1"
     port: int = 8000
     transport: str = "sse"           # "sse" (path /sse) or "http" (streamable HTTP, path /mcp)
+    # Largest call accepted, in MB. The files of a call travel in it, in base64 (a picture twice: images_base64 and files);
+    # the MCP library stops at 4 MB by itself, and an SSE caller then waits until its timeout.
+    max_mb: int = 160
 
     def __init__(self, *, host: str | None = None, port: int | None = None, transport: str | None = None,
                  token: str | None = None):
@@ -189,7 +192,8 @@ class McpService:
         self.token = token if token is not None else env.get(prefix + "TOKEN", "")
         if self.transport not in ("sse", "http"):
             raise ValueError(f"unknown transport {self.transport!r}")
-        self.mcp = FastMCP(self.name, instructions=self.instructions or None, host=self.host, port=self.port)
+        self.mcp = FastMCP(self.name, instructions=self.instructions or None, host=self.host, port=self.port,
+                           max_request_body_size=int(env.get(prefix + "MAX_MB") or type(self).max_mb) * 1024 * 1024)
         self.jobs: dict[str, dict] = {}
         for tool_name, (method, schema) in marked_tools(self).items():
             hints = schema.get("annotations")

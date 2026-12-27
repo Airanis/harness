@@ -498,7 +498,8 @@ Dice().run()
 ```
 
 Host, port, transport and token come from the class or from `DICE_MCP_HOST`, `DICE_MCP_PORT`,
-`DICE_MCP_TRANSPORT` (`sse` or `http`) and `DICE_MCP_TOKEN`. Every server answers `GET /health`. Full example:
+`DICE_MCP_TRANSPORT` (`sse` or `http`) and `DICE_MCP_TOKEN`; `DICE_MCP_MAX_MB` is the largest call accepted, files
+included (160). Every server answers `GET /health`. Full example:
 [`examples/dice_mcp.py`](examples/dice_mcp.py).
 
 What a server gets from the harness, with nothing more to write:

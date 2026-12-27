@@ -4,6 +4,10 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
 
 ## Not released yet
 
+### Fixed
+- Photos, sounds and documents over about 3 MB never reached the tools, which seemed to work for minutes: MCP servers made with
+  `airanis_mcp` now take calls up to 160 MB (`<NAME>_MCP_MAX_MB`).
+
 ### Languages, camera and screen
 - German, Spanish and Italian, beside English and French: messages, prompts, groups and commands of the tools. Choose with
   `AIRANIS_LANG` (`.env` of the example installation: give it to the memory too). The descriptions of the parameters of the tools,
