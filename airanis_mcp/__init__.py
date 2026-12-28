@@ -207,12 +207,13 @@ class McpService:
     # Files -------------------------------------------------------------------------------------------------------
 
     @staticmethod
-    def file(data: bytes, name: str, content_type: str, title: str = "") -> str:
+    def file(data: bytes, name: str, content_type: str, title: str = "", series: dict | None = None) -> str:
         """A file the tool gives the person (a map, a chart, an image…): put it in the tool's answer. The harness keeps
-        it in the person's Creations, shows it under the answer and gives the model a short line instead."""
+        it in the person's Creations, shows it under the answer and gives the model a short line instead. [series]: {"id", "name", "label"} for files that differ by one setting only
+        (same id, the setting's name, its value here): the apps show their pictures as one, with a slider."""
         import base64
         return "[AIRANIS_FILE]" + json.dumps({"name": name, "type": content_type, "title": title,
-                                              "data": base64.b64encode(data).decode()})
+                                              "data": base64.b64encode(data).decode(), **({"series": series} if series else {})})
 
     @staticmethod
     def widget(kind: str, data: dict, title: str = "", text: str = "") -> str:

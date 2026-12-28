@@ -15,6 +15,10 @@ recipe: how a tool made it, so the apps can make it again ("Redo"): {"group", "t
 model or the mini-app gave, without what the harness fills), "said" (the person's message that asked for it),
 "files": true when it worked on pictures or files of the request, which are not kept}.
 
+series: files that differ by one setting only, made together (a picture at several strengths…): {"id": the same for all,
+"name": the setting, "label": its value for this file}, given by the tool with the file. The apps show the pictures of a
+series as one, with a slider under it, in the order they were made.
+
 Discreet groups ([mcp.<name>] discreet = true): what their tools made is hidden in the apps' Creations until the person
 asks to see it. GET /creations/discreet gives their names; the apps compare them with recipe.group (or source), so files
 made before the setting are hidden too. It hides, it does not protect: the vault does.
@@ -139,8 +143,16 @@ def recipe(group: str, tool: str, args: dict | None, ctx: Context | None = None)
     return out
 
 
+def series_of(given) -> dict | None:
+    """The series a tool says a file belongs to (see the module's docstring), None when it is not one."""
+    if not isinstance(given, dict):
+        return None
+    out = {k: str(given.get(k) if given.get(k) is not None else "").strip()[:80] for k in ("id", "name", "label")}
+    return out if out["id"] and out["label"] else None
+
+
 async def keep(store, owner: str, data: bytes, name: str, kind: str, title: str = "", source: str = "",
-               conversation: str = "", made_by: dict | None = None) -> dict:
+               conversation: str = "", made_by: dict | None = None, series: dict | None = None) -> dict:
     """Keeps a file for [owner]: in their attachments, with its "creation" document (returned)."""
     ident = uuid.uuid4().hex[:16]
     name = (name or "file")[:180]
@@ -153,12 +165,14 @@ async def keep(store, owner: str, data: bytes, name: str, kind: str, title: str 
     doc["code"] = code_of(doc)
     if made_by:
         doc["recipe"] = made_by
+    if series:
+        doc["series"] = series
     await store.save("creation", ident, doc, owner)
     return doc
 
 
 async def extract(text: str, store, ctx: Context, source: str, made_by: dict | None = None) -> tuple[str, list[dict]]:
-    """Files a tool gives back ([AIRANIS_FILE]{"name", "type", "title", "data": base64}, see airanis_mcp): kept as the
+    """Files a tool gives back ([AIRANIS_FILE]{"name", "type", "title", "data": base64, "series"?}, see airanis_mcp): kept as the
     caller's creations; the model reads a short line instead of the bytes. Returns (text, creations)."""
     if FILE_MARK not in text:
         return text, []
@@ -183,7 +197,7 @@ async def extract(text: str, store, ctx: Context, source: str, made_by: dict | N
             if len(data) > MAX_BYTES:
                 raise ValueError("too large")
             doc = await keep(store, ctx.user_id, data, name, str(info.get("type") or ""), str(info.get("title") or ""),
-                             source, ctx.conversation, made_by)
+                             source, ctx.conversation, made_by, series_of(info.get("series")))
             docs.append({**doc, **({"image_base64": info.get("data")} if doc["type"].startswith("image/")
                                    else {"file_base64": info.get("data")})})
             out.append(T("creations.kept", name=name))

@@ -91,3 +91,14 @@ def test_discreet_groups_are_named_for_the_apps():
     app.include_router(creations.router(None, NS(mcp=servers)))
     with TestClient(app) as c:
         assert c.get("/creations/discreet").json() == {"groups": ["studio"]}
+
+
+def test_a_series_stays_with_its_files():
+    from airanis_mcp import McpService
+    store = FakeStore()
+    ctx = Context(user_id="u", anonymous=False)
+    given = [McpService.file(b"png", "a.png", "image/png", "A", {"id": "s1", "name": "strength", "label": v}) for v in (0.2, "0.4")]
+    given += [McpService.file(b"png", "b.png", "image/png", "B"), McpService.file(b"png", "c.png", "image/png", "C", {"id": "s1", "label": ""})]
+    _, made = asyncio.run(creations.extract("\n".join(given), store, ctx, "studio"))
+    assert [d.get("series") for d in made] == [{"id": "s1", "name": "strength", "label": "0.2"}, {"id": "s1", "name": "strength", "label": "0.4"}, None, None]
+    assert [d.get("series") for d in store.docs.values()] == [d.get("series") for d in made]

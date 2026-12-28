@@ -37,9 +37,11 @@ The server has these tools; each answers a JSON object, {"error": "…"} when it
                                              may mean while a message is typed, when collections_mention names the server's word;
                                              the one chosen is written "#<mention>:<text>" (text_more, if any, when the message
                                              has one already); words: also searched, not shown. No space in text
-    collection_about(name, id)               {title, text (Markdown), link, link_label, items: [{id, caption}],
+    collection_about(name, id)               {title, text (Markdown), link, link_label, items: [{id, caption, text, text_label, note}],
                                               items_label, actions: [action]}
-                                             items: its pictures, by collection_file too, under the title items_label if any;
+                                             items: its pictures, by collection_file too, under the title items_label if any; text, if
+                                             any: what goes with one (what made it…), read and copied from the picture full
+                                             screen, under text_label; note: said after it, not copied;
                                              link: https only; actions: buttons at the top of the page, whose id says on
                                              which picture they act (delete:lamp)
     collection_file(name, id, small)         {type, data (base64)}

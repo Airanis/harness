@@ -33,6 +33,7 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
   The HTTPS proxy in front must not buffer this answer.
 
 ### Tool servers
+- A tool's files can say they differ by one setting only (`file(…, series={"id", "name", "label"})`): the apps show such pictures as one, with a slider.
 - A server that keeps collections may have its things named in a message: `collections_mention = "album"`, then `#album:` and two
   letters list them in the apps (tool `collection_mentions`).
 
