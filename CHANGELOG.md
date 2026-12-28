@@ -2,7 +2,13 @@
 
 The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` carry the same version.
 
-## Not released yet
+## 0.4.0
+
+### To do when updating from 0.3
+
+Nothing by hand. Update the services together: `./airanis.sh update 0.4`, or the number of the images in `compose.yml` after a copy
+of the data ([step by step](https://airanis.org/install-server.html#care)). With an HTTPS proxy of your own, see the two notes on it below.
+What is new in the web app comes with its own new version.
 
 ### Fixed
 - "The image is generated", "your picture is ready"… said while no tool was called: seen as work announced without a tool, in the
