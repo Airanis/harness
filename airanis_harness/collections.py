@@ -33,10 +33,10 @@ The server has these tools; each answers a JSON object, {"error": "…"} when it
                                              section, of a fixed one, if any: the title it is folded under, with how many there
                                              are; titles come in the order of the items, all folded at first
                                              message: said instead of "no picture" when there is none
-    collection_mentions()                    {items: [{text, text_more, title, detail, words}]}: what "#<mention>:" and two letters
+    collection_mentions()                    {items: [{text, text_more, title, detail, words, first}]}: what "#<mention>:" and two letters
                                              may mean while a message is typed, when collections_mention names the server's word;
                                              the one chosen is written "#<mention>:<text>" (text_more, if any, when the message
-                                             has one already); words: also searched, not shown. No space in text
+                                             has one already); words: also searched, not shown; first: before the others (a favourite). No space in text
     collection_about(name, id)               {title, text (Markdown), link, link_label, items: [{id, caption, text, text_label, note, redo}],
                                               items_label, actions: [action]}
                                              items: its pictures, by collection_file too, under the title items_label if any; text, if

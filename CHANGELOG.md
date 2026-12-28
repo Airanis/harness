@@ -35,6 +35,7 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
 ### Tool servers
 - A part of a picture, highlighted by the person (`zone` in `/chat`), reaches the tools that have a `zone_base64` parameter; `/commands`
   says which ones do.
+- `collection_mentions`: `first` puts a thing before the others that match (a favourite).
 - `collection_about`: a picture can say what to write in a new chat to have one like it (`redo`). A tool that makes several files in
   one call can say what asks for each one alone (`file(…, again={"args", "said"})`).
 - A tool's files can say they differ by one setting only (`file(…, series={"id", "name", "label"})`): the apps show such pictures as one, with a slider.
