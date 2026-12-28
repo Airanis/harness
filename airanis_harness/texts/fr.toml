@@ -165,6 +165,10 @@ boolean = "oui ou non"
 array = "une liste"
 object = "un objet JSON"
 
+[zone]
+hint = "[La personne a surligné au doigt une partie de la dernière image. Les outils qui modifient une image la reçoivent d'eux-mêmes : seule cette partie changera. Ne dis jamais que tu ne la vois pas.]"
+view = "[La toute dernière image n'est que pour toi : la même, avec cette partie en couleur. Nomme ce qui s'y trouve dans la consigne que tu donnes (« la tasse de gauche »), au lieu de « ça ».]"
+
 [creations]
 kept = "[Fichier « $name » remis à la personne : il s'affiche sous ta réponse et reste dans ses Créations. N'écris ni lien ni balise HTML (<audio>, <img>…) pour lui.]"
 unavailable = "[Fichier « $name » fait, mais impossible à remettre à la personne (pas de compte ou pas de store).]"

@@ -92,6 +92,8 @@ class Context:
     # images_base64 parameter (hidden from the model), so "crop it" works on the photo just sent or just made.
     images: list = field(default_factory=list)
     files: list = field(default_factory=list)       # the same for whole files ({name, type, data}), "files" parameter
+    # The part of the last picture the person highlighted (base64 PNG, white on black): "zone_base64" parameter.
+    zone: str = ""
     # The person's last message, word for word: given to MCP tools with an airanis_said parameter (hidden from the
     # model), for what must come from the person and never from the model (a consent they state, an exact quote).
     said: str = ""

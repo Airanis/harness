@@ -130,3 +130,38 @@ def test_attached_text_is_not_an_instruction_unless_it_is_the_text():
     assert Studio.calls[0][0] == "snow"
     assert '"Lyon"' in say(loop, "/info" + doc, command="studio.info")[1]          # nothing written: the document is the text
     assert '"Paris"' in say(loop, "/info Paris" + doc, command="studio.info")[1]
+
+
+class Brush(Studio):
+    zones = []
+
+    @tool(text="instruction", needs=["image"])
+    async def paint(self, ctx, instruction: str, images_base64: list | None = None, zone_base64: str = "") -> str:
+        """Changes a part of a picture."""
+        self.zones.append(ctx.zone)
+        return "Done.\n[AIRANIS_FILE]" + json.dumps({"name": "a.png", "type": "image/png", "data": PNG})
+
+
+def test_a_highlighted_part_reaches_the_tools_that_take_it_and_the_model_sees_where():
+    from airanis_harness.tools import FILLED, ZONE, takes_zone
+    loop, llm = setup()
+    brush = Brush()
+    loop.toolbox.extensions.items["studio"] = brush
+    ctx = Context(user_id="alice", anonymous=False, images=[PNG], zone="mask")
+    listed = {c["id"]: c for c in asyncio.run(loop.commands.list(ctx))}
+    assert listed["studio.paint"]["zone"] is True and listed["studio.edit_image"]["zone"] is False
+    assert "zone_base64" not in [o["name"] for o in listed["studio.paint"]["options"]]
+    assert FILLED[ZONE](ctx) == "mask" and takes_zone({"properties": {"zone_base64": {}}}) and not takes_zone(None)
+
+    async def go(command="", **kw):
+        req = ChatRequest(messages=[{"role": "user", "content": "/paint red" if command else "Paint it red"}], images=[PNG], zone={"mask": "mask", "view": "coloured"}, command=command, **kw)
+        ctx.zone, ctx.images = "mask", [PNG]
+        if command:
+            return [e async for e in loop.run(req, ctx)]
+        return await loop.prepare(req, ctx)
+    asyncio.run(go("studio.paint"))
+    assert brush.zones == ["mask"] and ctx.zone == "" and len(ctx.images) == 2          # not for the picture made since
+    messages, _ = asyncio.run(go())
+    assert messages[-1]["images"] == [PNG, "coloured"] and "highlighted" in messages[0]["content"]
+    messages, _ = asyncio.run(go(cloud=True))
+    assert messages[-1]["images"] == [PNG]

@@ -29,7 +29,7 @@ from .memory import MemoryClient, context_message
 from . import commands, creations, widgets
 from . import voice as voice_mod
 from .texts import T
-from .tools import FILES, IMAGES, SEPARATOR, ToolBox, device_action, device_request, takes_files, Failed
+from .tools import FILES, IMAGES, SEPARATOR, ToolBox, device_action, device_request, takes_files, takes_zone, Failed
 
 logger = logging.getLogger("airanis.loop")
 
@@ -50,6 +50,9 @@ class ChatRequest(BaseModel):
     # Files of the conversation a tool may need whole (an Office document to edit): {name, type, data (base64)}.
     # Never shown to the model; given to MCP tools with a "files" parameter.
     files: list[dict] = []
+    # The part of the last picture of images the person highlighted: {"mask": PNG in base64, white on black, given to the
+    # tools with a "zone_base64" parameter; "view": that picture with the part in colour, for the model to know what is there}.
+    zone: dict = {}
     think: bool = False
     temperature: Optional[float] = None
     max_tokens: Optional[int] = None
@@ -226,6 +229,13 @@ class ChatLoop:
                         groups.append(g)
                 except Exception:
                     pass
+        if ctx.zone and not req.only_tools:        # a part highlighted: the groups that can change only this part
+            for g in [g for g in allowed if g in self.toolbox.mcp and g not in groups and self.toolbox.trusted(g)]:
+                try:
+                    if any(takes_zone(t.get("parameters")) for t in await self.toolbox.tools(g)):
+                        groups.append(g)
+                except Exception:  # noqa: BLE001  a server that is down is not offered
+                    pass
         if self.router is not None and req.routing and not req.capture and not req.only_tools:
             groups += [g for g in await self.router.route(req.messages, [g for g in allowed if g not in groups])
                        if g not in groups]
@@ -260,6 +270,9 @@ class ChatLoop:
             system.append(T("creations.cited", list="; ".join(cited)))
         if missing:
             system.append(T("creations.cited_missing", codes=", ".join(missing)))
+        view = str(req.zone.get("view") or "") if ctx.zone and not req.cloud else ""
+        if ctx.zone:
+            system.append(T("zone.hint") + (" " + T("zone.view") if view else ""))
         if req.capture:
             system.append(T("capture.hint"))
         explicit = req.memory == "explicit"
@@ -273,7 +286,7 @@ class ChatLoop:
         if req.images:
             for i in range(len(messages) - 1, -1, -1):
                 if messages[i].get("role") == "user":
-                    messages[i] = {**messages[i], "images": list(req.images)}
+                    messages[i] = {**messages[i], "images": list(req.images) + ([view] if view else [])}
                     break
         return messages, groups
 
@@ -368,6 +381,7 @@ class ChatLoop:
             whole = doc.pop("file_base64", None)
             if image:                              # the next tool can work on it ("now crop it")
                 ctx.images.append(image)
+                ctx.zone = ""                      # it was on the picture before this one
             if whole:                              # same for a document ("now add a slide")
                 ctx.files.append({"name": doc.get("filename") or doc.get("name") or "file",
                                   "type": doc.get("type", ""), "data": whole})

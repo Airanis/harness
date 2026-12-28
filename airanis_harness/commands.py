@@ -1,7 +1,8 @@
 """Commands: a tool called by the person with "/", without the model.
 
     GET  /commands                    the caller's commands: [{"id": "group.tool", "name", "title", "description", "group",
-                                      "text": {"name", "description", "required"} | null, "needs", "takes", "options", "confirm"}]
+                                      "text": {"name", "description", "required"} | null, "needs", "takes", "options", "confirm", "zone"}]; zone: it can change only a
+                                      part of a picture, highlighted by the person
     POST /chat {"command": "group.tool", ...}    the last message is "/name the text option=value": the tool runs at once and
                                       its result comes as the answer, with the same events as a chat (loop.py)
 
@@ -25,7 +26,7 @@ import unicodedata
 
 from .extensions import Context
 from .texts import T, localize_tool
-from .tools import DATA, FILES, FILLED, IMAGES, ToolBox, _clause, _short
+from .tools import DATA, FILES, FILLED, IMAGES, ToolBox, _clause, _short, takes_zone
 
 KINDS = ("image", "sound", "video", "document")
 META = "airanis/input"
@@ -134,6 +135,7 @@ class Commands:
                 "description": _short(local.get("description") or "", 300), "group": label,
                 "text": param(e["text"]) if e["text"] else None, "needs": e["needs"], "takes": e["takes"],
                 "options": [param(k) for k in e["props"] if k != e["text"]],
+                "zone": bool(e["takes"]) and takes_zone(tool.get("parameters")),
                 "confirm": bool((tool.get("annotations") or {}).get("destructiveHint"))}
 
     async def find(self, ident: str, ctx: Context) -> tuple[str, dict]:

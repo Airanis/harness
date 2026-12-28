@@ -142,6 +142,10 @@ boolean = "ja oder nein"
 array = "eine Liste"
 object = "ein JSON-Objekt"
 
+[zone]
+hint = "[Die Person hat einen Teil des letzten Bildes mit dem Finger markiert. Die Werkzeuge, die Bilder ändern, erhalten ihn von selbst: nur dieser Teil wird geändert. Sag nie, dass du ihn nicht siehst.]"
+view = "[Das allerletzte Bild ist nur für dich: dasselbe, mit diesem Teil in Farbe. Nenne in der Anweisung, was dort ist („die linke Tasse“), statt „das“.]"
+
 [creations]
 kept = "[Datei „$name“ an die Person übergeben: Sie erscheint unter deiner Antwort und bleibt in ihren Kreationen. Schreib dafür weder einen Link noch ein HTML-Element (<audio>, <img>…).]"
 unavailable = "[Datei „$name“ erstellt, konnte der Person aber nicht übergeben werden (kein Konto oder kein Speicher).]"

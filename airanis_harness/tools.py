@@ -31,13 +31,16 @@ TOOL_CACHE_SECONDS = 300
 
 # MCP tool parameters the harness fills, never the model: the request's pictures (base64) and whole files
 # ({name, type, data}), followed by the ones tools made during the answer.
+# "zone_base64": the part of the last picture the person highlighted (a PNG, white on black, the shape of that picture; ""
+# when nothing is), for tools that change pictures; its size in pixels may differ.
 # "airanis_user": a stable key of the caller (not their id), for servers that keep things per person;
 # "airanis_conversation": the client's conversation id; "airanis_said": the person's last message, word for word
 # (what must come from the person, never from the model: a consent they state).
 IMAGES, FILES, USER, CONVERSATION, SAID = "images_base64", "files", "airanis_user", "airanis_conversation", "airanis_said"
+ZONE = "zone_base64"
 FILLED = {IMAGES: lambda ctx: list(ctx.images[-3:]), FILES: lambda ctx: list(ctx.files[-5:]),
           USER: lambda ctx: user_key(ctx.user_id), CONVERSATION: lambda ctx: ctx.conversation,
-          SAID: lambda ctx: getattr(ctx, "said", "")}
+          SAID: lambda ctx: getattr(ctx, "said", ""), ZONE: lambda ctx: getattr(ctx, "zone", "")}
 
 
 # "airanis_data": a signed grant to keep the server's documents and memory for the caller (mcp_data.py), given
@@ -94,6 +97,10 @@ def user_key(user_id: str) -> str:
 
 def takes_files(params: dict | None) -> bool:
     return FILES in ((params or {}).get("properties") or {})
+
+
+def takes_zone(params: dict | None) -> bool:
+    return ZONE in ((params or {}).get("properties") or {})
 
 
 def _model_params(params: dict | None) -> dict:
