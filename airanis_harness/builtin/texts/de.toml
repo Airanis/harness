@@ -69,6 +69,9 @@ status_failed = "Fehlgeschlagen"
 status_cancelled = "Abgebrochen"
 
 [messages]
+word = "kontakt"
+group = "Gruppe"
+no_file = "In diesem Gespräch gibt es kein Bild und keine Datei zum Senden: nichts wurde gesendet."
 no_store = "Nachrichten sind nicht verfügbar: Es ist kein Speicher eingerichtet."
 may_not_send = "Dieses Konto darf keine Nachrichten senden (Einstellung eines Administrators)."
 unknown = "Nicht gefunden: $names. Mögliche Personen und Gruppen: $contacts."
@@ -503,7 +506,7 @@ description = "Die Personen und Gruppen, denen der Nutzer schreiben kann."
 
 [tools.messages.messages_send]
 command = "nachricht-senden"
-description = "Sendet eine Nachricht an Personen oder Gruppen des Haushalts."
+description = "Sendet eine Nachricht an Personen oder Gruppen des Haushalts, auf Wunsch mit dem letzten Bild oder der letzten Datei des Gesprächs."
 
 [tools.messages.messages_read]
 command = "nachrichten-lesen"

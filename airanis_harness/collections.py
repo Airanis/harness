@@ -34,7 +34,7 @@ The server has these tools; each answers a JSON object, {"error": "…"} when it
                                              are; titles come in the order of the items, all folded at first
                                              message: said instead of "no picture" when there is none
     collection_mentions()                    {items: [{text, text_more, title, detail, words, first}]}: what "#<mention>:" and two letters
-                                             may mean while a message is typed, when collections_mention names the server's word;
+                                             may mean while a message is typed (mentions.py: image and help too), when collections_mention names the server's word;
                                              the one chosen is written "#<mention>:<text>" (text_more, if any, when the message
                                              has one already); words: also searched, not shown; first: before the others (a favourite). No space in text
     collection_about(name, id)               {title, text (Markdown), link, link_label, items: [{id, caption, text, text_label, note, redo}],

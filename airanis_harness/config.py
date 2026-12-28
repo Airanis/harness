@@ -28,6 +28,7 @@ class McpGroupConfig:
     collections: str = ""                # keeps collections of pictures: the name of their tab in the apps (collections.py)
     collections_fixed: bool = False      # its own ones, only looked at: the apps put nothing in them, take nothing out
     collections_mention: str = ""        # e.g. "lamp": "#lamp:" and two letters list its things while a message is typed
+    mentions: list[str] = field(default_factory=list)   # e.g. ["lamp"]: "#lamp:" lists its things while a message is typed (mentions.py)
     data: bool = False                   # may keep documents and a memory, under its name, for the caller (mcp_data.py)
 
 

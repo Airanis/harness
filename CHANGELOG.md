@@ -35,6 +35,9 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
 ### Tool servers
 - A part of a picture, highlighted by the person (`zone` in `/chat`), reaches the tools that have a `zone_base64` parameter; `/commands`
   says which ones do.
+- Things to name exactly in a message, `#word:name`: any server may have some (`mentions = ["word"]` and a tool `mention_items`), with a
+  thumbnail each and a line of help; `/mentions` lists them for the apps, the message gets the right tools, the model is told what the name is.
+- Messages between people: `#contact:` lists those you may write to, and the last picture or file of the conversation can go with a message.
 - `collection_mentions`: `first` puts a thing before the others that match (a favourite).
 - `collection_about`: a picture can say what to write in a new chat to have one like it (`redo`). A tool that makes several files in
   one call can say what asks for each one alone (`file(…, again={"args", "said"})`).

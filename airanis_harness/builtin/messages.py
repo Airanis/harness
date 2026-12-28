@@ -5,18 +5,21 @@ only gives the assistant the tools. Sending holds in action mode until the perso
 """
 from __future__ import annotations
 
+import base64
 import json
 import time
 import unicodedata
+import uuid
 from typing import Annotated
 
 from ..entities import StoreError, entities_for
 from ..extensions import Context, Extension, Host, tool
+from ..mentions import slug
 from ..texts import T
 
 
 def _norm(text: str) -> str:
-    text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
+    text = unicodedata.normalize("NFKD", (text or "").replace("_", " ")).encode("ascii", "ignore").decode().lower()
     return " ".join(text.split())
 
 
@@ -36,6 +39,34 @@ class Messages(Extension):
     def setup(self, host: Host) -> None:
         self.store = entities_for(host)
 
+    def mention_words(self) -> list[str]:
+        return [T("messages.word")]
+
+    async def mention_items(self, word: str, ctx: Context) -> dict:
+        """The people and groups the caller may write to: "#contact:" in a message."""
+        if self._ready():
+            return {"items": []}
+        got = await self.store.call("GET", "/messages/contacts", ctx.user_id)
+        if not got.get("can_send"):
+            return {"items": []}
+        return {"items": [{"text": slug(c["name"]), "title": c["name"]} for c in got["contacts"]]
+                + [{"text": slug(g["name"]), "title": g["name"], "detail": T("messages.group")} for g in got["groups"]]}
+
+    async def _attached(self, ctx: Context) -> list[str]:
+        """The last picture or file of the conversation, kept in the sender's attachments: its id, for the store to copy."""
+        if ctx.files:
+            f = ctx.files[-1]
+            name, kind, data = f.get("name") or "file", f.get("type") or "", base64.b64decode(f.get("data") or "")
+        elif ctx.images:
+            name, kind, data = "image.jpg", "image/jpeg", base64.b64decode(ctx.images[-1])
+        else:
+            return []
+        if not data or not hasattr(self.store, "attach"):
+            return []
+        fid = uuid.uuid4().hex
+        await self.store.attach(ctx.user_id, fid, data, name, kind)
+        return [fid]
+
     def _ready(self) -> str:
         return "" if self.store is not None and hasattr(self.store, "call") else T("messages.no_store")
 
@@ -51,8 +82,9 @@ class Messages(Extension):
 
     @tool(confirm=True)
     async def messages_send(self, ctx: Context, to: Annotated[list[str], "Names of the people or groups (see messages_contacts)"],
-                            text: Annotated[str, "The message, as the user wants it said"]) -> str:
-        """Sends a message to people or groups of the household."""
+                            text: Annotated[str, "The message, as the user wants it said"] = "",
+                            attach: Annotated[bool, "Also send the last picture or file of the conversation"] = False) -> str:
+        """Sends a message to people or groups of the household, with the last picture or file of the conversation if asked."""
         if self._ready():
             return self._ready()
         got = await self.store.call("GET", "/messages/contacts", ctx.user_id)
@@ -68,11 +100,14 @@ class Messages(Extension):
         if unknown or not targets:
             return T("messages.unknown", names=", ".join(unknown) or "?",
                      contacts=", ".join([c["name"] for c in got["contacts"]] + [g["name"] for g in got["groups"]]) or "-")
+        files = await self._attached(ctx) if attach else []
+        if attach and not files:
+            return T("messages.no_file")
         try:
-            sent = await self.store.call("POST", "/messages", ctx.user_id, {"to": targets, "text": text})
+            sent = await self.store.call("POST", "/messages", ctx.user_id, {"to": targets, "text": text, **({"files": files} if files else {})})
         except StoreError as exc:
             return T("messages.refused", reason=exc.detail)
-        return _out({"sent": True, "recipients": sent.get("recipients", len(targets))})
+        return _out({"sent": True, "recipients": sent.get("recipients", len(targets)), **({"files": len(files)} if files else {})})
 
     @tool(readonly=True)
     async def messages_read(self, ctx: Context, unread_only: Annotated[bool, "Only the messages not read yet"] = True,

@@ -69,6 +69,9 @@ status_failed = "Non riuscito"
 status_cancelled = "Annullato"
 
 [messages]
+word = "contatto"
+group = "Gruppo"
+no_file = "Non c'è nessuna immagine né file da inviare in questa conversazione: non è stato inviato nulla."
 no_store = "I messaggi non sono disponibili: nessun archivio configurato."
 may_not_send = "Questo account non può inviare messaggi (impostazione di un amministratore)."
 unknown = "Non trovo: $names. Persone e gruppi possibili: $contacts."
@@ -503,7 +506,7 @@ description = "Le persone e i gruppi a cui l'utente può scrivere."
 
 [tools.messages.messages_send]
 command = "invia-messaggio"
-description = "Invia un messaggio a persone o gruppi della casa."
+description = "Invia un messaggio a persone o gruppi della casa, con l'ultima immagine o l'ultimo file della conversazione se richiesto."
 
 [tools.messages.messages_read]
 command = "leggi-messaggi"

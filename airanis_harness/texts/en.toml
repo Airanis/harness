@@ -163,6 +163,9 @@ boolean = "yes or no"
 array = "a list"
 object = "a JSON object"
 
+[mentions]
+named = "[Exact names, chosen by the person from a list: $list. Give the tool only what follows the colon, as it is (\"#contact:Alice\" → \"Alice\"). Do not look for another one, and do not ask to confirm the name.]"
+
 [zone]
 hint = "[The person highlighted a part of the last picture with a finger. The tools that change pictures receive it by themselves: only this part will change. Never say you cannot see it.]"
 view = "[The very last picture is only for you: the same one, with this part in colour. Name what is there in the instruction you give (\"the left mug\"), instead of \"this\".]"

@@ -294,6 +294,9 @@ status_failed = "Échec"
 status_cancelled = "Annulée"
 
 [messages]
+word = "contact"
+group = "Groupe"
+no_file = "Il n'y a aucune image ni aucun fichier à envoyer dans cette conversation : rien n'est parti."
 no_store = "La messagerie est indisponible : aucun store n'est configuré."
 may_not_send = "Ce compte ne peut pas envoyer de messages (réglage d'un administrateur)."
 unknown = "Je ne trouve pas : $names. Personnes et groupes possibles : $contacts."
@@ -318,9 +321,10 @@ description = "Les personnes et groupes à qui l'utilisateur peut écrire."
 
 [tools.messages.messages_send]
 command = "envoyer-message"
-description = "Envoie un message à des personnes ou des groupes de la maison."
+description = "Envoie un message à des personnes ou des groupes de la maison, avec la dernière image ou le dernier fichier de la conversation si on le demande."
 params.to = "Noms des personnes ou des groupes (voir messages_contacts)"
 params.text = "Le message, tel que l'utilisateur veut le dire"
+params.attach = "Joindre aussi la dernière image ou le dernier fichier de la conversation (« envoie cette photo à… »)"
 
 [tools.messages.messages_read]
 command = "lire-messages"

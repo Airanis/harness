@@ -142,6 +142,9 @@ boolean = "sì o no"
 array = "un elenco"
 object = "un oggetto JSON"
 
+[mentions]
+named = "[Nomi esatti, scelti dalla persona in un elenco: $list. Dai allo strumento solo ciò che segue i due punti, così com'è («#contatto:Alice» → «Alice»). Non cercarne un altro e non chiedere di confermare il nome.]"
+
 [zone]
 hint = "[La persona ha evidenziato con il dito una parte dell'ultima immagine. Gli strumenti che modificano le immagini la ricevono da soli: cambierà solo quella parte. Non dire mai che non la vedi.]"
 view = "[L'ultimissima immagine è solo per te: la stessa, con quella parte a colori. Nomina ciò che c'è nell'istruzione che dai («la tazza di sinistra»), invece di «questo».]"

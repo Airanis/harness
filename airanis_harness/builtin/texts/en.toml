@@ -75,6 +75,9 @@ status_failed = "Failed"
 status_cancelled = "Cancelled"
 
 [messages]
+word = "contact"
+group = "Group"
+no_file = "There is no picture nor file to send in this conversation: nothing was sent."
 no_store = "Messages are unavailable: no store is configured."
 may_not_send = "This account may not send messages (an administrator's setting)."
 unknown = "I cannot find: $names. People and groups possible: $contacts."

@@ -26,7 +26,7 @@ from .priority import Priority
 from .extensions import Context, mcp_requested
 from .llm import AnonymizedProvider, Provider, ProviderError, remote as llm_remote
 from .memory import MemoryClient, context_message
-from . import commands, creations, widgets
+from . import commands, creations, mentions, widgets
 from . import voice as voice_mod
 from .texts import T
 from .tools import FILES, IMAGES, SEPARATOR, ToolBox, device_action, device_request, takes_files, takes_zone, Failed
@@ -229,6 +229,9 @@ class ChatLoop:
                         groups.append(g)
                 except Exception:
                     pass
+        owners, names = mentions.named(self.toolbox, last, ctx) if "#" in last else ([], [])
+        if not req.only_tools:                     # "#lamp:desk": the group whose thing is named
+            groups += [g for g in owners if g in allowed and g not in groups]
         if ctx.zone and not req.only_tools:        # a part highlighted: the groups that can change only this part
             for g in [g for g in allowed if g in self.toolbox.mcp and g not in groups and self.toolbox.trusted(g)]:
                 try:
@@ -270,6 +273,8 @@ class ChatLoop:
             system.append(T("creations.cited", list="; ".join(cited)))
         if missing:
             system.append(T("creations.cited_missing", codes=", ".join(missing)))
+        if names and any(g in groups for g in owners):
+            system.append(T("mentions.named", list=", ".join(names[:20])))
         view = str(req.zone.get("view") or "") if ctx.zone and not req.cloud else ""
         if ctx.zone:
             system.append(T("zone.hint") + (" " + T("zone.view") if view else ""))
@@ -477,6 +482,7 @@ class ChatLoop:
         messages, groups = await self.prepare(req, ctx)
         schemas = await self.toolbox.schemas(groups) if groups else []
         offered = len(groups)
+        named = mentions.named(self.toolbox, last_user_text(req.messages), ctx)[1]
         # What the message asks for sure (groups.<g>.request): a tool is expected, whatever the answer says
         expected = [g for g in mcp_requested(self.toolbox.mcp, last_user_text(req.messages)) if g in groups]
         used: list[str] = []
@@ -573,6 +579,7 @@ class ChatLoop:
                             args = json.loads(args or "{}")
                         except ValueError:
                             args = {}
+                    args = mentions.bare(args, named) if named else args
                     group, tool, text = await self.toolbox.call(call["name"], args, ctx, set(groups))
                     yield {"status": "tool", "text": f"{group}.{tool}"}
                     result = {}

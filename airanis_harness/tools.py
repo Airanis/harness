@@ -18,6 +18,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 from .config import McpGroupConfig
 from .collections import PREFIX as COLLECTION_TOOLS
+from .mentions import TOOL as MENTION_TOOL
 from .jobs import INTERNAL_TOOLS
 from .extensions import Context, Registry, profile_allowed
 from .texts import T, group_text, localize_tool
@@ -153,7 +154,8 @@ class McpGroup:
                                    if getattr(t, "annotations", None) else {}),
                                 **({"input": t.meta["airanis/input"]} if (getattr(t, "meta", None) or {}).get("airanis/input") else {})}
                                for t in result.tools if t.name not in INTERNAL_TOOLS
-                               and not (self.cfg.collections and t.name.startswith(COLLECTION_TOOLS))]
+                               and not (self.cfg.collections and t.name.startswith(COLLECTION_TOOLS))
+                               and not (self.cfg.mentions and t.name == MENTION_TOOL)]
                 self._loaded_at = time.monotonic()
         return self._tools
 

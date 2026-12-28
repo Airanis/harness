@@ -162,6 +162,14 @@ class Extension:
         """Offered by itself for this request, whatever was said (the work document in a project's conversation)."""
         return False
 
+    def mention_words(self) -> list[str]:
+        """Words a message may use to name things of this extension, "#word:name" (mentions.py)."""
+        return []
+
+    async def mention_items(self, word: str, ctx: Context) -> dict:
+        """{items: [{text, title, detail…}], help}: what "#<word>:" may mean, for this person."""
+        return {"items": []}
+
     def hint_for(self, ctx: Context) -> str:
         """Added to the system prompt when the group is active: [groups.<group>] hint of the texts, else hint."""
         return group_text(self.group, "hint", self.hint)
