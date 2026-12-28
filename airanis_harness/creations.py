@@ -15,6 +15,9 @@ recipe: how a tool made it, so the apps can make it again ("Redo"): {"group", "t
 model or the mini-app gave, without what the harness fills), "said" (the person's message that asked for it),
 "files": true when it worked on pictures or files of the request, which are not kept}.
 
+again: what asks for this file alone, when the tool's call made several: {"args", "said"}, given with the file and put
+over those of its recipe.
+
 series: files that differ by one setting only, made together (a picture at several strengths…): {"id": the same for all,
 "name": the setting, "label": its value for this file}, given by the tool with the file. The apps show the pictures of a
 series as one, with a slider under it, in the order they were made.
@@ -151,6 +154,17 @@ def series_of(given) -> dict | None:
     return out if out["id"] and out["label"] else None
 
 
+def recipe_of(made_by: dict | None, again) -> dict | None:
+    """The recipe of one file of a call that made several (see "again" in the module's docstring)."""
+    if not made_by or not isinstance(again, dict):
+        return made_by
+    args, said = again.get("args"), again.get("said")
+    out = {**made_by, "args": {**(made_by.get("args") or {}), **(args if isinstance(args, dict) else {})}}
+    if isinstance(said, str) and said.strip():
+        out["said"] = said.strip()[:2000]
+    return out
+
+
 async def keep(store, owner: str, data: bytes, name: str, kind: str, title: str = "", source: str = "",
                conversation: str = "", made_by: dict | None = None, series: dict | None = None) -> dict:
     """Keeps a file for [owner]: in their attachments, with its "creation" document (returned)."""
@@ -172,7 +186,7 @@ async def keep(store, owner: str, data: bytes, name: str, kind: str, title: str 
 
 
 async def extract(text: str, store, ctx: Context, source: str, made_by: dict | None = None) -> tuple[str, list[dict]]:
-    """Files a tool gives back ([AIRANIS_FILE]{"name", "type", "title", "data": base64, "series"?}, see airanis_mcp): kept as the
+    """Files a tool gives back ([AIRANIS_FILE]{"name", "type", "title", "data": base64, "series"?, "again"?}, see airanis_mcp): kept as the
     caller's creations; the model reads a short line instead of the bytes. Returns (text, creations)."""
     if FILE_MARK not in text:
         return text, []
@@ -197,7 +211,7 @@ async def extract(text: str, store, ctx: Context, source: str, made_by: dict | N
             if len(data) > MAX_BYTES:
                 raise ValueError("too large")
             doc = await keep(store, ctx.user_id, data, name, str(info.get("type") or ""), str(info.get("title") or ""),
-                             source, ctx.conversation, made_by, series_of(info.get("series")))
+                             source, ctx.conversation, recipe_of(made_by, info.get("again")), series_of(info.get("series")))
             docs.append({**doc, **({"image_base64": info.get("data")} if doc["type"].startswith("image/")
                                    else {"file_base64": info.get("data")})})
             out.append(T("creations.kept", name=name))

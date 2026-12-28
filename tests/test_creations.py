@@ -102,3 +102,14 @@ def test_a_series_stays_with_its_files():
     _, made = asyncio.run(creations.extract("\n".join(given), store, ctx, "studio"))
     assert [d.get("series") for d in made] == [{"id": "s1", "name": "strength", "label": "0.2"}, {"id": "s1", "name": "strength", "label": "0.4"}, None, None]
     assert [d.get("series") for d in store.docs.values()] == [d.get("series") for d in made]
+
+
+def test_each_file_of_a_call_can_be_asked_again_alone():
+    from airanis_mcp import McpService
+    store, ctx = FakeStore(), Context(user_id="u", anonymous=False)
+    whole = {"group": "studio", "tool": "draw", "args": {"prompt": "a lamp", "strength": "0.2-0.4"}, "said": "A lamp, 0.2-0.4"}
+    given = [McpService.file(b"png", "a.png", "image/png", again={"args": {"strength": "0.2", "seed": 7}, "said": "A lamp, 0.2"}),
+             McpService.file(b"png", "b.png", "image/png"), McpService.file(b"png", "c.png", "image/png", again="nonsense")]
+    _, made = asyncio.run(creations.extract("\n".join(given), store, ctx, "studio", whole))
+    assert made[0]["recipe"] == {**whole, "args": {"prompt": "a lamp", "strength": "0.2", "seed": 7}, "said": "A lamp, 0.2"}
+    assert made[1]["recipe"] == whole == made[2]["recipe"]
