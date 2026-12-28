@@ -198,7 +198,7 @@ def create_app(cfg: config_mod.Config | None = None, llm: llm_mod.Provider | Non
     loop.router = routing_mod.Router(toolbox, helper, cfg.routing, cfg.llm_url) if cfg.routing.get("enabled") else None
     app.include_router(personas_mod.router(personas, store))
     app.include_router(creations_mod.router(store, toolbox))
-    app.include_router(collections_mod.router(toolbox))
+    app.include_router(collections_mod.router(toolbox, store))
     app.include_router(mentions_mod.router(toolbox))
     app.include_router(ask_mod.router(loop))
     app.include_router(extract_mod.router())

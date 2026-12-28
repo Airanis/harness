@@ -113,3 +113,23 @@ def test_each_file_of_a_call_can_be_asked_again_alone():
     _, made = asyncio.run(creations.extract("\n".join(given), store, ctx, "studio", whole))
     assert made[0]["recipe"] == {**whole, "args": {"prompt": "a lamp", "strength": "0.2", "seed": 7}, "said": "A lamp, 0.2"}
     assert made[1]["recipe"] == whole == made[2]["recipe"]
+
+
+def test_the_picture_cited_is_the_one_changed_or_a_model():
+    line = lambda c: f"#img-x-{c} = « x » (image/png)"  # noqa: E731
+    def go(text, own, codes, **k):
+        return creations.arranged(text, own, [c.upper() for c in codes], [line(c) for c in codes], **k)
+    a, b = "aaaa", "bbbb"
+    # Named as what to change: the latest of the conversation is left out, one that was sent with it is kept.
+    assert go("/edit make #img-x-aaaa brighter", ["last"], [a], implied=True) == (["AAAA"], "/edit make  brighter")
+    assert go("/edit make #img-x-aaaa brighter", ["sent"], [a]) == (["sent", "AAAA"], "/edit make image 1 brighter")
+    # Something is taken from it: the other one is changed.
+    for text in ("ajoute le chapeau de #img-x-aaaa", "comme sur l'image #img-x-aaaa", "the hat from #img-x-aaaa", "mit dem Hut von #img-x-aaaa",
+                 "ajoute #img-x-aaaa sur la table", "put #img-x-aaaa on the table"):
+        images, said = go(text, ["last"], [a], implied=True)
+        assert images == ["AAAA", "last"] and "image 2" in said, text
+    # Two of them, and nothing else to change.
+    assert go("mets #img-x-aaaa sur #img-x-bbbb", ["last"], [a, b], implied=True) == (["AAAA", "BBBB"], "mets image 2 sur image 1")
+    assert go("le chapeau de #img-x-aaaa", [], [a]) == (["AAAA"], "le chapeau de ")
+    assert go("/describe #img-x-aaaa", ["last"], [a], implied=True) == (["AAAA"], "/describe ")
+    assert go("no code", ["last"], []) == (["last"], "no code")

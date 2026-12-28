@@ -165,3 +165,22 @@ def test_a_highlighted_part_reaches_the_tools_that_take_it_and_the_model_sees_wh
     assert messages[-1]["images"] == [PNG, "coloured"] and "highlighted" in messages[0]["content"]
     messages, _ = asyncio.run(go(cloud=True))
     assert messages[-1]["images"] == [PNG]
+
+
+def test_a_picture_cited_by_its_code():
+    loop, _ = setup()
+    Store.list, before = (lambda self, kind, owner: _docs()), Store.list
+    try:
+        say(loop, "/edit-image add the hat from #img-hat-c1a2", images=[PNG], implied=True)
+        assert Studio.calls[-1][0] == "add the hat from image 2" and Studio.calls[-1][2] == ["b2xk", PNG]
+        say(loop, "/edit-image #img-hat-c1a2 in blue", images=[PNG], implied=True)
+        assert Studio.calls[-1][0] == "in blue" and Studio.calls[-1][2] == ["b2xk"]
+        count = len(Studio.calls)
+        _, text = say(loop, "/edit-image the hat from #img-hat-ffff", images=[PNG])
+        assert len(Studio.calls) == count and "ffff" in text           # never done without what was named
+    finally:
+        Store.list = before
+
+
+async def _docs():
+    return [{"id": "c1a2b3", "type": "image/png", "attachment": "x", "size": 3, "title": "hat"}]

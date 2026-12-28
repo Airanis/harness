@@ -42,6 +42,10 @@ The images `ghcr.io/airanis/gateway`, `harness`, `store`, `memory` and `mcp` car
 - `collection_about`: a picture can say what to write in a new chat to have one like it (`redo`). A tool that makes several files in
   one call can say what asks for each one alone (`file(…, again={"args", "said"})`).
 - A tool's files can say they differ by one setting only (`file(…, series={"id", "name", "label"})`): the apps show such pictures as one, with a slider.
+- A command names a picture of the creations by its reference (`#img-…`): it is the one changed, or what serves as a model ("the hat from
+  #img-…"), as the sentence says; one not found is told, nothing is made without it.
+- Collections: the page of a thing (`collection_about`) can ask for what the person made with it (`made`): the harness finds it in
+  their creations, by the parameters of the tools.
 - A server that keeps collections may have its things named in a message: `collections_mention = "album"`, then `#album:` and two
   letters list them in the apps (tool `collection_mentions`).
 

@@ -104,3 +104,38 @@ def test_what_a_message_may_name():
     assert c.get("/collections").json()["items"][0]["mention"] == "album"
     assert c.get("/collections/frames/mentions").json() == {"items": [{"text": "sea:0.8"}]} and s.asked == [("collection_mentions", {})]
     assert client(s, profile="user").get("/collections/frames/mentions").status_code == 404
+
+
+def test_what_was_made_with_it():
+    def doc(i, args=None, said="", kind="image/png", **more):
+        return {"id": i, "type": kind, "createdAt": more.pop("at", 1), "recipe": {"args": args or {}, "said": said}, **more}
+    docs = [doc("alone", {"lora": "lamp:0.8"}), doc("among", {"lora": "sea:0.5 + lamp:0.6"}, at=9), doc("path", {"lora": "a/b/lamp.safetensors"}),
+            doc("said", said="A room with #lora:lamp:0.7"), doc("words", said="with the LoRA lamp please"), doc("clip", {"lora": "Lamp"}, kind="video/mp4"),
+            doc("other", {"lora": "lamp_v2:0.8"}), doc("longer", {"lora": "old-lamp"}), doc("subject", said="a picture of a lamp"),
+            doc("chosen", {"lora": "sea"}, said="with #lora:lamp"), doc("without", {"lora": ""}, said="[#lora:lamp, none]", series={"id": "s"}),
+            doc("sound", {"lora": "lamp"}, kind="audio/wav"), {"id": "bare", "type": "image/png"}]
+    assert [d["id"] for d in collections.made_with(docs, ["lora"], ["lamp"])] == ["among", "alone", "path", "said", "words", "clip"]
+    assert collections.made_with(docs, ["lora"], []) == [] and len(collections.made_with(docs * 90, ["lora"], ["lamp"])) == collections.MADE_MAX
+
+
+def test_a_page_shows_the_callers_own_creations():
+    class Store:
+        async def list(self, kind, owner):
+            assert kind == "creation"
+            if owner == "broken":
+                raise OSError
+            return [{"id": owner, "type": "image/png", "recipe": {"args": {"lora": "lamp"}}}]
+    s = Server({"collection_about": {"title": "Lamp", "made": {"label": "With it", "empty": "None yet", "args": ["lora"], "names": ["lamp"]}}}, collections="Models", collections_fixed=True)
+
+    def page(user, store):
+        app = FastAPI()
+
+        @app.middleware("http")
+        async def who(request, call_next):
+            request.state.ctx = Context(user_id=user, profile="admin", anonymous=False)
+            return await call_next(request)
+        app.include_router(collections.router(NS(mcp={"frames": s}, timeout=5), store))
+        return TestClient(app).get("/collections/frames/about", params={"name": "all", "id": "lamp"}).json()
+    got = page("ana", Store())["made"]
+    assert (got["label"], got["empty"], [i["id"] for i in got["items"]]) == ("With it", "None yet", ["ana"])
+    assert page("broken", Store()) == {"title": "Lamp"} == page("ana", None)

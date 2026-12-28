@@ -28,7 +28,8 @@ made before the setting are hidden too. It hides, it does not protect: the vault
 
 References: every creation has a short code, "#<kind>-<word>-<4 first characters of its id>" (kind: img,
 audio, video, doc; word: from its title), e.g. #audio-c3po-4f2a; the apps copy it (long press). A message citing codes
-gets the files back (`cited`): pictures as the message's images, the others as its files, for the tools. Only the
+gets the files back (`cited`): pictures as the message's images, the others as its files, for the tools (`arranged`: which
+one is to be changed, which ones only serve as a model). Only the
 kind and the 4 characters count, so the word may change with the title.
 """
 from __future__ import annotations
@@ -99,6 +100,39 @@ async def cited(text: str, store, ctx: Context) -> tuple[list[str], list[dict], 
             files.append({"name": doc.get("filename") or doc.get("title") or "file", "type": media, "data": b64})
         lines.append(f"{code_of(doc)} = « {doc.get('title') or doc.get('filename')} » ({media})")
     return images, files, lines, missing
+
+
+# « le chapeau de #img-… », « like #img-… »: something is taken from it. « ajoute #img-… sur la table »: so is it, all of it.
+_FROM = re.compile(r"(?:\b(?:de|du|des|depuis|comme|avec|selon|par|utilise[rz]?|from|of|like|with|as|by|using|use|von|vom|aus|wie|mit|nach|"
+                   r"desde|del|como|con|según|por|usa|usando|da|dal|dalla|di|come|secondo)|\bd['’])"
+                   r"(?:\s+(?:(?:l|d|dell|all)['’]\s*)?(?:la|le|the|in|on|sur|dans|en|celle|celui|image|photo|picture|bild|imagen|foto|immagine))*\s*[«\"(]?\s*$", re.IGNORECASE)
+_INTO = re.compile(r"^\s*[»\")]?\s*(?:dans|sur|sous|à côté|derrière|devant|into|in\s+(?:the|this|my)|onto|on|under|behind|beside|auf|neben|hinter|sobre|junto|detrás|"
+                   r"su|sul|sulla|nel|nella|accanto|dietro)\b", re.IGNORECASE)
+
+
+def arranged(text: str, own: list[str], cited: list[str], lines: list[str], implied: bool = False) -> tuple[list[str], str]:
+    """The pictures of a message that cites some, the one to change last (tools work on the latest), and its text where each
+    cited one is called "image N": 1 is the one to change, 2 the one before it in the list… [own]: those that came with the
+    message; [implied]: the person did not send them, they are the latest of the conversation."""
+    codes = [m[2].lower() for m in map(CODE_RE.match, lines) if m and m[1].lower() == "img"]
+    if not cited or len(codes) != len(cited):
+        return [*own, *cited], CODE_RE.sub("", text)
+    places = [m for m in CODE_RE.finditer(text) if m[1].lower() == "img" and m[2].lower() in codes]
+    model = {m[2].lower() for m in places if _FROM.search(text[:m.start()]) or re.sub(r"^\s*/\S+", "", text[:m.start()]).strip() and _INTO.search(text[m.end():])}
+    known = dict(zip(codes, cited))
+    first = next((c for c in codes if c not in model), None)
+    if first is None and not own:
+        first = codes[0]
+    others = [c for c in codes if c != first]
+    if first is None:                               # the one of the message is changed, those cited serve as models
+        ranked, at = [own[-1], *(known[c] for c in others), *own[-2::-1]], {c: n for n, c in enumerate(others, 2)}
+    else:
+        ranked = [known[first], *(known[c] for c in others), *([] if implied else own[::-1])]
+        at = {first: 1, **{c: n for n, c in enumerate(others, 2)}}
+    rest = CODE_RE.sub("", text)
+    if len(ranked) == 1 or not re.sub(r"^\s*/\S+", "", rest).strip():
+        return ranked[::-1], rest                   # alone: "this picture" needs no name
+    return ranked[::-1], CODE_RE.sub(lambda m: f"image {at[m[2].lower()]}" if m[1].lower() == "img" and m[2].lower() in at else "", text)
 
 
 async def fetch(idents: list[str], store, ctx: Context) -> tuple[list[str], list[dict]]:

@@ -67,6 +67,7 @@ class ChatRequest(BaseModel):
     research: bool = False         # deep research on the last question (research.py) instead of a normal answer
     command: str = ""              # "group.tool": the person calls this tool with "/", without the model (commands.py)
     creations: list[str] = []      # with command: ids of the person's creations it works on
+    implied: bool = False          # with command: its pictures are the latest of the conversation, not sent with it
     turn: str = ""                 # client's id of this answer: it then survives a lost connection (turns.py)
     memory: str = ""               # "explicit": nothing read from or kept in memory unless the person asks (a mini-app)
     cloud: bool = False            # answer with the third-party model, through the anonymizer ([cloud], llm.AnonymizedProvider)
@@ -215,7 +216,7 @@ class ChatLoop:
         if images or files:
             req.images = list(req.images) + images
             req.files = list(req.files) + files
-            ctx.images.extend(images)
+            ctx.images[:] = creations.arranged(last, ctx.images, images, cited)[0]
             ctx.files.extend(files)
         wanted = list(req.tools) + (list(self.capture_tools) if req.capture else [])
         groups = list(dict.fromkeys([g for g in wanted if g in allowed]
@@ -406,9 +407,14 @@ class ChatLoop:
         said = last_user_text(req.messages)
         try:
             group, tool = await self.commands.find(req.command, ctx)
-            for images, files in (await creations.fetch(req.creations, self.store, ctx), (await creations.cited(said, self.store, ctx))[:2]):
-                ctx.images.extend(images)
-                ctx.files.extend(files)
+            own, files = await creations.fetch(req.creations, self.store, ctx)
+            cited, more, lines, missing = await creations.cited(said, self.store, ctx)
+            if missing:                              # never done without what the person named
+                raise commands.Misused(T("creations.cited_missing", codes=", ".join(missing)).strip("[]"))
+            ctx.images[:], words = creations.arranged(ATTACHED.sub("", said), [*ctx.images, *own], cited, lines, req.implied or bool(req.creations))
+            if cited and ctx.zone and ctx.images[-1:] != req.images[-1:]:
+                ctx.zone = ""                        # it was drawn on another one
+            ctx.files += [*files, *more]
             sent = text_files(req.messages[-1:]) or ([] if ctx.images or ctx.files else text_files(req.messages))
             ctx.files[:0] = [f for f in sent if f["name"] not in {x.get("name") for x in ctx.files}]
             props = (tool.get("parameters") or {}).get("properties") or {}
@@ -417,7 +423,7 @@ class ChatLoop:
                               for e in ["png" if b.startswith("iVBOR") else "webp" if b.startswith("UklGR") else "jpeg"]]
             kinds = {commands.kind(str(f.get("type") or "")) for f in ctx.files} | ({"image"} if ctx.images else set())
             # The names of the files cited are not part of the text.
-            words = creations.CODE_RE.sub("", ATTACHED.sub("", said)).strip()
+            words = creations.CODE_RE.sub("", words).strip()
             if FILES not in props and " " not in words and "\n" not in words:        # "/name" with a text file: its text is the text
                 words += " " + "\n\n".join(t for _, t in DOCUMENT.findall(said))
             args, text = self.commands.arguments(group, tool, words, kinds)

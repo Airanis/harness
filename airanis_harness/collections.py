@@ -38,7 +38,12 @@ The server has these tools; each answers a JSON object, {"error": "…"} when it
                                              the one chosen is written "#<mention>:<text>" (text_more, if any, when the message
                                              has one already); words: also searched, not shown; first: before the others (a favourite). No space in text
     collection_about(name, id)               {title, text (Markdown), link, link_label, items: [{id, caption, text, text_label, note, redo}],
-                                              items_label, actions: [action]}
+                                              items_label, actions: [action], made}
+                                             made {label, empty, args, names}: the harness puts there, as items, the caller's own
+                                             creations (pictures, videos) a tool made with this thing, the newest first: those whose
+                                             recipe has one of the names in one of the tool's parameters args, or, when these are
+                                             empty, whose request wrote it ("#word:name", or "<arg> name"). The apps show them under
+                                             label, last on the page; empty: said when there is none
                                              items: its pictures, by collection_file too, under the title items_label if any; text, if
                                              any: what goes with one (what made it…), read and copied from the picture full
                                              screen, under text_label; note: said after it, not copied; redo: what to write in a new chat to have one like it;
@@ -67,6 +72,7 @@ import asyncio
 import base64
 import json
 import logging
+import re
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
@@ -99,7 +105,30 @@ class Stop(BaseModel):
     job: str
 
 
-def router(toolbox) -> APIRouter:
+MADE_MAX = 60
+
+
+def made_with(docs: list[dict], args: list[str], names: list[str]) -> list[dict]:
+    """The creations of [docs] made with one of [names], the newest first (see "made" in the module's docstring)."""
+    args, names = [str(a) for a in args if a], [str(n) for n in names if n]
+    if not args or not names:
+        return []
+    name = rf"(?<![\w.-])(?:{'|'.join(map(re.escape, names))})(?:\.safetensors)?(?![\w-]|\.\w)"
+    given = re.compile(name, re.IGNORECASE)
+    written = re.compile(rf"(?:#\w+:|\b(?:{'|'.join(map(re.escape, args))})s?\s+){name}", re.IGNORECASE)
+
+    def one(doc: dict) -> bool:
+        recipe = doc.get("recipe")
+        if not isinstance(recipe, dict) or not str(doc.get("type") or "").startswith(("image/", "video/")):
+            return False
+        a = recipe.get("args") if isinstance(recipe.get("args"), dict) else {}
+        values = [json.dumps(a[k], ensure_ascii=False) if not isinstance(a[k], str) else a[k] for k in args if a.get(k)]
+        # A picture of a series: its parameters are exact, what was said is about all of them.
+        return bool(given.search(" ; ".join(values))) if values or doc.get("series") else bool(written.search(str(recipe.get("said") or "")))
+    return sorted(filter(one, docs), key=lambda d: -(d.get("createdAt") or 0))[:MADE_MAX]
+
+
+def router(toolbox, store=None) -> APIRouter:
     r = APIRouter(prefix="/collections")
 
     def mine(request: Request) -> dict:
@@ -158,7 +187,16 @@ def router(toolbox) -> APIRouter:
 
     @r.get("/{group}/about")
     async def about(group: str, name: str, id: str, request: Request) -> dict:
-        return await call(request, group, "about", name=name, id=id)
+        page = await call(request, group, "about", name=name, id=id)
+        made = page.pop("made", None)
+        if isinstance(made, dict) and store is not None:
+            try:
+                docs = await store.list("creation", request.state.ctx.user_id)
+                found = made_with(docs, made.get("args") or [], made.get("names") or [])
+                page["made"] = {"label": str(made.get("label") or ""), "empty": str(made.get("empty") or ""), "items": found}
+            except Exception as exc:  # noqa: BLE001  the page matters more than this part of it
+                logger.warning("creations not read for %s: %s", group, type(exc).__name__)
+        return page
 
     @r.post("/{group}/add")
     async def add(group: str, request: Request, file: UploadFile = File(...), name: str = Form(...), create: bool = Form(False)) -> dict:
